@@ -12,6 +12,22 @@ Dates are UTC calendar days of the ship window.
 
 ## [Unreleased]
 
+### 2026-12-10
+
+- **Late-2026 features and missing Legacy-era cuts join the catalogue** —
+  added ten verified guest features to `content/songs/catalog.json` under the
+  Legacy era: FirstKlaz’s “My Dear,” LYRXX’s “Fuji Convoy (Remix),” Simi’s
+  “Together,” Patoranking’s “Welcome To Lagos,” and Pasuma’s “Ijo Alhaji”
+  (Nov–Dec 2026), plus BOJ’s “Contraband,” Young Jonn’s “Level Up,” Ladé’s
+  “One by One,” Gimba’s “Tingrado,” and Rybeena’s “Wise 2.0” (2024–2025).
+- **Spotify embeds and date fixes across 2024–2026** — fifteen existing
+  Legacy-era entries now carry verified Spotify track embeds alongside their
+  existing players (`Goosebumps`, `Come On`, `Rock Me Gentle`, `Fuji Party`,
+  `Miami`, `Skido`, `Idan Buruku`, and eight 2024 features). Bella Shmurda’s
+  “Ara (600M)” moves to its confirmed April 2026 release year, and `Ibadi`
+  (`feature--ibadi-2026`) clarifies its September 2026 NGwide Media vault
+  release.
+
 ### 2026-11-16
 
 - **Time and Space is out** — the seeded draft is now a published album page:

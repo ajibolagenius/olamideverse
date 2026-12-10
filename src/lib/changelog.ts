@@ -18,6 +18,22 @@ export type ChangelogDay = {
 
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-10",
+    label: "10 December 2026",
+    items: [
+      {
+        title: "Late-2026 features and missing Legacy-era cuts join the catalogue",
+        body: "Ten verified guest appearances enter Songs under the Legacy era: FirstKlaz’s “My Dear,” LYRXX’s “Fuji Convoy (Remix),” Simi’s “Together,” Patoranking’s “Welcome To Lagos,” and Pasuma’s “Ijo Alhaji” from November–December 2026, alongside BOJ’s “Contraband,” Young Jonn’s “Level Up,” Ladé’s “One by One,” Gimba’s “Tingrado,” and Rybeena’s “Wise 2.0” from 2024–2025.",
+        href: "/songs",
+      },
+      {
+        title: "Spotify embeds and date fixes across 2024–2026",
+        body: "Fifteen existing Legacy-era entries—including “Goosebumps,” “Come On,” “Rock Me Gentle,” “Fuji Party,” “Miami,” “Skido,” and “Idan Buruku”—now carry verified Spotify track embeds alongside their existing players. Bella Shmurda’s “Ara (600M)” moves to its confirmed April 2026 release year.",
+        href: "/songs?era=legacy",
+      },
+    ],
+  },
+  {
     date: "2026-11-16",
     label: "16 November 2026",
     items: [
