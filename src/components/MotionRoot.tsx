@@ -5,16 +5,15 @@ import { useEffect } from "react";
 import { initMotion } from "@/lib/motion";
 
 /**
- * Mounted once in the root layout; re-runs the motion setup after every
- * navigation so newly rendered pages get their scroll triggers.
- * Also stamps `html.js` — the CSS that hides paste-up elements pre-animation
- * only applies once JS is known to be running.
+ * Mounted once in the root layout; re-runs Lenis + GSAP motion setup after
+ * every navigation and stamps `html.js` so CSS progressive reveals activate.
  */
 export default function MotionRoot() {
   const pathname = usePathname();
 
   useEffect(() => {
     document.documentElement.classList.add("js");
+    delete document.documentElement.dataset.spot;
     return initMotion();
   }, [pathname]);
 

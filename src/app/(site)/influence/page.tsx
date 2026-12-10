@@ -37,15 +37,15 @@ export default async function InfluencePage() {
         eyebrow="Lineage, not a feed"
         title={
           <>
-            Influence <span className="text-danfo">graph</span>
+            Influence <span className="text-[var(--color-spot)]">graph</span>
           </>
         }
-        intro="Two compositions, one archive: the YBNL roster timeline (who he signed) beside a compact orbit of mentors, peers, and collaborators. Select a name to read the note and jump into the related era or album."
+        intro="Explore Olamide's creative orbit in the interactive React Flow canvas or switch to the Dynasty Matrix — Coded Tunes mentors, YBNL signees, producers, and international peers."
       />
       <Ticker items={TICKER} />
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
         <InfluenceViewSwitcher graph={graph} />
-        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-ink-soft">
+        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-[#4A423A]">
           This is editorial curation, not an AI similarity model. The roster is
           always visible — filters only dim or highlight. High-confidence exits
           carry end years; softer alumni tenures are marked without inventing

@@ -30,16 +30,8 @@ function CassetteCard({
 
   return (
     <article
-      className="group relative isolate flex flex-col justify-between border-3 border-ink bg-white shadow-paste transition-all hover:shadow-print"
-      data-tilt="0.4"
-      style={{ rotate: "0.4deg" }}
+      className="flex flex-col justify-between border border-[#0E0D0C] bg-white"
     >
-      {/* Misregistration accent edge */}
-      <div
-        className="pointer-events-none absolute -bottom-1.5 -right-1.5 -z-10 h-full w-full border-2 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-        style={{ borderColor: palette.solid }}
-        aria-hidden="true"
-      />
 
       <div>
         {/* Cassette Spine Bar */}

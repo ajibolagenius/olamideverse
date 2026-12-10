@@ -97,14 +97,14 @@ export default function Tracklist({
   return (
     <div className="grid gap-11 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
       <div>
-        <ol className="border-t-2 border-ink">
+        <ol className="border-t border-[#0E0D0C]/20">
           {tracks.map((track) => {
             const active = nowPlaying?.num === track.num;
             return (
               <li
                 key={track.num}
-                className={`flex items-center gap-3 border-b-2 border-ink px-2 py-2 transition-colors ${
-                  active ? "bg-white" : "hover:bg-paper-dim"
+                className={`flex items-center gap-3 border-b border-[#0E0D0C]/15 px-2 py-2.5 transition-colors ${
+                  active ? "bg-white" : "hover:bg-[#E4DDD0]/50"
                 }`}
               >
                 <button
@@ -113,13 +113,17 @@ export default function Tracklist({
                   aria-pressed={active}
                   className="flex flex-1 items-center gap-4 py-1 text-left"
                 >
-                  <span className="font-display w-7 text-lg text-ink-soft">
+                  <span
+                    className={`font-display w-7 text-lg tabular-nums ${
+                      active ? "text-[var(--color-spot-on-light)]" : "text-[#4A423A]"
+                    }`}
+                  >
                     {String(track.num).padStart(2, "0")}
                   </span>
                   <span className="flex-1">
-                    <span className="block font-semibold">{track.title}</span>
+                    <span className="block font-semibold text-[#0E0D0C]">{track.title}</span>
                     {track.note ? (
-                      <small className="block text-xs tracking-[0.04em] uppercase text-ink-soft">
+                      <small className="block font-mono text-[0.68rem] tracking-[0.06em] uppercase text-[#4A423A]">
                         {track.note}
                       </small>
                     ) : null}
@@ -140,11 +144,15 @@ export default function Tracklist({
                       ? `Play ${track.title}`
                       : `${track.title} — player not available yet`
                   }
-                  className="grid size-8 flex-shrink-0 place-items-center border-2 border-ink bg-danfo"
+                  className={`grid size-8 flex-shrink-0 place-items-center border border-[#0E0D0C] transition-colors ${
+                    active
+                      ? "bg-[#0E0D0C] text-[var(--color-spot)]"
+                      : "bg-[var(--color-spot)] text-[var(--color-spot-ink)] hover:bg-[#0E0D0C] hover:text-[var(--color-spot)]"
+                  }`}
                 >
                   <svg
                     viewBox="0 0 16 16"
-                    className="size-2.5 fill-ink"
+                    className="size-2.5 fill-current"
                     aria-hidden
                   >
                     <path d="M3 1l11 7-11 7z" />

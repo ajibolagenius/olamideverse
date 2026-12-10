@@ -36,7 +36,7 @@ export default async function ImpactPage() {
         eyebrow="Where the archive touches ground"
         title={
           <>
-            Impact <span className="text-danfo">map</span>
+            Impact <span className="text-[var(--color-spot)]">map</span>
           </>
         }
         intro="From Bariga corners to OLIC stages to diaspora bills — a stylized map of places that matter to the story. Not a complete tour history; a curated geography of the career."

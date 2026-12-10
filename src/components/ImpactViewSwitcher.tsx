@@ -16,9 +16,8 @@ export default function ImpactViewSwitcher({ places }: ImpactViewSwitcherProps) 
 
   return (
     <div className="space-y-6">
-      {/* Top View Mode Selector */}
-      <div className="flex items-center justify-between border-b-2 border-ink pb-4">
-        <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0E0D0C]/20 pb-4">
+        <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#4A423A]">
           MAP PERSPECTIVE
         </span>
         <div
@@ -26,16 +25,16 @@ export default function ImpactViewSwitcher({ places }: ImpactViewSwitcherProps) 
           data-tour="transit-switcher"
           id="ov-transit-switcher"
           aria-label="Impact map view"
-          className="flex items-center gap-2 border border-ink bg-white p-1 shadow-paste-sm"
+          className="flex items-center border border-[#0E0D0C] bg-white p-0.5"
         >
           <button
             type="button"
             aria-pressed={view === "transit"}
             onClick={() => setView("transit")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
               view === "transit"
-                ? "bg-danfo text-ink shadow-paste-sm"
-                : "text-ink-soft hover:text-ink hover:bg-paper"
+                ? "bg-[var(--color-spot)] text-[var(--color-spot-ink)]"
+                : "text-[#4A423A] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
             }`}
           >
             <Bus weight={OV_ICON_WEIGHT} className="h-4 w-4" />
@@ -45,10 +44,10 @@ export default function ImpactViewSwitcher({ places }: ImpactViewSwitcherProps) 
             type="button"
             aria-pressed={view === "map"}
             onClick={() => setView("map")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
               view === "map"
-                ? "bg-danfo text-ink shadow-paste-sm"
-                : "text-ink-soft hover:text-ink hover:bg-paper"
+                ? "bg-[#0E0D0C] text-[#F3EFE7]"
+                : "text-[#4A423A] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
             }`}
           >
             <GlobeHemisphereWest weight={OV_ICON_WEIGHT} className="h-4 w-4" />

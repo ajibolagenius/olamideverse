@@ -32,18 +32,20 @@ export default async function AlbumsPage() {
   return (
     <>
       <PosterHero
+        kickerLeft="OlamideVerse — Complete Discography"
+        kickerRight="2011 — 2026 · 16 Releases"
         eyebrow="Every record, one shelf"
         title={
           <>
-            The <span className="text-danfo">Discography</span>
+            The <span className="text-[var(--color-spot)]">Discography</span>
           </>
         }
-        intro="Sixteen studio albums, mixtapes, EPs and collaborative records from 2011 to 2026. Filter by era, sort by release — every cover links back to its chapter of the archive."
+        intro="Sixteen studio albums, mixtapes, EPs and collaborative records from 2011 to 2026. Filter by era, flip physical spines in the Vinyl Crate, and open any sleeve for full liner notes."
       />
       <Ticker items={TICKER} />
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b-3 border-ink pb-5">
-          <p className="max-w-2xl text-sm leading-relaxed text-ink-soft">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#0E0D0C]/20 pb-5">
+          <p className="max-w-2xl text-sm leading-relaxed text-[#4A423A]">
             Looking for a single cut, feature or freestyle across the whole run?
           </p>
           <Link href="/songs" className="ov-btn ov-btn-ghost shrink-0 px-4 py-2 text-xs">

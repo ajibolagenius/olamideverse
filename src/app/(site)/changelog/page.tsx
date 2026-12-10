@@ -47,7 +47,7 @@ export default async function ChangelogPage({
         eyebrow="Ship notes"
         title={
           <>
-            What&apos;s <span className="text-danfo">new</span>
+            What&apos;s <span className="text-[var(--color-spot)]">new</span>
           </>
         }
         intro="A short public log of what landed on the archive recently — grouped by day, written for readers, drawn from the git trail."
@@ -60,25 +60,23 @@ export default async function ChangelogPage({
         <ol className="mt-8 space-y-14">
           {days.map((day) => (
             <li key={day.date}>
-              <header className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b-3 border-ink pb-3">
+              <header className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-[#0E0D0C]/25 pb-3">
                 <h2 className="font-display text-3xl uppercase tracking-wide">
                   {day.label}
                 </h2>
                 <time
                   dateTime={day.date}
-                  className="font-mono text-xs tracking-[0.08em] text-ink-soft uppercase"
+                  className="font-mono text-xs tracking-[0.08em] text-[#4A423A] uppercase"
                 >
                   {day.date}
                 </time>
               </header>
 
-              <ul className="space-y-5">
+              <ul className="space-y-4">
                 {day.items.map((item) => (
                   <li
                     key={item.title}
-                    className="ov-paste-up border-3 border-ink bg-white p-5 shadow-paste-sm"
-                    data-tilt="-0.4"
-                    style={{ rotate: "-0.4deg" }}
+                    className="ov-paste-up border border-[#0E0D0C]/25 bg-white p-5"
                   >
                     <h3 className="font-display text-xl leading-tight uppercase">
                       {item.href ? (

@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OlamideVerse 2027 — Realistic Anatomy Options Picker</title>
+<style>
+  :root {
+    --carbon: #0E0D0C;
+    --panel: #161412;
+    --stone: #F3EFE7;
+    --stone-dim: #E4DDD0;
+    --ink-soft: #4A423A;
+    --spot: #E8A800;
+    --spot-ink: #0E0D0C;
+    --spot-tint: #FBE29A;
+    --danger: #D9381E;
+    --brass-hi: #F4D27A;
+    --brass-mid: #C8962E;
+    --brass-lo: #7B5712;
+    --steel-hi: #E6E8EC;
+    --steel-mid: #9CA3AF;
+    --steel-lo: #3B3F46;
+  }
+  [data-spot="oxide"] {
+    --spot: #D9381E;
+    --spot-ink: #F3EFE7;
+    --spot-tint: #F5C6BD;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--carbon);
+    color: var(--stone);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .display {
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Top Control Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid rgba(243,239,231,0.22);
+    background: rgba(14,13,12,0.96);
+    padding: 12px 20px;
+  }
+  .topbar-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .badge-spot {
+    background: var(--spot);
+    color: var(--spot-ink);
+    padding: 3px 8px;
+    font-weight: 700;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid rgba(243,239,231,0.32);
+    background: transparent;
+    color: var(--stone);
+    padding: 6px 11px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  button:hover { border-color: var(--spot); }
+  button:focus-visible { outline: 2px solid var(--spot); outline-offset: 2px; }
+  button.active, button[aria-pressed="true"] {
+    background: var(--spot);
+    color: var(--spot-ink);
+    border-color: var(--spot);
+    font-weight: 700;
+  }
+  .btn-light {
+    border-color: rgba(14,13,12,0.35);
+    color: var(--carbon);
+    background: var(--stone);
+  }
+  .btn-light:hover { border-color: var(--carbon); background: var(--stone-dim); }
+  .btn-light[aria-pressed="true"] {
+    background: var(--carbon);
+    color: var(--stone);
+    border-color: var(--carbon);
+  }
+  .btn-light.spot[aria-pressed="true"] {
+    background: var(--spot);
+    color: var(--spot-ink);
+    border-color: var(--carbon);
+  }
+
+  /* Hero */
+  .hero {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 36px 20px 28px;
+    border-bottom: 1px solid rgba(243,239,231,0.18);
+  }
+  .hero h1 {
+    margin: 10px 0 10px;
+    font-size: clamp(2.4rem, 5vw, 4.4rem);
+    line-height: 0.92;
+  }
+  .hero p {
+    max-width: 78ch;
+    color: rgba(243,239,231,0.78);
+    font-size: 15px;
+    margin: 0;
+  }
+
+  /* Selection Summary Drawer Bar */
+  .selection-bar {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid rgba(243,239,231,0.18);
+    background: var(--panel);
+  }
+  .selection-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 11px;
+  }
+  .pick-chip {
+    border: 1px solid var(--spot);
+    background: rgba(232,168,0,0.12);
+    color: var(--stone);
+    padding: 3px 8px;
+  }
+
+  /* Cards Grid */
+  .grid {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  @media (min-width: 1120px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  .card {
+    border: 1px solid rgba(243,239,231,0.28);
+    background: #FFFFFF;
+    color: var(--carbon);
+    display: flex;
+    flex-direction: column;
+  }
+  .card.selected {
+    box-shadow: 0 0 0 3px var(--spot);
+  }
+  .card-head {
+    background: var(--stone);
+    border-bottom: 1px solid var(--carbon);
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-title {
+    margin: 6px 0 2px;
+    font-size: 28px;
+    line-height: 0.96;
+  }
+  .card-route {
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .stage {
+    position: relative;
+    background-color: #FAF8F3;
+    background-image: radial-gradient(rgba(14,13,12,0.12) 1px, transparent 1px);
+    background-size: 16px 16px;
+    padding: 18px 14px 10px;
+    border-bottom: 1px solid rgba(14,13,12,0.18);
+  }
+  .stage svg {
+    display: block;
+    width: 100%;
+    max-width: 540px;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+  }
+  .stage-controls {
+    background: var(--stone);
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(14,13,12,0.16);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .readout {
+    padding: 16px 20px;
+    background: #FFFFFF;
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .readout-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    border-bottom: 1px solid rgba(14,13,12,0.12);
+    padding-bottom: 8px;
+  }
+  .parts-list {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .parts-list li {
+    font-size: 10px;
+    border: 1px solid rgba(14,13,12,0.22);
+    background: var(--stone);
+    padding: 2px 7px;
+  }
+
+  /* Animations (respect reduced-motion) */
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .spin-platter { transform-origin: 205px 158px; animation: spinSlow 9s linear infinite; }
+  .spin-reel-l { transform-origin: 158px 118px; animation: spinSlow 4.2s linear infinite; }
+  .spin-reel-r { transform-origin: 312px 118px; animation: spinSlow 4.2s linear infinite; }
+  .spin-gear-1 { transform-origin: 410px 140px; animation: spinSlow 6s linear infinite; }
+  .spin-gear-2 { transform-origin: 432px 170px; animation: spinSlow 6s linear infinite reverse; }
+  .paused { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .spin-platter, .spin-reel-l, .spin-reel-r, .spin-gear-1, .spin-gear-2 {
+      animation: none !important;
+    }
+    * { transition: none !important; }
+  }
+  .iso-part { transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
+</style>
+</head>
+<body data-spot="danfo">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-tag mono">
+        <span class="badge-spot">ANATOMY PICKER</span>
+        <span>OlamideVerse 2027 Production Revamp · 6 Realistic Options</span>
+      </div>
+      <div class="controls-row mono">
+        <span>Spot Accent:</span>
+        <button type="button" id="spot-danfo" class="active" aria-pressed="true">Danfo #E8A800</button>
+        <button type="button" id="spot-oxide" aria-pressed="false">Oxide #D9381E</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="mono" style="font-size:11px; color:var(--spot); letter-spacing:0.16em;">
+      DEEP-DIVE HARDWARE REVIEW · INTERACT BEFORE PROMOTING TO BRANCH
+    </div>
+    <h1 class="display">Pick Your Production Anatomy Suite</h1>
+    <p>
+      Each instrument below is built using multi-tone metallic/brass/glass isometric shading and wired directly to real OlamideVerse archive data (6 eras, 16 albums, 491 catalogue entries, 32 influence nodes, and <code>resolveEmbed()</code> logic). Test the controls on each machine and toggle <strong>Select Option</strong> on the ones you want promoted into the 2027 production branch.
+    </p>
+  </section>
+
+  <!-- SELECTION BAR -->
+  <div class="selection-bar mono">
+    <div class="selection-pills" id="selection-summary">
+      <span>Selected for 2027 branch:</span>
+      <strong id="selection-count">0 / 6</strong>
+      <span id="selection-chips"></span>
+    </div>
+    <button type="button" id="copy-picks">Copy Selected IDs</button>
+  </div>
+
+  <!-- 6 ANATOMY CARDS -->
+  <main class="grid">
+
+    <!-- ================================================================== -->
+    <!-- OPTION A: DIRECT-DRIVE 1200 STUDIO TURNTABLE                        -->
+    <!-- ================================================================== -->
+    <article class="card" id="card-A" data-option="A">
+      <div class="card-head">
+        <div>
+          <span class="mono badge-spot" style="font-size:10px;">OPTION A · HOME HERO &amp; /ALBUMS</span>
+          <h2 class="display card-title">Direct-Drive 1200 Turntable</h2>
+          <div class="mono card-route">Brushed Gunmetal Plinth · 36-Pip Strobe Platter · S-Tonearm</div>
+        </div>
+        <button type="button" class="btn-light spot mono select-btn" data-opt="A" aria-pressed="false">Select Option A</button>
+      </div>
+
+      <div class="stage">
+        <svg viewBox="0 0 480 320" role="img" aria-label="Realistic cutaway Direct-Drive 1200 Turntable playing Olamide discography">
+          <defs>
+            <linearGradient id="a-metal-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ECEEF2" />
+              <stop offset="55%" stop-color="#C8CCD4" />
+              <stop offset="100%" stop-color="#9BA2AE" />
+            </linearGradient>
+            <linearGradient id="a-metal-side" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6F7682" />
+              <stop offset="100%" stop-color="#353940" />
+            </linearGradient>
+            <linearGradient id="a-brass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F7DA88" />
+              <stop offset="50%" stop-color="#C8962E" />
+              <stop offset="100%" stop-color="#765210" />
+            </linearGradient>
+            <radialGradient id="a-vinyl-sheen" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#3E3B39" />
+              <stop offset="35%" stop-color="#1A1817" />
+              <stop offset="100%" stop-color="#090807" />
+            </radialGradient>
+          </defs>
+
+          <!-- Rubber isolation feet + drop shadow -->
+          <ellipse cx="242" cy="276" rx="188" ry="32" fill="#0E0D0C" opacity="0.18" />
+          <g fill="#22201E" stroke="#0E0D0C" stroke-width="1.4">
+            <ellipse cx="96" cy="222" rx="16" ry="7" />
+            <ellipse cx="240" cy="282" rx="18" ry="8" />
+            <ellipse cx="394" cy="212" rx="16" ry="7" />
+          </g>
+
+          <!-- Plinth Base (4-tone isometric housing) -->
+          <polygon points="240,274 416,186 416,204 240,292" fill="#2A2D33" stroke="#0E0D0C" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="240,274 64,186 64,204 240,292" fill="#4C515B" stroke="#0E0D0C" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="240,256 416,168 416,186 240,274" fill="url(#a-metal-side)" stroke="#0E0D0C" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="240,256 64,168 64,186 240,274" fill="#9AA0AC" stroke="#0E0D0C" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="240,80 416,168 240,256 64,168" fill="url(#a-metal-top)" stroke="#0E0D0C" stroke-width="1.8" stroke-linejoin="round" />
+
+          <!-- Platter Well + Strobe Platter -->
+          <g id="a-platter-group" class="iso-part">
+            <ellipse cx="205" cy="166" rx="108" ry="54" fill="#26292E" stroke="#0E0D0C" stroke-width="1.6" />
+            <ellipse cx="205" cy="160" rx="106" ry="53" fill="#B8BEC8" stroke="#0E0D0C" stroke-width="1.6" />
+            <!-- Strobe dots around platter rim -->
+            <g id="a-strobe-dots" fill="#181410"></g>
+            <!-- Vinyl Record -->
+            <g id="a-vinyl-spin" class="spin-platter">
+              <ellipse cx="205" cy="158" rx="96" ry="48" fill="url(#a-vinyl-sheen)" stroke="#0E0D0C" stroke-width="1.5" />
+              <ellipse cx="205" cy="158" rx="84" ry="42" fill="none" stroke="rgba(243,239,231,0.16)" stroke-width="0.9" />
+              <ellipse cx="205" cy="158" rx="70" ry="35" fill="none" stroke="rgba(243,239,231,0.12)" stroke-width="0.9" />
+              <ellipse cx="205" cy="158" rx="56" ry="28" fill="none" stroke="rgba(243,239,231,0.14)" stroke-width="0.9" />
+              <!-- Specular wedge reflection -->
+              <path d="M 205 158 L 280 132 A 96 48 0 0 1 294 152 Z" fill="rgba(255,255,255,0.11)" />
+              <path d="M 205 158 L 128 184 A 96 48 0 0 1 114 166 Z" fill="rgba(255,255,255,0.08)" />
+              <!-- Center Spindle Label (Spot Accent) -->
+              <ellipse id="a-label-disc" cx="205" cy="158" rx="30" ry="15" fill="var(--spot)" stroke="#0E0D0C" stroke-width="1.4" />
+              <text x="205" y="161" text-anchor="middle" font-family="monospace" font-size="7" font-weight="700" fill="#0E0D0C">YBNL · 33</text>
+            </g>
+            <!-- Chrome Center Spindle -->
+            <ellipse cx="205" cy="157" rx="5" ry="2.5" fill="#E6E8EC" stroke="#0E0D0C" stroke-width="1.2" />
+            <rect x="203.2" y="148" width="3.6" height="9" fill="#D5D9E0" stroke="#0E0D0C" stroke-width="1" />
+          </g>
+
+          <!-- Pitch Control Slider + Strobe Pilot Tower -->
+          <polygon points="336,162 362,149 384,160 358,173" fill="#2A2D33" stroke="#0E0D0C" stroke-width="1.4" />
+          <line x1="346" y1="162" x2="374" y2="156" stroke="#0E0D0C" stroke-width="3" />
+          <polygon id="a-pitch-knob" points="354,154 366,148 372,152 360,158" fill="#E6E8EC" stroke="#0E0D0C" stroke-width="1.4" />
+
+          <!-- Strobe Lamp Tower -->
+          <polygon points="104,176 118,169 118,184 104,191" fill="#2A2D33" stroke="#0E0D0C" stroke-width="1.3" />
+          <circle id="a-strobe-lamp" cx="114" cy="176" r="5" fill="var(--spot)" stroke="#0E0D0C" stroke-width="1.3" />
+
+          <!-- Brass & Chrome Gimbal Tonearm Assembly -->
+          <g id="a-tonearm-base" class="iso-part">
+            <ellipse cx="322" cy="126" rx="22" ry="11" fill="url(#a-brass)" stroke="#0E0D0C" stroke-width="1.5" />
+            <ellipse cx="322" cy="120" rx="14" ry="7" fill="#353940" stroke="#0E0D0C" stroke-width="1.4" />
+            <!-- Anti-skate knurled dial -->
+            <ellipse cx="342" cy="118" rx="7" ry="4" fill="url(#a-brass)" stroke="#0E0D0C" stroke-width="1.2" />
+            <!-- Pivoting S-Tonearm -->
+            <g id="a-tonearm-arm" style="transform-origin:322px 120px; transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);">
+              <!-- Counterweight -->
+              <ellipse cx="338" cy="108" rx="9" ry="6" fill="url(#a-brass)" stroke="#0E0D0C" stroke-width="1.4" />
+              <!-- Arm tube -->
+              <path d="M 334 111 L 322 120 Q 308 148 282 162 L 260 174" fill="none" stroke="#E6E8EC" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M 334 111 L 322 120 Q 308 148 282 162 L 260 174" fill="none" stroke="#0E0D0C" stroke-width="1.2" stroke-linecap="round" />
+              <!-- Headshell + Brass Cartridge -->
+              <polygon points="262,170 248,177 254,183 268,176" fill="#2A2D33" stroke="#0E0D0C" stroke-width="1.4" />
+              <rect x="249" y="177" width="6" height="5" fill="url(#a-brass)" stroke="#0E0D0C" stroke-width="1" />
+            </g>
+          </g>
+
+          <!-- Engraved Plinth Markings -->
+          <text x="166" y="246" class="mono" font-size="8.5" font-weight="700" fill="#181410" transform="rotate(26,166,246)">OV-1200MK7 · DIRECT DRIVE</text>
+        </svg>
+      </div>
+
+      <div class="stage-controls mono">
+        <button type="button" class="btn-light spot" id="a-power" aria-pressed="true">Motor: Running</button>
+        <button type="button" class="btn-light" id="a-explode" aria-pressed="false">Lift Platter</button>
+        <span style="font-size:10px; color:var(--ink-soft); margin-left:4px;">Era Cue:</span>
+        <button type="button" class="btn-light spot a-era" data-era="0" aria-pressed="false">01 '11</button>
+        <button type="button" class="btn-light a-era" data-era="1" aria-pressed="false">02 '12</button>
+        <button type="button" class="btn-light a-era" data-era="2" aria-pressed="false">03 '15</button>
+        <button type="button" class="btn-light a-era" data-era="3" aria-pressed="false">04 '20</button>
+        <button type="button" class="btn-light a-era" data-era="4" aria-pressed="false">05 '23</button>
+        <button type="button" class="btn-light a-era" data-era="5" aria-pressed="true">06 '26</button>
+      </div>
+
+      <div class="readout">
+        <div class="readout-meta mono">
+          <span id="a-readout-title">CUE: TIME AND SPACE (2026) · 10 TRACKS</span>
+          <span id="a-readout-pitch">RADIUS: INNER GROOVE · 33.3 RPM</span>
+        </div>
+        <div>The brass tonearm tracks inward across the physical record grooves as you move chronologically from <em>Rapsodi</em> (outer rim, 2011) to <em>Time and Space</em> (inner label, 2026).</div>
+        <ul class="parts-list mono">
+          <li>Brushed 4-tone plinth</li>
+          <li>36-pip strobe rim</li>
+          <li>Specular vinyl grooves</li>
+          <li>Brass gimbal S-arm</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ================================================================== -->
+    <!-- OPTION B: REEL-TO-REEL MASTER DECK & RESOLVE_EMBED() RELAY         -->
+    <!-- ================================================================== -->
+    <article class="card" id="card-B" data-option="B">
+      <div class="card-head">
+        <div>
+          <span class="mono badge-spot" style="font-size:10px;">OPTION B · /SONGS &amp; PLAYER DOCK</span>
+          <h2 class="display card-title">Reel-to-Reel Deck &amp; Embed Relay</h2>
+          <div class="mono card-route">Spinning Aluminum Reels · Dual VU Meters · 3-Way Knife Relay</div>
+        </div>
+        <button type="button" class="btn-light spot mono select-btn" data-opt="B" aria-pressed="false">Select Option B</button>
+      </div>
+
+      <div class="stage">
+        <svg viewBox="0 0 480 320" role="img" aria-label="Cutaway Reel-to-Reel Master Deck showing tape transport, VU meters, and resolveEmbed knife-switch relay">
+          <defs>
+            <linearGradient id="b-alu" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F1F2F4" />
+              <stop offset="50%" stop-color="#D2D5DC" />
+              <stop offset="100%" stop-color="#A6ACB8" />
+            </linearGradient>
+            <linearGradient id="b-copper" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F5C089" />
+              <stop offset="50%" stop-color="#C86D2E" />
+              <stop offset="100%" stop-color="#783710" />
+            </linearGradient>
+          </defs>
+
+          <!-- Main Chassis -->
+          <rect x="44" y="24" width="392" height="276" fill="#23252A" stroke="#0E0D0C" stroke-width="2" />
+          <rect x="52" y="32" width="376" height="170" fill="url(#b-alu)" stroke="#0E0D0C" stroke-width="1.6" />
+
+          <!-- Left & Right Aluminum 3-Spoke Reels -->
+          <g id="b-reel-l" class="spin-reel-l">
+            <circle cx="158" cy="118" r="64" fill="#1C1917" stroke="#0E0D0C" stroke-width="1.5" />
+            <circle cx="158" cy="118" r="56" fill="#E3E6EC" stroke="#0E0D0C" stroke-width="1.4" />
+            <!-- 3 Spoke cutouts -->
+            <path d="M158,118 L138,72 A50,50 0 0,1 178,72 Z" fill="#2D2B29" stroke="#0E0D0C" stroke-width="1.2" />
+            <path d="M158,118 L112,138 A50,50 0 0,1 130,104 Z" fill="#2D2B29" stroke="#0E0D0C" stroke-width="1.2" />
+            <path d="M158,118 L204,138 A50,50 0 0,1 186,104 Z" fill="#2D2B29" stroke="#0E0D0C" stroke-width="1.2" />
+            <circle cx="158" cy="118" r="14" fill="url(#b-copper)" stroke="#0E0D0C" stroke-width="1.4" />
+            <circle cx="158" cy="118" r="4.5" fill="#181410" />
+          </g>
+
+          <g id="b-reel-r" class="spin-reel-r">
+            <circle cx="312" cy="118" r="64" fill="#1C1917" stroke="#0E0D0C" stroke-width="1.5" />
+            <circle cx="312" cy="118" r="56" fill="#E3E6EC" stroke="#0E0D0C" stroke-width="1.4" />
+            <path d="M312,118 L292,72 A50,50 0 0,1 332,72 Z" fill="#2D2B29" stroke="#0E0D0C" stroke-width="1.2" />
+            <path d="M312,118 L266,138 A50,50 0 0,1 284,104 Z" fill="#2D2B29" stroke="#0E0D0C" stroke-width="1.2" />
+            <path d="M312,118 L358,138 A50,50 0 0,1 340,104 Z" fill="#2D2B29" stroke="#0E0D0C" stroke-width="1.2" />
+            <circle cx="312" cy="118" r="14" fill="url(#b-copper)" stroke="#0E0D0C" stroke-width="1.4" />
+            <circle cx="312" cy="118" r="4.5" fill="#181410" />
+          </g>
+
+          <!-- Magnetic Tape Path + Brass Rollers + 3-Head Block -->
+          <path d="M108,158 L138,188 L332,188 L362,158" fill="none" stroke="#181410" stroke-width="3.2" />
+          <circle cx="138" cy="186" r="8" fill="url(#b-copper)" stroke="#0E0D0C" stroke-width="1.4" />
+          <circle cx="332" cy="186" r="8" fill="url(#b-copper)" stroke="#0E0D0C" stroke-width="1.4" />
+          <rect x="208" y="174" width="54" height="22" fill="#353940" stroke="#0E0D0C" stroke-width="1.4" />
+          <rect x="216" y="178" width="10" height="14" fill="url(#b-copper)" />
+          <rect x="230" y="178" width="10" height="14" fill="url(#b-copper)" />
+          <rect x="244" y="178" width="10" height="14" fill="url(#b-copper)" />
+
+          <!-- Lower Cutaway Bay: Twin Analog VU Meters + Copper Knife-Switch Relay -->
+          <rect x="52" y="206" width="376" height="86" fill="#181615" stroke="#0E0D0C" stroke-width="1.6" />
+
+          <!-- VU Meter L & R -->
+          <g>
+            <rect x="64" y="216" width="76" height="44" fill="#FDF3D7" stroke="#0E0D0C" stroke-width="1.5" />
+            <path d="M 74 252 A 30 30 0 0 1 130 252" fill="none" stroke="#0E0D0C" stroke-width="1.2" />
+            <path d="M 114 234 A 30 30 0 0 1 130 252" fill="none" stroke="#D9381E" stroke-width="2.4" />
+            <line id="b-vu-l" x1="102" y1="256" x2="118" y2="226" stroke="#181410" stroke-width="1.8" style="transform-origin:102px 256px; transition: transform 0.25s ease;" />
+            <text x="70" y="226" class="mono" font-size="7" font-weight="700" fill="#181410">VU-L</text>
+
+            <rect x="148" y="216" width="76" height="44" fill="#FDF3D7" stroke="#0E0D0C" stroke-width="1.5" />
+            <path d="M 158 252 A 30 30 0 0 1 214 252" fill="none" stroke="#0E0D0C" stroke-width="1.2" />
+            <path d="M 198 234 A 30 30 0 0 1 214 252" fill="none" stroke="#D9381E" stroke-width="2.4" />
+            <line id="b-vu-r" x1="186" y1="256" x2="204" y2="228" stroke="#181410" stroke-width="1.8" style="transform-origin:186px 256px; transition: transform 0.25s ease;" />
+            <text x="154" y="226" class="mono" font-size="7" font-weight="700" fill="#181410">VU-R</text>
+          </g>
+
+          <!-- Consent Key Switch -->
+          <rect x="64" y="266" width="160" height="18" fill="#2A2725" stroke="#F3EFE7" stroke-opacity="0.25" />
+          <circle id="b-consent-led" cx="76" cy="275" r="4" fill="var(--spot)" />
+          <text id="b-consent-txt" x="86" y="278" class="mono" font-size="8" font-weight="700" fill="#F3EFE7">CONSENT KEY: ENGAGED (0 HOSTED FILES)</text>
+
+          <!-- Cutaway 3-Way Copper Knife-Switch Relay (resolveEmbed) -->
+          <rect x="236" y="214" width="182" height="70" fill="#100F0E" stroke="var(--spot)" stroke-width="1.4" />
+          <text x="244" y="226" class="mono" font-size="7.5" font-weight="700" fill="#F3EFE7">RESOLVE_EMBED() RELAY BUS</text>
+          <!-- Contact Terminals -->
+          <circle cx="386" cy="236" r="5.5" fill="url(#b-copper)" stroke="#F3EFE7" stroke-width="1" />
+          <text x="342" y="239" class="mono" font-size="7.5" fill="#F3EFE7">SP · 180</text>
+          <circle cx="386" cy="254" r="5.5" fill="url(#b-copper)" stroke="#F3EFE7" stroke-width="1" />
+          <text x="342" y="257" class="mono" font-size="7.5" fill="#F3EFE7">YT · 324</text>
+          <circle cx="386" cy="272" r="5.5" fill="#D9381E" stroke="#F3EFE7" stroke-width="1" />
+          <text x="330" y="275" class="mono" font-size="7.5" fill="#FF8C7A">TAKEDOWN</text>
+
+          <!-- Pivoting Copper Knife Arm -->
+          <g id="b-knife-arm" style="transform-origin:272px 254px; transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);">
+            <line x1="272" y1="254" x2="384" y2="254" stroke="url(#b-copper)" stroke-width="5" stroke-linecap="round" />
+            <circle cx="272" cy="254" r="7" fill="#E6E8EC" stroke="#0E0D0C" stroke-width="1.5" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="stage-controls mono">
+        <button type="button" class="btn-light spot" id="b-consent" aria-pressed="true">Consent: On</button>
+        <button type="button" class="btn-light b-brk" data-brk="none" aria-pressed="true">Spotify Primary</button>
+        <button type="button" class="btn-light b-brk" data-brk="spotify" aria-pressed="false">Block Spotify → YT</button>
+        <button type="button" class="btn-light b-brk" data-brk="all" aria-pressed="false">Block All → Takedown</button>
+      </div>
+
+      <div class="readout">
+        <div class="readout-meta mono">
+          <span id="b-status-badge">OUTPUT: SPOTIFY EMBED (180 TRACKS)</span>
+          <span>src/lib/embeds.ts</span>
+        </div>
+        <div id="b-status-copy">Provider consent unlocked. Knife relay routes signal to Spotify; if Spotify is flagged in blocked_embeds, the arm snaps automatically to YouTube (324 tracks), or red Takedown Notice when all providers are blocked.</div>
+        <ul class="parts-list mono">
+          <li>Machined 3-spoke reels</li>
+          <li>3-head brass block</li>
+          <li>Twin analog VU needles</li>
+          <li>Copper knife relay</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ================================================================== -->
+    <!-- OPTION C: BRASS PIN-TUMBLER VERIFICATION VAULT                     -->
+    <!-- ================================================================== -->
+    <article class="card" id="card-C" data-option="C">
+      <div class="card-head">
+        <div>
+          <span class="mono badge-spot" style="font-size:10px;">OPTION C · /SONGS LADDER &amp; /ABOUT</span>
+          <h2 class="display card-title">Brass Pin-Tumbler Vault</h2>
+          <div class="mono card-route">Steel Coil Springs · Shear Line · Notched Verification Keys</div>
+        </div>
+        <button type="button" class="btn-light spot mono select-btn" data-opt="C" aria-pressed="false">Select Option C</button>
+      </div>
+
+      <div class="stage">
+        <svg viewBox="0 0 480 320" role="img" aria-label="Cutaway Brass Pin-Tumbler Verification Lock modeling lore, documented, and verified tiers">
+          <defs>
+            <linearGradient id="c-iron" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4A4D55" />
+              <stop offset="100%" stop-color="#1E2024" />
+            </linearGradient>
+            <linearGradient id="c-brass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F7DC8E" />
+              <stop offset="55%" stop-color="#C8962E" />
+              <stop offset="100%" stop-color="#765210" />
+            </linearGradient>
+          </defs>
+
+          <!-- Cutaway Cast-Iron Lock Housing -->
+          <rect x="116" y="42" width="248" height="236" fill="url(#c-iron)" stroke="#0E0D0C" stroke-width="2" />
+          <!-- Inner Bible Cutaway Cavity -->
+          <rect x="134" y="58" width="212" height="196" fill="#2A2826" stroke="#0E0D0C" stroke-width="1.5" />
+
+          <!-- Rotating Brass Plug Cylinder -->
+          <rect x="148" y="168" width="184" height="62" fill="#8C6B28" stroke="#0E0D0C" stroke-width="1.6" />
+          <rect x="148" y="186" width="184" height="24" fill="#181410" />
+
+          <!-- Golden Shear Line -->
+          <line x1="138" y1="168" x2="342" y2="168" stroke="var(--spot)" stroke-width="2.2" stroke-dasharray="5 3" />
+          <text x="348" y="171" class="mono" font-size="8" font-weight="700" fill="#181410">SHEAR</text>
+
+          <!-- 3 Pin Chambers: Coil Springs + Driver Pins + Key Pins -->
+          <g id="c-pin-1" class="iso-part">
+            <rect x="184" y="66" width="16" height="96" fill="#181410" />
+            <path d="M186,70 L198,76 L186,82 L198,88 L186,94 L198,100" fill="none" stroke="#D2D5DC" stroke-width="1.8" />
+            <rect id="c-drv-1" x="185" y="102" width="14" height="34" fill="url(#c-brass)" stroke="#0E0D0C" stroke-width="1.2" />
+            <rect id="c-key-1" x="185" y="136" width="14" height="32" fill="#E8A800" stroke="#0E0D0C" stroke-width="1.2" />
+          </g>
+          <g id="c-pin-2" class="iso-part">
+            <rect x="234" y="66" width="16" height="96" fill="#181410" />
+            <path d="M236,70 L248,76 L236,82 L248,88 L236,94 L248,100" fill="none" stroke="#D2D5DC" stroke-width="1.8" />
+            <rect id="c-drv-2" x="235" y="102" width="14" height="34" fill="url(#c-brass)" stroke="#0E0D0C" stroke-width="1.2" />
+            <rect id="c-key-2" x="235" y="136" width="14" height="32" fill="#E8A800" stroke="#0E0D0C" stroke-width="1.2" />
+          </g>
+          <g id="c-pin-3" class="iso-part">
+            <rect x="284" y="66" width="16" height="96" fill="#181410" />
+            <path d="M286,70 L298,76 L286,82 L298,88 L286,94 L298,100" fill="none" stroke="#D2D5DC" stroke-width="1.8" />
+            <rect id="c-drv-3" x="285" y="102" width="14" height="34" fill="url(#c-brass)" stroke="#0E0D0C" stroke-width="1.2" />
+            <rect id="c-key-3" x="285" y="136" width="14" height="32" fill="#E8A800" stroke="#0E0D0C" stroke-width="1.2" />
+          </g>
+
+          <!-- Sliding Steel Deadbolt (Right) -->
+          <g id="c-bolt" style="transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);">
+            <rect x="352" y="176" width="74" height="44" fill="#D5D9E0" stroke="#0E0D0C" stroke-width="1.8" />
+            <line x1="364" y1="186" x2="416" y2="186" stroke="#7A808B" stroke-width="1.5" />
+            <text x="364" y="205" class="mono" font-size="8.5" font-weight="700" fill="#181410" id="c-bolt-txt">UNLOCKED</text>
+          </g>
+
+          <!-- Inserted Notched Brass Key (Left) -->
+          <g id="c-key-blade" style="transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);">
+            <polygon points="36,178 78,178 88,188 164,188 176,178 192,186 218,178 242,186 266,178 292,186 312,196 154,196 154,206 88,206 78,214 36,214" fill="url(#c-brass)" stroke="#0E0D0C" stroke-width="1.6" stroke-linejoin="round" />
+            <circle cx="52" cy="196" r="5" fill="#FAF8F3" stroke="#0E0D0C" stroke-width="1.4" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="stage-controls mono">
+        <span style="font-size:10px; color:var(--ink-soft);">Insert Key:</span>
+        <button type="button" class="btn-light c-tier" data-tier="lore" aria-pressed="false">Lore (65)</button>
+        <button type="button" class="btn-light c-tier" data-tier="documented" aria-pressed="false">Documented (57)</button>
+        <button type="button" class="btn-light spot c-tier" data-tier="verified" aria-pressed="true">Verified (369+)</button>
+      </div>
+
+      <div class="readout">
+        <div class="readout-meta mono">
+          <span id="c-tier-badge">TIER: VERIFIED · SHEAR LINE ALIGNED</span>
+          <span id="c-tier-pct">75% OF 491 CATALOGUE CUTS</span>
+        </div>
+        <div id="c-tier-copy">Only a Verified key (passed Spotify/YouTube/Audiomack ID validation) aligns all three brass pin pairs with the shear line so the steel deadbolt retracts. Lore and Documented keys leave pins binding below or above the shear line.</div>
+        <ul class="parts-list mono">
+          <li>3 coiled steel springs</li>
+          <li>Driver &amp; key pins</li>
+          <li>Shear line alignment</li>
+          <li>Retracting steel bolt</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ================================================================== -->
+    <!-- OPTION D: LAGOS DANFO & O2 SPLIT-FLAP DISPATCH BOARD               -->
+    <!-- ================================================================== -->
+    <article class="card" id="card-D" data-option="D">
+      <div class="card-head">
+        <div>
+          <span class="mono badge-spot" style="font-size:10px;">OPTION D · /IMPACT &amp; 2027 HORIZON</span>
+          <h2 class="display card-title">Solari Split-Flap Dispatch Board</h2>
+          <div class="mono card-route">Exposed Brass Gears · Flipping Flap Plates · 5-Digit Odometer</div>
+        </div>
+        <button type="button" class="btn-light spot mono select-btn" data-opt="D" aria-pressed="false">Select Option D</button>
+      </div>
+
+      <div class="stage">
+        <svg viewBox="0 0 480 320" role="img" aria-label="Solari mechanical split-flap dispatch board showing Bariga to O2 Arena Lagos-London corridor">
+          <defs>
+            <linearGradient id="d-brass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F7DC8E" />
+              <stop offset="55%" stop-color="#C8962E" />
+              <stop offset="100%" stop-color="#765210" />
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Steel & Danfo Frame -->
+          <rect x="24" y="28" width="432" height="264" fill="#181615" stroke="#0E0D0C" stroke-width="2" />
+          <rect x="24" y="28" width="432" height="10" fill="var(--spot)" stroke="#0E0D0C" stroke-width="1.5" />
+
+          <!-- Header Plate -->
+          <text x="42" y="58" class="mono" font-size="9" font-weight="700" fill="var(--spot)">BARIGA — LONDON DISPATCH · LIVE MECHANICAL TELEMETRY</text>
+
+          <!-- Split-Flap Character Rows -->
+          <g id="d-flap-rows"></g>
+
+          <!-- Cutaway Mechanical Gear Drive Bay (Right) -->
+          <rect x="366" y="72" width="76" height="148" fill="#100F0E" stroke="rgba(243,239,231,0.25)" />
+          <text x="374" y="88" class="mono" font-size="7" fill="#B8AFA2">STEPPER DRIVE</text>
+          <g class="spin-gear-1" id="d-gear-1">
+            <circle cx="410" cy="140" r="22" fill="url(#d-brass)" stroke="#0E0D0C" stroke-width="1.4" stroke-dasharray="5 3" />
+            <circle cx="410" cy="140" r="14" fill="#2A2725" stroke="#0E0D0C" stroke-width="1.2" />
+            <circle cx="410" cy="140" r="4" fill="#E6E8EC" />
+          </g>
+          <g class="spin-gear-2" id="d-gear-2">
+            <circle cx="432" cy="170" r="15" fill="#9CA3AF" stroke="#0E0D0C" stroke-width="1.4" stroke-dasharray="4 3" />
+            <circle cx="432" cy="170" r="5" fill="#181410" />
+          </g>
+
+          <!-- Rolling 5-Digit Distance Odometer (05003 KM) -->
+          <rect x="40" y="234" width="400" height="44" fill="#100F0E" stroke="rgba(243,239,231,0.25)" />
+          <text x="52" y="260" class="mono" font-size="9" font-weight="700" fill="#B8AFA2">ROUTE DISTANCE:</text>
+          <g id="d-odometer"></g>
+          <text x="336" y="260" class="mono" font-size="10" font-weight="700" fill="var(--spot)">KM · 25·03·27</text>
+        </svg>
+      </div>
+
+      <div class="stage-controls mono">
+        <span style="font-size:10px; color:var(--ink-soft);">Route Stop:</span>
+        <button type="button" class="btn-light d-stop" data-stop="0" aria-pressed="false">Bariga 0 KM</button>
+        <button type="button" class="btn-light d-stop" data-stop="1" aria-pressed="false">Surulere 12 KM</button>
+        <button type="button" class="btn-light d-stop" data-stop="2" aria-pressed="false">Wembley 5001 KM</button>
+        <button type="button" class="btn-light spot d-stop" data-stop="3" aria-pressed="true">The O2 5003 KM</button>
+      </div>
+
+      <div class="readout">
+        <div class="readout-meta mono">
+          <span id="d-stop-meta">DESTINATION: THE O2 ARENA, LONDON (25 MARCH 2027)</span>
+          <span>51.5030° N · 0.0032° E</span>
+        </div>
+        <div id="d-stop-copy">Every stop flips physical split-flap character plates via the exposed brass stepper gear and rolls the 5-digit mechanical odometer from Bariga (00000 KM) to London (05003 KM).</div>
+        <ul class="parts-list mono">
+          <li>Split-flap character drums</li>
+          <li>Meshed brass stepper gears</li>
+          <li>5-digit mechanical odometer</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ================================================================== -->
+    <!-- OPTION E: LAGOS STUDIO MPC-3000 & 6-ERA PAD MATRIX                 -->
+    <!-- ================================================================== -->
+    <article class="card" id="card-E" data-option="E">
+      <div class="card-head">
+        <div>
+          <span class="mono badge-spot" style="font-size:10px;">OPTION E · /ERAS &amp; /SNIPPETS</span>
+          <h2 class="display card-title">Studio MPC-3000 Era Matrix</h2>
+          <div class="mono card-route">Dot-Matrix Amber LCD · Knurled Pots · Proportional Era Faders</div>
+        </div>
+        <button type="button" class="btn-light spot mono select-btn" data-opt="E" aria-pressed="false">Select Option E</button>
+      </div>
+
+      <div class="stage">
+        <svg viewBox="0 0 480 320" role="img" aria-label="Realistic Studio MPC-3000 sampler with backlit amber LCD, rotary knobs, faders, and 6 era pads">
+          <defs>
+            <linearGradient id="e-cream" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F6F2E8" />
+              <stop offset="100%" stop-color="#DDD5C4" />
+            </linearGradient>
+          </defs>
+
+          <!-- Sloped Studio Sampler Enclosure -->
+          <polygon points="36,278 444,278 444,296 36,296" fill="#2A2725" stroke="#0E0D0C" stroke-width="1.8" />
+          <rect x="36" y="28" width="408" height="250" fill="url(#e-cream)" stroke="#0E0D0C" stroke-width="2" />
+          <!-- Side Cheek Rails -->
+          <rect x="36" y="28" width="14" height="250" fill="#23201E" stroke="#0E0D0C" stroke-width="1.5" />
+          <rect x="430" y="28" width="14" height="250" fill="#23201E" stroke="#0E0D0C" stroke-width="1.5" />
+
+          <!-- Tilted Backlit Amber LCD Display -->
+          <rect x="66" y="42" width="212" height="72" fill="#181615" stroke="#0E0D0C" stroke-width="1.8" />
+          <rect x="74" y="50" width="196" height="56" fill="#241C08" stroke="var(--spot)" stroke-width="1.2" />
+          <text id="e-lcd-1" x="82" y="68" class="mono" font-size="9.5" font-weight="700" fill="var(--spot)">ERA 06: LEGACY (2024—PRESENT)</text>
+          <text id="e-lcd-2" x="82" y="83" class="mono" font-size="8.5" fill="#FBE29A">RELEASES: 03 · ALBUM TRACKS: 34</text>
+          <text id="e-lcd-3" x="82" y="98" class="mono" font-size="8" fill="#D4C7A6">FLAGSHIP: TIME AND SPACE (2026)</text>
+
+          <!-- 4 Machined Knurled Rotary Pots + 2 Track/Release Faders -->
+          <g id="e-knobs">
+            <circle cx="312" cy="64" r="14" fill="#353940" stroke="#0E0D0C" stroke-width="1.5" />
+            <circle cx="312" cy="64" r="9" fill="#6F7682" />
+            <line id="e-knob-1" x1="312" y1="64" x2="318" y2="56" stroke="var(--spot)" stroke-width="2" />
+
+            <circle cx="354" cy="64" r="14" fill="#353940" stroke="#0E0D0C" stroke-width="1.5" />
+            <circle cx="354" cy="64" r="9" fill="#6F7682" />
+            <line id="e-knob-2" x1="354" y1="64" x2="346" y2="58" stroke="#F3EFE7" stroke-width="2" />
+
+            <!-- Vertical Fader Channels (Track Volume + Release Density) -->
+            <rect x="386" y="46" width="8" height="64" fill="#181410" />
+            <rect id="e-fader-1" x="381" y="64" width="18" height="10" fill="var(--spot)" stroke="#0E0D0C" stroke-width="1.3" style="transition: y 0.35s ease;" />
+            <rect x="408" y="46" width="8" height="64" fill="#181410" />
+            <rect id="e-fader-2" x="403" y="76" width="18" height="10" fill="#E6E8EC" stroke="#0E0D0C" stroke-width="1.3" style="transition: y 0.35s ease;" />
+          </g>
+
+          <!-- 6 Illuminated Physical Drum Pads (01 Upstart -> 06 Legacy) -->
+          <g id="e-pads"></g>
+
+          <!-- Cutaway Rear Capacitor Bank (Track Volume) -->
+          <rect x="304" y="132" width="114" height="130" fill="#181615" stroke="#0E0D0C" stroke-width="1.6" />
+          <text x="312" y="146" class="mono" font-size="7.5" font-weight="700" fill="#F3EFE7">ERA CAPACITOR BANK</text>
+          <g id="e-caps"></g>
+        </svg>
+      </div>
+
+      <div class="stage-controls mono">
+        <span style="font-size:10px; color:var(--ink-soft);">Strike Pad:</span>
+        <button type="button" class="btn-light e-pad-btn" data-era="0" aria-pressed="false">01 Upstart</button>
+        <button type="button" class="btn-light e-pad-btn" data-era="1" aria-pressed="false">02 First</button>
+        <button type="button" class="btn-light e-pad-btn" data-era="2" aria-pressed="false">03 King</button>
+        <button type="button" class="btn-light e-pad-btn" data-era="3" aria-pressed="false">04 Reinv.</button>
+        <button type="button" class="btn-light e-pad-btn" data-era="4" aria-pressed="false">05 Elder</button>
+        <button type="button" class="btn-light spot e-pad-btn" data-era="5" aria-pressed="true">06 Legacy</button>
+      </div>
+
+      <div class="readout">
+        <div class="readout-meta mono">
+          <span id="e-meta">ACTIVE PAD 06 · LEGACY · 34 TRACKS</span>
+          <span>6-ERA HARDWARE MATRIX</span>
+        </div>
+        <div id="e-copy">Striking any era pad physically depresses the rubber pad, updates the amber dot-matrix LCD, slides the dual hardware faders to match release/track counts, and lights that era's capacitor column.</div>
+        <ul class="parts-list mono">
+          <li>Backlit amber dot-matrix LCD</li>
+          <li>Knurled rotary encoders</li>
+          <li>6 rubber drum pads</li>
+          <li>Proportional capacitor bank</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ================================================================== -->
+    <!-- OPTION F: YBNL BRASS 1/4" TRS STUDIO PATCH-BAY                     -->
+    <!-- ================================================================== -->
+    <article class="card" id="card-F" data-option="F">
+      <div class="card-head">
+        <div>
+          <span class="mono badge-spot" style="font-size:10px;">OPTION F · /INFLUENCE</span>
+          <h2 class="display card-title">YBNL 1/4&quot; TRS Studio Patch-Bay</h2>
+          <div class="mono card-route">Chrome Hex Jacks · Braided Patch Cables · Live Signal Tracing</div>
+        </div>
+        <button type="button" class="btn-light spot mono select-btn" data-opt="F" aria-pressed="false">Select Option F</button>
+      </div>
+
+      <div class="stage">
+        <svg viewBox="0 0 480 320" role="img" aria-label="2U Anodized Studio Patch-Bay with chrome TRS jacks and braided cables tracing YBNL Nation lineage">
+          <!-- 2U Anodized Aluminum Rack Panel -->
+          <rect x="24" y="26" width="432" height="268" fill="#1F2126" stroke="#0E0D0C" stroke-width="2" />
+          <!-- Rack Mount Ears + Screws -->
+          <circle cx="38" cy="44" r="5" fill="#9CA3AF" stroke="#0E0D0C" stroke-width="1.2" />
+          <circle cx="38" cy="276" r="5" fill="#9CA3AF" stroke="#0E0D0C" stroke-width="1.2" />
+          <circle cx="442" cy="44" r="5" fill="#9CA3AF" stroke="#0E0D0C" stroke-width="1.2" />
+          <circle cx="442" cy="276" r="5" fill="#9CA3AF" stroke="#0E0D0C" stroke-width="1.2" />
+
+          <text x="54" y="48" class="mono" font-size="8.5" font-weight="700" fill="var(--spot)">YBNL-PB32 · 32 NODES / 32 EDGES · BALANCED TRS MATRIX</text>
+
+          <!-- Column Dividers -->
+          <line x1="170" y1="62" x2="170" y2="280" stroke="rgba(243,239,231,0.16)" />
+          <line x1="308" y1="62" x2="308" y2="280" stroke="rgba(243,239,231,0.16)" />
+
+          <text x="58" y="72" class="mono" font-size="7.5" fill="#B8AFA2">IN: ROOTS &amp; EMPIRE</text>
+          <text x="196" y="72" class="mono" font-size="7.5" fill="#B8AFA2">MASTER BUS</text>
+          <text x="330" y="72" class="mono" font-size="7.5" fill="#B8AFA2">OUT: ROSTER &amp; PEERS</text>
+
+          <!-- Braided Patch Cables + Chrome Hex Jacks rendered by JS -->
+          <g id="f-cables"></g>
+          <g id="f-jacks"></g>
+        </svg>
+      </div>
+
+      <div class="stage-controls mono">
+        <span style="font-size:10px; color:var(--ink-soft);">Patch Trace:</span>
+        <button type="button" class="btn-light spot f-trace" data-trace="all" aria-pressed="true">All Signals</button>
+        <button type="button" class="btn-light f-trace" data-trace="origins" aria-pressed="false">Roots &amp; EMPIRE</button>
+        <button type="button" class="btn-light f-trace" data-trace="ybnl" aria-pressed="false">YBNL Signings</button>
+        <button type="button" class="btn-light f-trace" data-trace="peers" aria-pressed="false">Producers &amp; Peers</button>
+      </div>
+
+      <div class="readout">
+        <div class="readout-meta mono">
+          <span id="f-trace-meta">SIGNAL BUS: ALL 32 NODES / 32 EDGES</span>
+          <span>content/influence/graph.json</span>
+        </div>
+        <div id="f-trace-copy">Models Olamide's career network as a real 2U studio patch-bay: inputs from ID Cabasa, Dagrin, Yoruba street rap, and EMPIRE patch into the Olamide master bus and split out to Lil Kesh, Adekunle Gold, Fireboy DML, Asake, Pheelz, and Young Jonn.</div>
+        <ul class="parts-list mono">
+          <li>2U anodized rack panel</li>
+          <li>Chrome hex TRS jacks</li>
+          <li>Braided signal patch cables</li>
+          <li>Signal LED indicators</li>
+        </ul>
+      </div>
+    </article>
+
+  </main>
+
+<script>
+(function() {
+  // 1. Spot Accent Switcher
+  var spotDanfo = document.getElementById("spot-danfo");
+  var spotOxide = document.getElementById("spot-oxide");
+  function setSpot(mode) {
+    document.body.setAttribute("data-spot", mode);
+    spotDanfo.setAttribute("aria-pressed", String(mode === "danfo"));
+    spotOxide.setAttribute("aria-pressed", String(mode === "oxide"));
+    spotDanfo.classList.toggle("active", mode === "danfo");
+    spotOxide.classList.toggle("active", mode === "oxide");
+  }
+  spotDanfo.addEventListener("click", function() { setSpot("danfo"); });
+  spotOxide.addEventListener("click", function() { setSpot("oxide"); });
+
+  // 2. Selection Picker State
+  var selected = new Set();
+  var countEl = document.getElementById("selection-count");
+  var chipsEl = document.getElementById("selection-chips");
+  var copyBtn = document.getElementById("copy-picks");
+  function syncSelectionUI() {
+    var list = Array.from(selected).sort();
+    countEl.textContent = list.length + " / 6";
+    chipsEl.innerHTML = list.map(function(id) {
+      return '<span class="pick-chip">OPTION ' + id + "</span>";
+    }).join("");
+  }
+  document.querySelectorAll(".select-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var opt = btn.getAttribute("data-opt");
+      var card = document.getElementById("card-" + opt);
+      if (selected.has(opt)) {
+        selected.delete(opt);
+        btn.setAttribute("aria-pressed", "false");
+        btn.textContent = "Select Option " + opt;
+        card.classList.remove("selected");
+      } else {
+        selected.add(opt);
+        btn.setAttribute("aria-pressed", "true");
+        btn.textContent = "Selected ✓ (" + opt + ")";
+        card.classList.add("selected");
+      }
+      syncSelectionUI();
+    });
+  });
+  copyBtn.addEventListener("click", function() {
+    var txt = selected.size ? "Selected Anatomy Options: " + Array.from(selected).sort().join(", ") : "No options selected yet";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt);
+    }
+    copyBtn.textContent = "Copied!";
+    setTimeout(function() { copyBtn.textContent = "Copy Selected IDs"; }, 1200);
+  });
+
+  // 3. Option A — Turntable strobe pips + Tonearm tracking
+  var strobeGroup = document.getElementById("a-strobe-dots");
+  for (var i = 0; i < 36; i++) {
+    var ang = (i / 36) * Math.PI * 2;
+    var dx = 205 + Math.cos(ang) * 101;
+    var dy = 160 + Math.sin(ang) * 50.5;
+    var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("cx", dx.toFixed(1));
+    dot.setAttribute("cy", dy.toFixed(1));
+    dot.setAttribute("r", "1.4");
+    strobeGroup.appendChild(dot);
+  }
+
+  var aData = [
+    { label: "CUE: RAPSODI (2011) · 17 TRACKS", radius: "OUTER RIM · 33.3 RPM", rot: -10 },
+    { label: "CUE: YBNL (2012) · 20 TRACKS", radius: "BAND 02 · 33.3 RPM", rot: -4 },
+    { label: "CUE: EYAN MAYWEATHER (2015) · 21 TRACKS", radius: "BAND 03 · 33.3 RPM", rot: 3 },
+    { label: "CUE: CARPE DIEM (2020) · 12 TRACKS", radius: "BAND 04 · 33.3 RPM", rot: 9 },
+    { label: "CUE: UNRULY (2023) · 15 TRACKS", radius: "BAND 05 · 33.3 RPM", rot: 14 },
+    { label: "CUE: TIME AND SPACE (2026) · 10 TRACKS", radius: "INNER GROOVE · 33.3 RPM", rot: 20 }
+  ];
+  var aSpin = document.getElementById("a-vinyl-spin");
+  var aPower = document.getElementById("a-power");
+  var aExplode = document.getElementById("a-explode");
+  var aPlatter = document.getElementById("a-platter-group");
+  var aArm = document.getElementById("a-tonearm-arm");
+  var aLamp = document.getElementById("a-strobe-lamp");
+  var aRunning = true;
+  var aLifted = false;
+  var aCue = 5;
+
+  function renderOptionA() {
+    aSpin.classList.toggle("paused", !aRunning);
+    aPower.setAttribute("aria-pressed", String(aRunning));
+    aPower.textContent = aRunning ? "Motor: Running" : "Motor: Stopped";
+    aLamp.setAttribute("fill", aRunning ? "var(--spot)" : "#4A423A");
+    aPlatter.style.transform = aLifted ? "translateY(-26px)" : "translateY(0px)";
+    aExplode.setAttribute("aria-pressed", String(aLifted));
+    aExplode.textContent = aLifted ? "Seat Platter" : "Lift Platter";
+    aArm.style.transform = "rotate(" + (aRunning ? aData[aCue].rot : -22) + "deg)";
+    document.getElementById("a-readout-title").textContent = aData[aCue].label;
+    document.getElementById("a-readout-pitch").textContent = "RADIUS: " + aData[aCue].radius;
+  }
+  aPower.addEventListener("click", function() { aRunning = !aRunning; renderOptionA(); });
+  aExplode.addEventListener("click", function() { aLifted = !aLifted; renderOptionA(); });
+  document.querySelectorAll(".a-era").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      aCue = Number(btn.getAttribute("data-era"));
+      document.querySelectorAll(".a-era").forEach(function(b) {
+        var isMatch = Number(b.getAttribute("data-era")) === aCue;
+        b.setAttribute("aria-pressed", String(isMatch));
+        b.classList.toggle("spot", isMatch);
+      });
+      renderOptionA();
+    });
+  });
+  renderOptionA();
+
+  // 4. Option B — Reel-to-Reel Deck & resolveEmbed Relay
+  var bConsent = true;
+  var bBrk = "none";
+  var bConsentBtn = document.getElementById("b-consent");
+  function renderOptionB() {
+    var active = bConsent && bBrk !== "all";
+    document.getElementById("b-reel-l").classList.toggle("paused", !active);
+    document.getElementById("b-reel-r").classList.toggle("paused", !active);
+    bConsentBtn.setAttribute("aria-pressed", String(bConsent));
+    bConsentBtn.textContent = bConsent ? "Consent: On" : "Consent: Locked";
+    document.getElementById("b-consent-led").setAttribute("fill", bConsent ? "var(--spot)" : "#4A423A");
+    document.getElementById("b-consent-txt").textContent = bConsent
+      ? "CONSENT KEY: ENGAGED (0 HOSTED FILES)"
+      : "CONSENT KEY: LOCKED (IFRAMES BLOCKED)";
+
+    var angle = !bConsent ? -24 : bBrk === "none" ? -10 : bBrk === "spotify" ? 0 : 10;
+    document.getElementById("b-knife-arm").style.transform = "rotate(" + angle + "deg)";
+    var vuRot = active ? 8 : -28;
+    document.getElementById("b-vu-l").style.transform = "rotate(" + vuRot + "deg)";
+    document.getElementById("b-vu-r").style.transform = "rotate(" + (vuRot - 4) + "deg)";
+
+    var badge = document.getElementById("b-status-badge");
+    var copy = document.getElementById("b-status-copy");
+    if (!bConsent) {
+      badge.textContent = "OUTPUT: GATED (AWAITING CONSENT)";
+      copy.textContent = "Third-party frames remain unmounted until the listener flips the Consent Key.";
+    } else if (bBrk === "none") {
+      badge.textContent = "OUTPUT: SPOTIFY EMBED (180 TRACKS)";
+      copy.textContent = "Knife relay locks onto Spotify primary contact. Dual VU meters modulate live.";
+    } else if (bBrk === "spotify") {
+      badge.textContent = "OUTPUT: FAILOVER → YOUTUBE (324 TRACKS)";
+      copy.textContent = "Spotify ID flagged in takedown list — resolveEmbed() immediately snaps the copper knife relay onto YouTube.";
+    } else {
+      badge.textContent = "OUTPUT: TAKEDOWN NOTICE (REMOVED = TRUE)";
+      copy.textContent = "All providers blocked: tape transport halts, VU needles drop to -∞, and legal removal text replaces the player.";
+    }
+  }
+  bConsentBtn.addEventListener("click", function() { bConsent = !bConsent; renderOptionB(); });
+  document.querySelectorAll(".b-brk").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      bBrk = btn.getAttribute("data-brk");
+      document.querySelectorAll(".b-brk").forEach(function(b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-brk") === bBrk));
+      });
+      renderOptionB();
+    });
+  });
+  renderOptionB();
+
+  // 5. Option C — Brass Pin-Tumbler Vault
+  var cMeta = {
+    lore: {
+      offsets: [12, -10, 14],
+      keyX: -28,
+      boltX: 0,
+      boltTxt: "LOCKED",
+      badge: "TIER: LORE · PINS BINDING",
+      pct: "13% (65 CUTS)",
+      copy: "Lore entries (early blog mentions & unverified radio rips) fail to align the shear line. Per CONTENT-TRIGGERS.md, lore can never unlock directly to verified."
+    },
+    documented: {
+      offsets: [-8, 12, -6],
+      keyX: -12,
+      boltX: 0,
+      boltTxt: "LOCKED",
+      badge: "TIER: DOCUMENTED · 1 PIN SHORT",
+      pct: "12% (57 CUTS)",
+      copy: "Documented releases have primary Apple Music or press citations, holding near the shear line until a passing embed ID unlocks Verified playback."
+    },
+    verified: {
+      offsets: [0, 0, 0],
+      keyX: 0,
+      boltX: 28,
+      boltTxt: "UNLOCKED",
+      badge: "TIER: VERIFIED · SHEAR LINE ALIGNED",
+      pct: "75% (369+ CUTS)",
+      copy: "All three brass pin pairs sit cleanly on the golden shear line, retracting the steel deadbolt for live persistent-player playback."
+    }
+  };
+  function renderOptionC(tier) {
+    var m = cMeta[tier];
+    [1, 2, 3].forEach(function(n, idx) {
+      document.getElementById("c-pin-" + n).style.transform = "translateY(" + m.offsets[idx] + "px)";
+    });
+    document.getElementById("c-key-blade").style.transform = "translateX(" + m.keyX + "px)";
+    document.getElementById("c-bolt").style.transform = "translateX(" + m.boltX + "px)";
+    document.getElementById("c-bolt-txt").textContent = m.boltTxt;
+    document.getElementById("c-tier-badge").textContent = m.badge;
+    document.getElementById("c-tier-pct").textContent = m.pct;
+    document.getElementById("c-tier-copy").textContent = m.copy;
+  }
+  document.querySelectorAll(".c-tier").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var tier = btn.getAttribute("data-tier");
+      document.querySelectorAll(".c-tier").forEach(function(b) {
+        var match = b.getAttribute("data-tier") === tier;
+        b.setAttribute("aria-pressed", String(match));
+        b.classList.toggle("spot", match);
+      });
+      renderOptionC(tier);
+    });
+  });
+  renderOptionC("verified");
+
+  // 6. Option D — Split-Flap Dispatch Board + Odometer
+  var dStops = [
+    { lines: ["ORIGIN  BARIGA  LAGOS", "STREET  OLAMIDE  WAY "], dist: "00000", meta: "ORIGIN: BARIGA, LAGOS (JULY 2025 STREET RENAMING)", copy: "Starts at Bariga Mainland ground (00000 KM) where Olamide recorded Rapsodi and first broke out." },
+    { lines: ["VENUE   TESLIM BALOGUN", "EVENT   OLIC  MAINLAND"], dist: "00012", meta: "MILESTONE: TESLIM BALOGUN STADIUM, SURULERE", copy: "12 KM across Lagos to Olamide Live In Concert (OLIC) stadium headlines and Mission 26K." },
+    { lines: ["LONDON  OVO WEMBLEY  ", "SOLD    12000  CAP   "], dist: "05001", meta: "MILESTONE: OVO ARENA WEMBLEY (23 NOV 2025)", copy: "5,001 KM north: sold-out OVO Arena Wembley headline night setting up the 2027 O2 date." },
+    { lines: ["LONDON  THE O2 ARENA ", "DATE    25  MAR  2027"], dist: "05003", meta: "DESTINATION: THE O2 ARENA, LONDON (25 MARCH 2027)", copy: "Every stop flips physical split-flap character plates via the exposed brass stepper gear and rolls the 5-digit odometer to 05003 KM." }
+  ];
+  function renderOptionD(idx) {
+    var st = dStops[idx];
+    var rowsEl = document.getElementById("d-flap-rows");
+    var html = "";
+    st.lines.forEach(function(line, rIdx) {
+      var y = 78 + rIdx * 68;
+      var chars = line.slice(0, 14).split("");
+      chars.forEach(function(ch, cIdx) {
+        var x = 40 + cIdx * 23;
+        html += '<rect x="' + x + '" y="' + y + '" width="20" height="44" fill="#2A2725" stroke="#0E0D0C" stroke-width="1" />';
+        html += '<line x1="' + x + '" y1="' + (y + 22) + '" x2="' + (x + 20) + '" y2="' + (y + 22) + '" stroke="#0E0D0C" stroke-width="1.2" />';
+        html += '<text x="' + (x + 10) + '" y="' + (y + 29) + '" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="' + (rIdx === 1 && cIdx >= 8 ? "var(--spot)" : "#F3EFE7") + '">' + ch + "</text>";
+      });
+    });
+    rowsEl.innerHTML = html;
+
+    var odoEl = document.getElementById("d-odometer");
+    var odoHtml = "";
+    st.dist.split("").forEach(function(digit, dIdx) {
+      var dx = 166 + dIdx * 30;
+      odoHtml += '<rect x="' + dx + '" y="242" width="24" height="28" fill="#252321" stroke="#F3EFE7" stroke-opacity="0.3" />';
+      odoHtml += '<text x="' + (dx + 12) + '" y="261" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="' + (dIdx >= 3 ? "var(--spot)" : "#F3EFE7") + '">' + digit + "</text>";
+    });
+    odoEl.innerHTML = odoHtml;
+    document.getElementById("d-stop-meta").textContent = st.meta;
+    document.getElementById("d-stop-copy").textContent = st.copy;
+  }
+  document.querySelectorAll(".d-stop").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var idx = Number(btn.getAttribute("data-stop"));
+      document.querySelectorAll(".d-stop").forEach(function(b) {
+        var match = Number(b.getAttribute("data-stop")) === idx;
+        b.setAttribute("aria-pressed", String(match));
+        b.classList.toggle("spot", match);
+      });
+      renderOptionD(idx);
+    });
+  });
+  renderOptionD(3);
+
+  // 7. Option E — Studio MPC-3000 6-Era Pad Matrix
+  var eEras = [
+    { code: "01", name: "THE UPSTART", years: "2010—2011", rel: 1, trk: 17, album: "RAPSODI (2011)", f1: 72, f2: 92 },
+    { code: "02", name: "FIRST OF ALL", years: "2012—2013", rel: 2, trk: 36, album: "BADDEST GUY EVER LIVETH (2013)", f1: 54, f2: 80 },
+    { code: "03", name: "STREET KING RUN", years: "2014—2017", rel: 5, trk: 82, album: "EYAN MAYWEATHER (2015)", f1: 48, f2: 50 },
+    { code: "04", name: "REINVENTION", years: "2018—2020", rel: 3, trk: 36, album: "CARPE DIEM (2020)", f1: 58, f2: 68 },
+    { code: "05", name: "ELDER STATESMAN", years: "2021—2023", rel: 2, trk: 27, album: "UNRULY (2023)", f1: 68, f2: 80 },
+    { code: "06", name: "LEGACY", years: "2024—PRESENT", rel: 3, trk: 34, album: "TIME AND SPACE (2026)", f1: 60, f2: 68 }
+  ];
+  function renderOptionE(activeIdx) {
+    var padsEl = document.getElementById("e-pads");
+    var capsEl = document.getElementById("e-caps");
+    var padHtml = "";
+    var capHtml = "";
+    eEras.forEach(function(era, idx) {
+      var col = idx % 3;
+      var row = Math.floor(idx / 3);
+      var px = 66 + col * 74;
+      var py = 132 + row * 68;
+      var isAct = idx === activeIdx;
+      var pressOffset = isAct ? 3 : 0;
+      // Pad Shadow & Cap
+      padHtml += '<rect x="' + (px + 2) + '" y="' + (py + 4) + '" width="64" height="56" fill="#0E0D0C" />';
+      padHtml += '<rect x="' + px + '" y="' + (py + pressOffset) + '" width="64" height="56" fill="' + (isAct ? "var(--spot)" : "#5C5852") + '" stroke="#0E0D0C" stroke-width="1.6" />';
+      padHtml += '<text x="' + (px + 8) + '" y="' + (py + 20 + pressOffset) + '" font-family="monospace" font-size="9" font-weight="700" fill="' + (isAct ? "#0E0D0C" : "#F3EFE7") + '">' + era.code + "</text>";
+      padHtml += '<text x="' + (px + 8) + '" y="' + (py + 38 + pressOffset) + '" font-family="monospace" font-size="7.5" font-weight="700" fill="' + (isAct ? "#0E0D0C" : "#D4C7A6") + '">' + era.trk + " TRK</text>";
+
+      // Capacitor column scaled to track count
+      var cx = 314 + idx * 17;
+      var ch = Math.max(18, Math.round((era.trk / 82) * 86));
+      capHtml += '<rect x="' + cx + '" y="' + (252 - ch) + '" width="12" height="' + ch + '" fill="' + (isAct ? "var(--spot)" : "#6F7682") + '" stroke="#0E0D0C" stroke-width="1.2" />';
+    });
+    padsEl.innerHTML = padHtml;
+    capsEl.innerHTML = capHtml;
+
+    var cur = eEras[activeIdx];
+    document.getElementById("e-lcd-1").textContent = "ERA " + cur.code + ": " + cur.name + " (" + cur.years + ")";
+    document.getElementById("e-lcd-2").textContent = "RELEASES: 0" + cur.rel + " · ALBUM TRACKS: " + cur.trk;
+    document.getElementById("e-lcd-3").textContent = "FLAGSHIP: " + cur.album;
+    document.getElementById("e-fader-1").setAttribute("y", String(cur.f1));
+    document.getElementById("e-fader-2").setAttribute("y", String(cur.f2));
+    document.getElementById("e-meta").textContent = "ACTIVE PAD " + cur.code + " · " + cur.name + " · " + cur.trk + " TRACKS";
+  }
+  document.querySelectorAll(".e-pad-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var idx = Number(btn.getAttribute("data-era"));
+      document.querySelectorAll(".e-pad-btn").forEach(function(b) {
+        var match = Number(b.getAttribute("data-era")) === idx;
+        b.setAttribute("aria-pressed", String(match));
+        b.classList.toggle("spot", match);
+      });
+      renderOptionE(idx);
+    });
+  });
+  renderOptionE(5);
+
+  // 8. Option F — YBNL 1/4" TRS Studio Patch-Bay
+  var fInputs = [
+    { id: "cabasa", label: "ID CABASA", y: 98, group: "origins" },
+    { id: "dagrin", label: "DAGRIN", y: 140, group: "origins" },
+    { id: "street", label: "YORUBA STREET", y: 182, group: "origins" },
+    { id: "empire", label: "EMPIRE DIST.", y: 224, group: "origins" },
+    { id: "eskeez", label: "ESKEEZ", y: 266, group: "peers" }
+  ];
+  var fOutputs = [
+    { id: "kesh", label: "LIL KESH '14", y: 98, group: "ybnl" },
+    { id: "ag", label: "ADEKUNLE GOLD", y: 132, group: "ybnl" },
+    { id: "fireboy", label: "FIREBOY DML", y: 166, group: "ybnl" },
+    { id: "asake", label: "ASAKE '22–25", y: 200, group: "ybnl" },
+    { id: "pheelz", label: "PHEELZ (BEATS)", y: 234, group: "peers" },
+    { id: "jonn", label: "YOUNG JONN", y: 268, group: "peers" }
+  ];
+  function drawJack(x, y, lit) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#B8BEC8" stroke="#0E0D0C" stroke-width="1.4" />' +
+           '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#0E0D0C" />' +
+           '<circle cx="' + (x > 240 ? x + 15 : x - 15) + '" cy="' + y + '" r="2.6" fill="' + (lit ? "var(--spot)" : "#4A423A") + '" />';
+  }
+  function renderOptionF(trace) {
+    var cablesEl = document.getElementById("f-cables");
+    var jacksEl = document.getElementById("f-jacks");
+    var cHtml = "";
+    var jHtml = "";
+
+    // Master Olamide Bus Jack Pair
+    jHtml += '<rect x="194" y="156" width="90" height="44" fill="#141312" stroke="var(--spot)" stroke-width="1.6" />';
+    jHtml += '<text x="239" y="182" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#F3EFE7">OLAMIDE BUS</text>';
+    jHtml += drawJack(194, 178, true) + drawJack(284, 178, true);
+
+    fInputs.forEach(function(inp) {
+      var lit = trace === "all" || trace === inp.group;
+      jHtml += drawJack(144, inp.y, lit);
+      jHtml += '<text x="50" y="' + (inp.y + 3) + '" font-family="monospace" font-size="8" font-weight="700" fill="' + (lit ? "#F3EFE7" : "#7A746C") + '">' + inp.label + "</text>";
+      cHtml += '<path d="M144,' + inp.y + ' C172,' + inp.y + ' 168,178 194,178" fill="none" stroke="' + (lit ? "var(--spot)" : "#4A423A") + '" stroke-width="' + (lit ? "3.2" : "1.5") + '" opacity="' + (lit ? "0.95" : "0.35") + '" />';
+    });
+
+    fOutputs.forEach(function(out) {
+      var lit = trace === "all" || trace === out.group;
+      jHtml += drawJack(334, out.y, lit);
+      jHtml += '<text x="352" y="' + (out.y + 3) + '" font-family="monospace" font-size="8" font-weight="700" fill="' + (lit ? "#F3EFE7" : "#7A746C") + '">' + out.label + "</text>";
+      cHtml += '<path d="M284,178 C312,178 308,' + out.y + ' 334,' + out.y + '" fill="none" stroke="' + (lit ? "var(--spot)" : "#4A423A") + '" stroke-width="' + (lit ? "3.2" : "1.5") + '" opacity="' + (lit ? "0.95" : "0.35") + '" />';
+    });
+
+    // Dedicated EMPIRE -> Fireboy reach cable
+    var reachLit = trace === "all" || trace === "origins" || trace === "ybnl";
+    cHtml += '<path d="M144,224 C210,294 280,294 334,166" fill="none" stroke="' + (reachLit ? "#F3EFE7" : "#4A423A") + '" stroke-width="2" stroke-dasharray="5 3" opacity="' + (reachLit ? "0.85" : "0.25") + '" />';
+
+    cablesEl.innerHTML = cHtml;
+    jacksEl.innerHTML = jHtml;
+  }
+  document.querySelectorAll(".f-trace").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var trace = btn.getAttribute("data-trace");
+      document.querySelectorAll(".f-trace").forEach(function(b) {
+        var match = b.getAttribute("data-trace") === trace;
+        b.setAttribute("aria-pressed", String(match));
+        b.classList.toggle("spot", match);
+      });
+      renderOptionF(trace);
+    });
+  });
+  renderOptionF("all");
+})();
+</script>
+</body>
+</html>

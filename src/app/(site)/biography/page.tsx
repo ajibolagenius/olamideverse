@@ -37,25 +37,25 @@ export default async function BiographyPage() {
         eyebrow={biography.heroBadge}
         title={
           <>
-            The <span className="text-danfo">Biography</span>
+            The <span className="text-[var(--color-spot)]">Biography</span>
           </>
         }
         intro={biography.heroIntro}
       />
 
       {/* Archival Manuscript Folio Bar */}
-      <section className="border-y-2 border-ink bg-white py-3">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 text-[0.72rem] font-mono sm:px-8">
+      <section className="border-b border-[#0E0D0C]/18 bg-white py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 font-mono text-[0.7rem] sm:px-8">
           <div className="flex items-center gap-2">
-            <span className="bg-ink px-1.5 py-0.5 font-bold uppercase text-paper">
+            <span className="bg-[#0E0D0C] px-2 py-0.5 font-bold uppercase text-[#F3EFE7]">
               DOC REF: BIO-BARIGA-01
             </span>
-            <span className="font-semibold text-ink-soft hidden sm:inline">
+            <span className="hidden font-semibold text-[#4A423A] sm:inline">
               CLASSIFICATION: LIVING CHRONICLE
             </span>
           </div>
-          <div className="flex items-center gap-2 text-ink">
-            <SealCheck weight={OV_ICON_WEIGHT} className="h-4 w-4 text-oxide" />
+          <div className="flex items-center gap-2 text-[#0E0D0C]">
+            <SealCheck weight={OV_ICON_WEIGHT} className="h-4 w-4 text-[var(--color-spot-on-light)]" />
             <span className="font-bold uppercase tracking-wider">
               PRIMARY RECORD · 6 NARRATIVE CHAPTERS
             </span>
@@ -66,26 +66,22 @@ export default async function BiographyPage() {
       {/* Artist Identity Dossier (Quick Facts) */}
       {biography.quickFacts.length > 0 ? (
         <section className="mx-auto max-w-5xl px-5 pt-12 sm:px-8">
-          <div
-            className="ov-paste-up border-3 border-ink bg-white p-6 shadow-print sm:p-8"
-            data-tilt="0.3"
-            style={{ rotate: "0.3deg" }}
-          >
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-4">
+          <div className="ov-paste-up border border-[#0E0D0C]/25 bg-white p-6 sm:p-8">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#0E0D0C]/18 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-danfo text-ink shadow-paste-sm">
+                <div className="flex h-9 w-9 items-center justify-center border border-[#0E0D0C] bg-[var(--color-spot)] text-[var(--color-spot-ink)]">
                   <IdentificationCard weight={OV_ICON_WEIGHT} className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-lg uppercase tracking-wide text-ink">
+                  <h2 className="font-display text-lg uppercase tracking-wide text-[#0E0D0C]">
                     Artist Identity Dossier
                   </h2>
-                  <p className="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-ink-soft">
+                  <p className="font-mono text-[0.66rem] font-bold uppercase tracking-wider text-[#4A423A]">
                     Registry Code // YBNL-DOC-001
                   </p>
                 </div>
               </div>
-              <div className="border border-oxide bg-oxide/5 px-2.5 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-oxide">
+              <div className="border border-[#0E0D0C]/30 bg-[#F3EFE7] px-2.5 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-wider text-[#0E0D0C]">
                 VERIFIED ARCHIVE FILE
               </div>
             </div>

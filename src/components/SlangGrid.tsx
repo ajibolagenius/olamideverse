@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import FloatingCallout from "@/components/ui/FloatingCallout";
 import EmptyState from "@/components/EmptyState";
 import FilterChips from "@/components/FilterChips";
 import PosterGeneratorModal from "@/components/ui/PosterGeneratorModal";
@@ -129,51 +130,65 @@ export default function SlangGrid({
 
   return (
     <div className="space-y-8">
-      {/* Paste-Up Poster Generator Banner */}
-      <div className="flex flex-col gap-4 border-3 border-ink bg-white p-6 shadow-print sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-display text-xl uppercase tracking-[0.04em] text-ink">
-            Print it like a Lagos paste-up
-          </h2>
-          <p className="mt-1 max-w-prose text-sm leading-relaxed text-ink-soft">
-            Typeset any street term in the archive&rsquo;s authentic poster typography and
-            export wall-flyer graphics for your feed.
-          </p>
+      {/* Swiss-Foundry Yoruba Type Specimen Plate */}
+      <div className="border border-[#0E0D0C] bg-[#0E0D0C] p-5 text-[#F3EFE7] sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3EFE7]/18 pb-4">
+          <div>
+            <p className="font-mono text-[0.64rem] font-bold uppercase tracking-[0.16em] text-[var(--color-spot)]">
+              SWISS-FOUNDRY YORÙBÁ TYPE SPECIMEN · U+1EA0–1EF9
+            </p>
+            <p className="font-display mt-1 text-4xl uppercase tracking-wide sm:text-5xl">
+              ỌLỌ́RUN · Ẹ̀GBÀ · ṢỌ́KÌ · WÓ!
+            </p>
+          </div>
+          <FloatingCallout
+            trigger={<span>Orthography Notes</span>}
+            kicker="DIACRITIC FIDELITY"
+            title="Underdot & Tonal Accents"
+            body="Open vowels (Ọ, Ẹ) and retroflex Ṣ shift word meanings completely in Yoruba. Every signboard and ledger row preserves exact diacritics using subset WOFF2 metrics."
+            triggerClassName="border border-[#F3EFE7]/35 px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[#F3EFE7] hover:border-[var(--color-spot)] hover:bg-[var(--color-spot)] hover:text-[var(--color-spot-ink)]"
+            theme="stone"
+          />
         </div>
-        <button
-          type="button"
-          onClick={() => setPosterOpen(true)}
-          className="ov-btn ov-btn-danfo shrink-0 px-4 py-2 text-xs font-bold uppercase tracking-wider"
-        >
-          Poster generator
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#F3EFE7]/75">
+          <span>
+            Typeset any archive phrase into an architectural poster plate for social
+            sharing.
+          </span>
+          <button
+            type="button"
+            onClick={() => setPosterOpen(true)}
+            className="ov-btn ov-btn-danfo shrink-0 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider"
+          >
+            Poster generator
+          </button>
+        </div>
       </div>
 
       {/* View Switcher & Search Bar */}
-      <div className="flex flex-col gap-5 border-2 border-ink bg-white p-5 shadow-print">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-ink pb-4">
+      <div className="flex flex-col gap-5 border border-[#0E0D0C]/25 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0E0D0C]/15 pb-4">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#4A423A]">
               VIEW PERSPECTIVE
             </span>
           </div>
 
-          {/* Accessible View Mode Switcher */}
           <div
             role="group"
             id="ov-slang-switcher"
             data-tour="slang-switcher"
             aria-label="Street lingo presentation view"
-            className="flex items-center gap-2 border border-ink bg-paper-dim p-1 shadow-paste-sm"
+            className="flex items-center border border-[#0E0D0C] bg-[#F3EFE7] p-0.5"
           >
             <button
               type="button"
               aria-pressed={view === "signboards"}
               onClick={() => setView("signboards")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                 view === "signboards"
-                  ? "bg-danfo text-ink shadow-paste-sm"
-                  : "text-ink-soft hover:bg-white hover:text-ink"
+                  ? "bg-[var(--color-spot)] text-[var(--color-spot-ink)]"
+                  : "text-[#4A423A] hover:bg-white hover:text-[#0E0D0C]"
               }`}
             >
               <Signpost weight={OV_ICON_WEIGHT} className="h-4 w-4" />
@@ -183,10 +198,10 @@ export default function SlangGrid({
               type="button"
               aria-pressed={view === "ledger"}
               onClick={() => setView("ledger")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                 view === "ledger"
-                  ? "bg-danfo text-ink shadow-paste-sm"
-                  : "text-ink-soft hover:bg-white hover:text-ink"
+                  ? "bg-[#0E0D0C] text-[#F3EFE7]"
+                  : "text-[#4A423A] hover:bg-white hover:text-[#0E0D0C]"
               }`}
             >
               <Table weight={OV_ICON_WEIGHT} className="h-4 w-4" />
@@ -195,7 +210,6 @@ export default function SlangGrid({
           </div>
         </div>
 
-        {/* Filter Chips & Text Search */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <FilterChips
             label="Filter lingo by era"
@@ -203,14 +217,14 @@ export default function SlangGrid({
             value={eraFilter}
             onChange={setEraFilter}
           />
-          <label className="shrink-0 text-[0.72rem] font-bold tracking-[0.08em] uppercase text-ink-soft">
+          <label className="shrink-0 font-mono text-[0.7rem] font-bold tracking-[0.08em] uppercase text-[#4A423A]">
             <span className="mr-2.5">Find a term</span>
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Shoki, Wó, Baddo…"
-              className="w-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-semibold normal-case tracking-normal text-ink placeholder:text-ink-soft/70 lg:w-64"
+              className="w-full border border-[#0E0D0C] bg-white px-3 py-1.5 text-sm font-semibold normal-case tracking-normal text-[#0E0D0C] placeholder:text-[#4A423A]/60 lg:w-64"
             />
           </label>
         </div>
@@ -230,9 +244,9 @@ export default function SlangGrid({
       {filtered.length === 0 ? (
         <EmptyState message="No street term matches that search query yet." />
       ) : view === "signboards" ? (
-        /* Danfo Hand-Painted Signboards Grid */
-        <div className="grid gap-8 sm:grid-cols-2">
-          {filtered.map((term, i) => {
+        /* Danfo Signboards Grid — Architectural Framing */
+        <div className="grid gap-6 sm:grid-cols-2">
+          {filtered.map((term) => {
             const accent = accentByEra.get(term.era) ?? "danfo";
             const style = getSignboardStyle(accent);
             const era = eraBySlug.get(term.era);
@@ -240,18 +254,10 @@ export default function SlangGrid({
               ? `/albums/${term.albumSlug}`
               : `/songs?q=${encodeURIComponent(term.songTitle)}`;
 
-            // Slight subtle rotation offset based on index (disabled if prefers-reduced-motion)
-            const rotationClass =
-              i % 3 === 0
-                ? "-rotate-1 motion-safe:hover:rotate-0"
-                : i % 3 === 1
-                  ? "rotate-1 motion-safe:hover:rotate-0"
-                  : "-rotate-0.5 motion-safe:hover:rotate-0";
-
             return (
               <article
                 key={term.id}
-                className={`border-4 border-ink p-5 sm:p-6 shadow-paste transition-transform ${rotationClass} ${style.cardBg} flex flex-col justify-between`}
+                className={`border border-[#0E0D0C] p-5 sm:p-6 ${style.cardBg} flex flex-col justify-between`}
               >
                 <div className={`border-2 border-dashed ${style.dashedBorder} p-4 sm:p-5 flex flex-col justify-between h-full`}>
                   <div>

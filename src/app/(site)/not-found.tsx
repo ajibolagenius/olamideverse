@@ -32,7 +32,8 @@ export default function NotFound() {
         eyebrow="404 — Off the Record"
         title={
           <>
-            This page never made the <span className="text-danfo">tracklist.</span>
+            This page never made the{" "}
+            <span className="text-[var(--color-spot)]">tracklist.</span>
           </>
         }
         intro="Whatever you were looking for isn't in the archive — wrong turn, dead link, or it just never got written. Here's what actually made the cut."
@@ -42,11 +43,7 @@ export default function NotFound() {
 
       <section className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
         <SectionLabel>Skip to</SectionLabel>
-        <div
-          className="ov-paste-up border-3 border-ink bg-white shadow-paste"
-          data-tilt="-0.5"
-          style={{ rotate: "-0.5deg" }}
-        >
+        <div className="ov-paste-up border border-[#0E0D0C] bg-white">
           <ol>
             {DESTINATIONS.map((d, i) => (
               <li

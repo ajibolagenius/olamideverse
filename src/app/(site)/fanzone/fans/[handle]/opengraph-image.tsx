@@ -7,11 +7,12 @@ export const alt = "Public fan profile — OlamideVerse";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#181410";
-const PAPER = "#F4EFE6";
-const DANFO = "#F5B301";
-const CARD = "#241E18";
-const CARD_BORDER = "#3A332B";
+const CARBON = "#0E0D0C";
+const STONE = "#F3EFE7";
+const DANFO = "#E8A800";
+const PANEL = "#161412";
+const RULE = "#2B2723";
+const MUTED = "#B8AFA2";
 
 export default async function Image({
   params,
@@ -28,7 +29,7 @@ export default async function Image({
 
   if (!fan) {
     return new ImageResponse(
-      <div style={{ display: "flex", width: "100%", height: "100%", background: INK }} />,
+      <div style={{ display: "flex", width: "100%", height: "100%", background: CARBON }} />,
       { ...size, fonts },
     );
   }
@@ -45,47 +46,69 @@ export default async function Image({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: INK,
-          padding: 72,
+          background: CARBON,
+          padding: 64,
+          borderTop: `8px solid ${DANFO}`,
         }}
       >
         <div
           style={{
             display: "flex",
-            alignSelf: "flex-start",
-            transform: "rotate(-1deg)",
-            background: DANFO,
-            color: INK,
-            fontFamily: "Archivo",
-            fontWeight: 700,
-            fontSize: 24,
-            letterSpacing: 2,
-            textTransform: "uppercase",
-            padding: "10px 20px",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: `1px solid ${RULE}`,
+            paddingBottom: 20,
           }}
         >
-          OlamideVerse — Public Fan Zone profile
+          <div
+            style={{
+              display: "flex",
+              background: DANFO,
+              color: CARBON,
+              fontFamily: "Archivo",
+              fontWeight: 700,
+              fontSize: 22,
+              letterSpacing: 2,
+              textTransform: "uppercase",
+              padding: "8px 16px",
+            }}
+          >
+            OLAMIDEVERSE · FAN ZONE PROFILE
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontFamily: "Archivo",
+              fontWeight: 700,
+              fontSize: 18,
+              color: MUTED,
+              letterSpacing: 1.5,
+            }}
+          >
+            OV-2027 ARCHIVE CARD
+          </div>
         </div>
+
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
               display: "flex",
               fontFamily: "Anton",
               fontSize: 96,
-              lineHeight: 1.05,
-              color: PAPER,
+              lineHeight: 1.02,
+              color: STONE,
               maxWidth: 1000,
             }}
           >
             @{fan.handle}
           </div>
-          <div style={{ display: "flex", marginTop: 32, gap: 20 }}>
+          <div style={{ display: "flex", marginTop: 28, gap: 20 }}>
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
-                background: CARD,
-                border: `2px solid ${CARD_BORDER}`,
+                background: PANEL,
+                border: `1px solid ${RULE}`,
                 padding: "16px 28px",
               }}
             >
@@ -99,7 +122,7 @@ export default async function Image({
                   fontSize: 18,
                   letterSpacing: 1,
                   textTransform: "uppercase",
-                  color: "#CFC7BB",
+                  color: MUTED,
                 }}
               >
                 day best streak
@@ -109,8 +132,8 @@ export default async function Image({
               style={{
                 display: "flex",
                 flexDirection: "column",
-                background: CARD,
-                border: `2px solid ${CARD_BORDER}`,
+                background: PANEL,
+                border: `1px solid ${RULE}`,
                 padding: "16px 28px",
               }}
             >
@@ -124,13 +147,33 @@ export default async function Image({
                   fontSize: 18,
                   letterSpacing: 1,
                   textTransform: "uppercase",
-                  color: "#CFC7BB",
+                  color: MUTED,
                 }}
               >
                 stamps earned
               </div>
             </div>
           </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            borderTop: `1px solid ${RULE}`,
+            paddingTop: 18,
+            fontFamily: "Archivo",
+            fontWeight: 700,
+            fontSize: 17,
+            letterSpacing: 1.4,
+            textTransform: "uppercase",
+            color: MUTED,
+          }}
+        >
+          <div style={{ display: "flex" }}>
+            Fan archive · Not affiliated with Olamide or YBNL Nation
+          </div>
+          <div style={{ display: "flex", color: DANFO }}>OV-2027</div>
         </div>
       </div>
     ),

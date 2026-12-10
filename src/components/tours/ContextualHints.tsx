@@ -12,7 +12,7 @@ import {
   startSnippetsGuide,
   startTransitGuide,
 } from "@/lib/tours";
-import { Lightbulb, Sparkle, X } from "@phosphor-icons/react";
+import { Lightbulb, ArrowRight, X } from "@phosphor-icons/react";
 
 interface PageHintConfig {
   pathPrefix: string;
@@ -54,19 +54,19 @@ const PAGE_HINTS: PageHintConfig[] = [
   {
     pathPrefix: "/influence",
     targetSelector: "#ov-influence-switcher",
-    badgeLabel: "Field Note · Lineage Matrix",
+    badgeLabel: "Field Note · Lineage Canvas",
     hintTitle: "Lineage Graph Perspective",
     hintDescription:
-      "Toggle between the Blueprint engineering schematic and the Orbit gravitational system to explore YBNL mentorship and creative lineage across 16 years.",
+      "Pan and zoom the interactive React Flow canvas or switch to the Carbon Dynasty Matrix to explore YBNL mentorship and creative lineage across 16 years.",
     launchGuide: startInfluenceGuide,
   },
   {
     pathPrefix: "/slang",
     targetSelector: "#ov-slang-switcher",
     badgeLabel: "Field Note · Yoruba Orthography",
-    hintTitle: "Street Lingo Signboards",
+    hintTitle: "Yoruba Type Specimen & Signboards",
     hintDescription:
-      "Switch between hand-painted Lagos Danfo bus signboards and the dictionary ledger. Notice the authentic Yoruba tonal underdots (Ọ, Ẹ, Ṣ) preserved on every street coinage.",
+      "Switch between Lagos Danfo bus signboards and the dictionary ledger. Authentic Yoruba tonal underdots (Ọ, Ẹ, Ṣ) are preserved on every coinage.",
     launchGuide: startSlangGuide,
   },
   {
@@ -148,22 +148,22 @@ export default function ContextualHints() {
   };
 
   return (
-    <div className="fixed bottom-20 left-5 z-30 hidden sm:flex items-center gap-1.5 border-2 border-ink bg-white p-1 shadow-paste-sm animate-fade-in">
+    <div className="fixed bottom-16 left-4 z-30 hidden items-center gap-1 border border-[#F3EFE7]/30 bg-[#0E0D0C] p-1 sm:flex">
       <button
         type="button"
         onClick={activeHint.launchGuide}
-        className="flex items-center gap-1.5 bg-danfo px-2.5 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-ink transition-transform hover:bg-danfo-tint active:translate-y-0"
+        className="flex items-center gap-1.5 bg-[var(--color-spot)] px-2.5 py-1 font-mono text-[0.65rem] font-bold uppercase tracking-wider text-[var(--color-spot-ink)] hover:opacity-90"
         aria-label={`Open ${activeHint.badgeLabel}`}
       >
-        <Lightbulb weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5 text-oxide" />
+        <Lightbulb weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
         <span>{activeHint.badgeLabel}</span>
-        <Sparkle weight="bold" className="h-3 w-3 text-ink/70" />
+        <ArrowRight weight="bold" className="h-3 w-3" />
       </button>
 
       <button
         type="button"
         onClick={handleDismiss}
-        className="p-1 text-ink-soft hover:text-ink hover:bg-paper-dim"
+        className="p-1 text-[#F3EFE7]/75 hover:bg-[#161412] hover:text-[#F3EFE7]"
         aria-label="Dismiss field note pill"
       >
         <X weight="bold" className="h-3 w-3" />

@@ -3,6 +3,7 @@
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import FloatingCallout from "@/components/ui/FloatingCallout";
 import EmptyState from "./EmptyState";
 import FilterChips from "./FilterChips";
 import { usePlayer } from "@/components/player/PlayerDock";
@@ -30,9 +31,11 @@ const TYPE_FILTER_OPTIONS = [
 ];
 
 function statusClass(status: SongStatus): string {
-  if (status === "verified") return "border-ink bg-danfo text-ink shadow-print";
-  if (status === "documented") return "border-ink bg-white text-ink";
-  return "border-ink-soft bg-paper-dim text-ink-soft";
+  if (status === "verified") {
+    return "border-[#0E0D0C] bg-[var(--color-spot)] text-[var(--color-spot-ink)]";
+  }
+  if (status === "documented") return "border-[#0E0D0C] bg-white text-[#0E0D0C]";
+  return "border-[#0E0D0C]/30 bg-[#F3EFE7] text-[#4A423A]";
 }
 
 /** Only the URL reader suspends; the catalogue still prerenders. */
@@ -160,7 +163,7 @@ export default function SongCatalog({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Eni Duro, Konga, Otis…"
-              className="border-3 border-ink bg-white px-3 py-2 text-sm outline-none focus:bg-paper-dim shadow-print"
+              className="border border-[#0E0D0C] bg-white px-3 py-2 text-sm text-[#0E0D0C] outline-none focus:border-[var(--color-spot)] focus:bg-[#FAF8F3]"
             />
           </label>
 
@@ -171,16 +174,16 @@ export default function SongCatalog({
               data-tour="dossier-switcher"
               id="ov-dossier-switcher"
               aria-label="Catalogue view format"
-              className="flex items-center border-2 border-ink bg-white p-0.5 shadow-print"
+              className="flex items-center border border-[#0E0D0C] bg-white p-0.5"
             >
               <button
                 type="button"
                 aria-pressed={viewMode === "dossier"}
                 onClick={() => setViewMode("dossier")}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                   viewMode === "dossier"
-                    ? "bg-danfo text-ink shadow-print"
-                    : "text-ink-soft hover:text-ink"
+                    ? "bg-[var(--color-spot)] text-[var(--color-spot-ink)]"
+                    : "text-[#4A423A] hover:text-[#0E0D0C]"
                 }`}
               >
                 <Folder size={15} weight={OV_ICON_WEIGHT} />
@@ -190,10 +193,10 @@ export default function SongCatalog({
                 type="button"
                 aria-pressed={viewMode === "table"}
                 onClick={() => setViewMode("table")}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                   viewMode === "table"
-                    ? "bg-ink text-paper shadow-print"
-                    : "text-ink-soft hover:text-ink"
+                    ? "bg-[#0E0D0C] text-[#F3EFE7]"
+                    : "text-[#4A423A] hover:text-[#0E0D0C]"
                 }`}
               >
                 <ListDashes size={15} weight={OV_ICON_WEIGHT} />
@@ -205,7 +208,7 @@ export default function SongCatalog({
             <div
               role="group"
               aria-label="Sort order"
-              className="flex gap-3 text-[0.72rem] font-bold tracking-[0.04em] uppercase"
+              className="flex gap-3 font-mono text-[0.72rem] font-bold tracking-[0.06em] uppercase"
             >
               {(["oldest", "newest"] as const).map((option) => (
                 <button
@@ -213,10 +216,10 @@ export default function SongCatalog({
                   type="button"
                   aria-pressed={sort === option}
                   onClick={() => setSort(option)}
-                  className={`border-b-3 pb-0.5 ${
+                  className={`border-b-2 pb-0.5 ${
                     sort === option
-                      ? "border-ink text-ink"
-                      : "border-transparent text-ink-soft hover:border-danfo"
+                      ? "border-[#0E0D0C] text-[#0E0D0C]"
+                      : "border-transparent text-[#4A423A] hover:border-[var(--color-spot)]"
                   }`}
                 >
                   {option} first
@@ -254,10 +257,10 @@ export default function SongCatalog({
               return (
                 <div
                   key={song.id}
-                  className={`ov-paste-up group relative flex flex-col border-3 border-ink bg-[#FAF8F2] p-4.5 transition-all ${
+                  className={`ov-paste-up group relative flex flex-col border bg-white p-4.5 transition-all ${
                     activeRow
-                      ? "bg-white ring-3 ring-danfo shadow-paste"
-                      : "hover:-translate-y-1 hover:shadow-paste-sm"
+                      ? "border-[#0E0D0C] ring-2 ring-[var(--color-spot)]"
+                      : "border-[#0E0D0C]/22 hover:border-[#0E0D0C]"
                   }`}
                 >
                   {/* Top Manila Folder Tab */}
@@ -312,18 +315,37 @@ export default function SongCatalog({
                   {/* Footer Bar: Confidence Seal & Actions */}
                   <div className="mt-4 flex items-center justify-between border-t-2 border-ink/15 pt-3">
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`border-2 px-1.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider ${statusClass(
-                          song.status,
-                        )}`}
-                      >
-                        {SONG_STATUS_LABEL[song.status]}
-                      </span>
+                      <FloatingCallout
+                        trigger={
+                          <span
+                            className={`border px-1.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-wider ${statusClass(
+                              song.status,
+                            )}`}
+                          >
+                            {SONG_STATUS_LABEL[song.status]}
+                          </span>
+                        }
+                        triggerLabel={`Explain ${SONG_STATUS_LABEL[song.status]} status for ${song.title}`}
+                        kicker={`CONFIDENCE TIER · ${SONG_STATUS_LABEL[song.status].toUpperCase()}`}
+                        title={
+                          song.status === "verified"
+                            ? "Verified Third-Party Embed"
+                            : song.status === "documented"
+                              ? "Cited Press / Store Release"
+                              : "Oral History & Fan Lore"
+                        }
+                        body={
+                          song.source
+                            ? `Source note: ${song.source}`
+                            : "Verified recordings pair a working embed ID with primary release documentation."
+                        }
+                        theme="carbon"
+                      />
 
                       {song.albumSlug ? (
                         <Link
                           href={`/albums/${song.albumSlug}`}
-                          className="text-[0.65rem] font-bold uppercase tracking-wider underline hover:text-oxide"
+                          className="font-mono text-[0.65rem] font-bold uppercase tracking-wider underline hover:text-[var(--color-spot-on-light)]"
                         >
                           View Album →
                         </Link>

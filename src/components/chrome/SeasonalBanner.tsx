@@ -88,15 +88,15 @@ export default function SeasonalBanner() {
       ref={bannerRef}
       role="region"
       aria-label="Christmas and New Year greeting"
-      className="sticky top-0 z-[45] border-b border-[#F5B301]/70 bg-[#1E1311] text-[#F4EFE6]"
+      className="sticky top-0 z-[45] border-b border-[#F5B301]/65 bg-[#0E0D0C] text-[#F4EFE6]"
     >
-      {/* 3px Lagos Danfo / concert wristband diagonal stripe */}
+      {/* 3px Lagos Danfo stripe */}
       <div
         aria-hidden="true"
         className="h-[3px] w-full"
         style={{
           backgroundImage:
-            "repeating-linear-gradient(135deg, #F5B301 0 10px, #C8451B 10px 20px)",
+            "repeating-linear-gradient(135deg, #F5B301 0 10px, #0E0D0C 10px 20px)",
         }}
       />
 

@@ -71,7 +71,7 @@ export default function CareerSpine({ eras }: CareerSpineProps) {
         }`}
         aria-label="Career Eras Timeline"
       >
-        <div className="border-2 border-ink bg-white p-3.5 shadow-paste">
+        <div className="border border-[#0E0D0C]/25 bg-white p-3.5 shadow-[0_14px_30px_rgba(14,13,12,0.12)]">
           <div className="flex items-center justify-between border-b border-ink/15 pb-2">
             <span className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-ink-soft">
               CAREER TIMELINE
@@ -139,7 +139,7 @@ export default function CareerSpine({ eras }: CareerSpineProps) {
 
       {/* Mobile Fixed Bottom Tactile Chapter Rail (Appears as user scrolls into chapters) */}
       <nav
-        className={`block xl:hidden fixed bottom-0 left-0 right-0 z-40 border-t-2 border-ink bg-paper/95 px-3 py-2.5 backdrop-blur-sm shadow-paste transition-all duration-300 ${
+        className={`block xl:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-[#0E0D0C]/25 bg-[#F3EFE7]/95 px-3 py-2.5 transition-all duration-300 ${
           isScrolledPastHero
             ? "translate-y-0 opacity-100 pointer-events-auto"
             : "translate-y-full opacity-0 pointer-events-none"

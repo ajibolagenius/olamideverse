@@ -2,17 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/**
- * A quiet "install this" affordance, shown at most once per session.
- *
- * Deliberately not a modal and not a first-visit interrupt: it waits for the
- * browser to say the app is actually installable (`beforeinstallprompt`),
- * shows a strip the reader can ignore, and never comes back once dismissed.
- *
- * Safari never fires `beforeinstallprompt`, so iOS simply sees nothing rather
- * than a button that cannot work.
- */
-
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -24,12 +13,10 @@ export default function InstallPrompt() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
 
   useEffect(() => {
-    // Already installed — the browser still fires the event in some cases.
     if (window.matchMedia("(display-mode: standalone)").matches) return;
     try {
       if (sessionStorage.getItem(DISMISSED_KEY)) return;
     } catch {
-      // Private mode or blocked storage cannot preserve dismissal state.
       return;
     }
 
@@ -53,7 +40,7 @@ export default function InstallPrompt() {
     try {
       sessionStorage.setItem(DISMISSED_KEY, "1");
     } catch {
-      // Nothing to do — it just reappears next session.
+      // ignore
     }
     setEvent(null);
   }
@@ -66,24 +53,23 @@ export default function InstallPrompt() {
   }
 
   return (
-    <div className="border-t-2 border-ink bg-paper-dim px-5 py-3 sm:px-8">
+    <div className="border-t border-[#0E0D0C]/20 bg-[#E4DDD0] px-5 py-3 text-[#0E0D0C] sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-        <p className="text-[0.8rem] leading-snug">
-          Keep the archive on your home screen — it reads offline once you have
-          visited a page.
+        <p className="font-mono text-[0.75rem] leading-snug">
+          Keep the archive on your home screen — visited monograph pages read offline.
         </p>
         <div className="flex shrink-0 gap-2">
           <button
             type="button"
             onClick={install}
-            className="ov-btn border-2 border-ink bg-danfo px-3 py-1.5 text-[0.72rem] font-bold tracking-[0.06em] uppercase"
+            className="ov-btn ov-btn-danfo px-3 py-1.5 font-mono text-[0.7rem] font-bold tracking-[0.08em] uppercase"
           >
             Install
           </button>
           <button
             type="button"
             onClick={dismiss}
-            className="border-2 border-ink bg-white px-3 py-1.5 text-[0.72rem] font-bold tracking-[0.06em] uppercase hover:bg-danfo"
+            className="border border-[#0E0D0C] bg-[#F3EFE7] px-3 py-1.5 font-mono text-[0.7rem] font-bold tracking-[0.08em] uppercase text-[#0E0D0C] transition-colors hover:bg-white"
           >
             Not now
           </button>

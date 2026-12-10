@@ -42,18 +42,18 @@ export default async function SlangPage() {
         eyebrow="Street Lingo"
         title={
           <>
-            The words that <span className="text-danfo">travelled</span>
+            The words that <span className="text-[var(--color-spot)]">travelled</span>
           </>
         }
         intro="Yoruba phrases and Mainland coinages that left Bariga as street slang and returned as everyday Nigerian speech. Each entry documents its literal translation, street meaning, and the seminal record that carried it."
       />
 
       {/* Cultural Lexicon Folio Bar */}
-      <section className="border-y-2 border-ink bg-white py-3">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 text-[0.72rem] font-mono sm:px-8">
+      <section className="border-b border-[#0E0D0C]/18 bg-white py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 font-mono text-[0.7rem] sm:px-8">
           <div className="flex items-center gap-2">
-            <BookOpen weight={OV_ICON_WEIGHT} className="h-4 w-4 text-danfo" />
-            <span className="bg-ink px-1.5 py-0.5 font-bold uppercase text-paper">
+            <BookOpen weight={OV_ICON_WEIGHT} className="h-4 w-4 text-[var(--color-spot-on-light)]" />
+            <span className="bg-[#0E0D0C] px-2 py-0.5 font-bold uppercase text-[#F3EFE7]">
               LEXICON REGISTER
             </span>
             <span className="font-semibold text-ink-soft hidden md:inline">

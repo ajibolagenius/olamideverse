@@ -34,11 +34,10 @@ export default async function SongsPage() {
 
   return (
     <>
-      {/* Archival Folio Strip */}
-      <div className="border-b-2 border-ink bg-paper px-5 py-2 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 font-mono text-[0.68rem] font-bold uppercase tracking-[0.14em] text-ink-soft">
+      <div className="border-b border-[#0E0D0C]/18 bg-[#F3EFE7] px-5 py-2 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 font-mono text-[0.66rem] font-bold uppercase tracking-[0.14em] text-[#4A423A]">
           <div className="flex items-center gap-3">
-            <span className="border border-ink bg-danfo px-1.5 py-0.5 text-ink shadow-print">
+            <span className="bg-[var(--color-spot)] px-2 py-0.5 text-[var(--color-spot-ink)]">
               CATALOGUE DOSSIER
             </span>
             <span>BARIGA → YBNL NATION RESEARCHED DATABASE</span>
@@ -54,39 +53,39 @@ export default async function SongsPage() {
         eyebrow="Living catalogue"
         title={
           <>
-            The <span className="text-danfo">Songs</span>
+            The <span className="text-[var(--color-spot)]">Songs</span>
           </>
         }
-        intro="Every documented cut we can stand behind — album tracks flattened from the discography, plus singles, features, freestyles, lives and snippets researched from 2010 to today. Titles, years and credits. No lyrics dump. Not a claim of absolute completeness."
+        intro="Every documented cut we can stand behind — album tracks flattened from the discography, plus singles, features, freestyles, lives and snippets researched from 2010 to today. Titles, years and credits. No lyrics dump."
       />
       <Ticker items={TICKER} />
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-        <div className="mb-8 border-3 border-ink bg-white p-5 shadow-paste-sm">
-          <div className="mb-2 flex items-center justify-between border-b border-ink/20 pb-2 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">
-            <span>RESEARCH SPECIFICATION & CONFIDENCE TIERS</span>
+        <div className="mb-8 border border-[#0E0D0C]/25 bg-white p-5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#0E0D0C]/15 pb-2 font-mono text-[0.66rem] font-bold uppercase tracking-wider text-[#4A423A]">
+            <span>RESEARCH SPECIFICATION &amp; CONFIDENCE TIERS</span>
             <span>{songs.length} TOTAL ENTRIES ({albumTrackCount} ALBUM · {catalogCount} RESEARCHED)</span>
           </div>
-          <p className="max-w-3xl text-sm leading-relaxed text-ink-soft">
-            Each record appears once — where a cut reached us as both an album track and a single or snippet, the album row carries it. Status badges mark archival confidence:
+          <p className="max-w-3xl text-sm leading-relaxed text-[#4A423A]">
+            Each record appears once — where a cut reached us as both an album track and a single or snippet, the album row carries it. Status seals mark archival confidence:
           </p>
-          <div className="mt-3 flex flex-wrap gap-4 text-xs font-mono">
+          <div className="mt-3 flex flex-wrap gap-4 font-mono text-xs">
             <span className="flex items-center gap-1.5">
-              <span className="border border-ink bg-danfo px-1.5 py-0.2 font-bold text-ink shadow-print">
+              <span className="border border-[#0E0D0C] bg-[var(--color-spot)] px-1.5 py-0.5 font-bold text-[var(--color-spot-ink)]">
                 VERIFIED
               </span>
-              <span className="text-ink-soft">Working third-party embed available</span>
+              <span className="text-[#4A423A]">Working third-party embed available</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="border border-ink bg-white px-1.5 py-0.2 font-bold text-ink shadow-print">
+              <span className="border border-[#0E0D0C] bg-white px-1.5 py-0.5 font-bold text-[#0E0D0C]">
                 DOCUMENTED
               </span>
-              <span className="text-ink-soft">Cited release with verified publication source</span>
+              <span className="text-[#4A423A]">Cited release with primary source</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="border border-ink/30 bg-paper-dim px-1.5 py-0.2 font-bold text-ink-soft">
+              <span className="border border-[#0E0D0C]/30 bg-[#F3EFE7] px-1.5 py-0.5 font-bold text-[#4A423A]">
                 LORE
               </span>
-              <span className="text-ink-soft">Fan-memory / soft cultural evidence</span>
+              <span className="text-[#4A423A]">Fan-memory / cultural evidence</span>
             </span>
           </div>
         </div>

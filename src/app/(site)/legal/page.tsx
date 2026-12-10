@@ -22,14 +22,14 @@ export default async function LegalPage() {
         kicker="Disclaimer · copyright · takedown"
         title={
           <>
-            Legal &amp; <span className="text-danfo">Disclaimer</span>
+            Legal &amp; <span className="text-[var(--color-spot)]">Disclaimer</span>
           </>
         }
         intro="Fan archive rules of the road — affiliation, embeds, images, and how to request a correction or removal."
       />
 
       <section className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
-        <div className="ov-paste-up mb-10 border-3 border-ink bg-danfo-tint p-6 shadow-paste-sm">
+        <div className="ov-paste-up mb-10 border border-[#0E0D0C] bg-white p-6">
           <h2 className="font-display mb-2.5 text-2xl">Not affiliated</h2>
           <p className="text-base leading-relaxed">
             OlamideVerse is an independent, non-commercial fan project. It is{" "}

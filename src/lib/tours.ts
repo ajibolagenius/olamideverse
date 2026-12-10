@@ -60,8 +60,8 @@ function getDriverBaseConfig(tourId: string, overrides: Partial<Config> = {}): C
 
   return {
     animate: !prefersReducedMotion,
-    overlayColor: "rgba(24, 20, 16, 0.78)",
-    overlayOpacity: 0.78,
+    overlayColor: "rgba(14, 13, 12, 0.82)",
+    overlayOpacity: 0.82,
     popoverClass: "ov-driver-popover",
     stagePadding: 8,
     stageRadius: 0,
@@ -126,10 +126,20 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     {
       element: '[data-tour="albums"]',
       popover: {
-        title: "Vinyl Crate & Discography",
+        title: "Discography & Vinyl Crate",
         description:
-          "Browse 15 full-length projects and EPs. Switch to 'Vinyl Crate' view to experience physical record sleeve browsing, ring-wear patina, and gatefold studio master logs.",
+          "Browse 16 full-length projects, mixtapes, and EPs from Rapsodi (2011) to Time and Space (2026). Switch to Vinyl Crate view to inspect physical record spines.",
         side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: '[data-tour="turntable-anatomy"]',
+      popover: {
+        title: "OV-1200MK7 Direct-Drive Turntable",
+        description:
+          "Interactive cutaway hardware on the front monograph: cue the brass S-tonearm across all six eras, lift the strobe platter to inspect copper stator coils, or adjust pitch.",
+        side: "top",
         align: "center",
       },
     },
@@ -462,7 +472,7 @@ export function startInfluenceGuide(): void {
           popover: {
             title: "Lineage Graph Perspective",
             description:
-              "Toggle between the Blueprint engineering schematic and the Orbit gravitational system to explore YBNL mentorship and creative lineage across 16 years.",
+              "Pan and zoom the interactive React Flow canvas or switch to the Carbon Dynasty Matrix to explore YBNL mentorship and creative lineage across 16 years.",
             side: "bottom",
             align: "center",
           },
@@ -486,9 +496,9 @@ export function startSlangGuide(): void {
         {
           element: "#ov-slang-switcher",
           popover: {
-            title: "Street Lingo Signboards",
+            title: "Yoruba Type Specimen & Signboards",
             description:
-              "Switch between hand-painted Lagos Danfo bus signboards and the dictionary ledger. Notice the authentic Yoruba tonal underdots (Ọ, Ẹ, Ṣ) preserved on every street coinage.",
+              "Switch between Lagos Danfo bus signboards and the dictionary ledger. Every street coinage preserves authentic Yoruba tonal underdots (Ọ, Ẹ, Ṣ) via our type specimen.",
             side: "bottom",
             align: "center",
           },

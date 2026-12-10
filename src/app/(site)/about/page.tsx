@@ -44,7 +44,7 @@ export default function AboutPage() {
         eyebrow="The masthead"
         title={
           <>
-            About the <span className="text-danfo">Archive</span>
+            About the <span className="text-[var(--color-spot)]">Archive</span>
           </>
         }
       />

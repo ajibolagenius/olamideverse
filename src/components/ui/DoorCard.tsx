@@ -20,32 +20,49 @@ export default function DoorCard({
   return (
     <Link
       href={href}
-      className={`ov-paste-up ov-lift block border-3 border-ink p-6 shadow-paste-sm transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${
-        dark ? "bg-ink text-paper" : "bg-white"
+      className={`ov-paste-up ov-lift group block border p-6 transition-colors ${
+        dark
+          ? "border-[#F3EFE7]/25 bg-[#161412] text-[#F3EFE7] hover:border-[var(--color-spot)]"
+          : "border-[#0E0D0C]/20 bg-white text-[#0E0D0C] hover:border-[#0E0D0C]"
       }`}
-      data-tilt={dark ? "0.5" : "-0.4"}
-      style={{ rotate: dark ? "0.5deg" : "-0.4deg" }}
     >
-      {icon
-        ? renderIcon(icon, {
-            className: `ov-icon mb-3 ${dark ? "text-danfo" : "text-oxide"}`,
-            size: 28,
-          })
-        : renderNavIcon(href, {
-            className: `ov-icon mb-3 ${dark ? "text-danfo" : "text-oxide"}`,
-            size: 28,
-          })}
+      <div className="mb-4 flex items-center justify-between">
+        {icon
+          ? renderIcon(icon, {
+              className: `ov-icon ${dark ? "text-[var(--color-spot)]" : "text-[var(--color-spot-on-light)]"}`,
+              size: 26,
+            })
+          : renderNavIcon(href, {
+              className: `ov-icon ${dark ? "text-[var(--color-spot)]" : "text-[var(--color-spot-on-light)]"}`,
+              size: 26,
+            })}
+        <span
+          className={`font-mono text-[0.62rem] font-bold uppercase tracking-[0.14em] ${
+            dark ? "text-[#F3EFE7]/45" : "text-[#4A423A]"
+          }`}
+        >
+          INDEX
+        </span>
+      </div>
       <span
-        className={`font-display mb-1.5 block text-2xl ${dark ? "text-danfo" : ""}`}
+        className={`font-display mb-1.5 block text-2xl leading-tight ${
+          dark ? "text-[#F3EFE7]" : "text-[#0E0D0C]"
+        }`}
       >
         {title}
       </span>
-      <span className={`text-sm ${dark ? "text-ink-muted" : "text-ink-soft"}`}>
+      <span
+        className={`block text-sm leading-relaxed ${
+          dark ? "text-[#F3EFE7]/70" : "text-[#4A423A]"
+        }`}
+      >
         {copy}
       </span>
       <span
-        className={`ov-icon-inline mt-4 text-xs font-bold tracking-[0.08em] uppercase ${
-          dark ? "text-danfo" : "text-adire"
+        className={`ov-icon-inline mt-5 font-mono text-[0.7rem] font-bold tracking-[0.12em] uppercase transition-colors ${
+          dark
+            ? "text-[var(--color-spot)]"
+            : "text-[#0E0D0C] group-hover:text-[var(--color-spot-on-light)]"
         }`}
       >
         Enter

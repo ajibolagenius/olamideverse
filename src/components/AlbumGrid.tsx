@@ -37,8 +37,7 @@ export default function AlbumGrid({
 
   return (
     <div>
-      {/* View Switcher & Filter Toolbar */}
-      <div className="mb-8 flex flex-col gap-5 border-b-2 border-ink/20 pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-5 border-b border-[#0E0D0C]/20 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <FilterChips
           label="Filter by era"
           value={eraFilter}
@@ -56,16 +55,16 @@ export default function AlbumGrid({
             data-tour="crate-switcher"
             id="ov-crate-switcher"
             aria-label="View format"
-            className="flex items-center border-2 border-ink bg-white p-0.5 shadow-print"
+            className="flex items-center border border-[#0E0D0C] bg-white p-0.5"
           >
             <button
               type="button"
               aria-pressed={viewMode === "cards"}
               onClick={() => setViewMode("cards")}
-              className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                 viewMode === "cards"
-                  ? "bg-ink text-paper shadow-print"
-                  : "text-ink-soft hover:text-ink"
+                  ? "bg-[#0E0D0C] text-[#F3EFE7]"
+                  : "text-[#4A423A] hover:text-[#0E0D0C]"
               }`}
             >
               <SquaresFour size={15} weight={OV_ICON_WEIGHT} />
@@ -75,10 +74,10 @@ export default function AlbumGrid({
               type="button"
               aria-pressed={viewMode === "crate"}
               onClick={() => setViewMode("crate")}
-              className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                 viewMode === "crate"
-                  ? "bg-danfo text-ink shadow-print"
-                  : "text-ink-soft hover:text-ink"
+                  ? "bg-[var(--color-spot)] text-[var(--color-spot-ink)]"
+                  : "text-[#4A423A] hover:text-[#0E0D0C]"
               }`}
             >
               <Disc size={15} weight={OV_ICON_WEIGHT} />
@@ -90,7 +89,7 @@ export default function AlbumGrid({
           <div
             role="group"
             aria-label="Sort order"
-            className="flex gap-3 text-[0.72rem] font-bold tracking-[0.04em] uppercase"
+            className="flex gap-3 font-mono text-[0.72rem] font-bold tracking-[0.06em] uppercase"
           >
             {(["newest", "oldest"] as const).map((option) => (
               <button
@@ -98,10 +97,10 @@ export default function AlbumGrid({
                 type="button"
                 aria-pressed={sort === option}
                 onClick={() => setSort(option)}
-                className={`border-b-3 pb-0.5 ${
+                className={`border-b-2 pb-0.5 ${
                   sort === option
-                    ? "border-ink text-ink"
-                    : "border-transparent text-ink-soft hover:border-danfo"
+                    ? "border-[#0E0D0C] text-[#0E0D0C]"
+                    : "border-transparent text-[#4A423A] hover:border-[var(--color-spot)]"
                 }`}
               >
                 {option} first

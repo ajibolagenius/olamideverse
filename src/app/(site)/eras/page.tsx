@@ -30,18 +30,20 @@ export default async function ErasPage() {
     <>
       <CareerSpine eras={eras} />
       <PosterHero
-        eyebrow="The elevator pitch of the whole site"
+        kickerLeft="OlamideVerse — Career Chronology"
+        kickerRight="2010 — Present · 6 Chapters"
+        eyebrow="The narrative spine"
         title={
           <>
-            Six Eras. <span className="text-danfo">One Legacy.</span>
+            Six Eras. <span className="text-[var(--color-spot)]">One Legacy.</span>
           </>
         }
-        intro="From a Bariga upstart to a label boss raising the next generation — the whole career, one scrollable timeline. All six chapters are live."
+        intro="From a Bariga upstart to a label boss raising the next generation — the whole career, one architectural timeline. All six chapters are live."
       />
       <section className="relative mx-auto max-w-3xl px-5 py-16 sm:px-8">
         <div
           aria-hidden
-          className="pointer-events-none absolute top-16 bottom-16 left-[1.35rem] w-[3px] bg-ink/15 sm:left-[2.1rem]"
+          className="pointer-events-none absolute top-16 bottom-16 left-[1.35rem] w-px bg-[#0E0D0C]/20 sm:left-[2.1rem]"
         />
         <div className="flex flex-col gap-14">
           {albumsByEra.map(({ era, albums }) => (
@@ -57,7 +59,7 @@ export default async function ErasPage() {
       </section>
 
       <section className="mx-auto max-w-3xl px-5 pb-20 sm:px-8">
-        <div className="ov-paste-up border-3 border-ink bg-white p-6 shadow-paste-sm">
+        <div className="ov-paste-up border border-[#0E0D0C]/25 bg-white p-6">
           <SectionLabel className="mb-2">Also in the archive</SectionLabel>
           <p className="mb-5 text-[0.98rem] leading-relaxed text-ink-soft">
             Trace the people around these chapters, or the places they touched —

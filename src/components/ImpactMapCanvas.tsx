@@ -135,43 +135,45 @@ export default function ImpactMapCanvas({
   }, [places, activeId]);
 
   return (
-    <MapContainer
-      key={mapKey}
-      center={view.center}
-      zoom={view.zoom}
-      minZoom={view.minZoom}
-      maxZoom={view.maxZoom}
-      maxBounds={view.maxBounds}
-      maxBoundsViscosity={0.85}
-      scrollWheelZoom
-      dragging
-      touchZoom
-      doubleClickZoom
-      className="ov-impact-leaflet h-[min(58vh,520px)] w-full sm:h-[min(62vh,560px)]"
-      aria-label={`Impact map — ${mapKey} view with ${places.length} places`}
-    >
-      <TileLayer
-        attribution={IMPACT_TILE_ATTRIBUTION}
-        url={IMPACT_TILE_URL}
-      />
-      <MapViewSync mapKey={mapKey} places={places} active={active} />
-      {places.map((place) => {
-        const selected = place.id === activeId;
-        const icon =
-          icons.get(`${place.id}:${selected ? "1" : "0"}`) ??
-          markerIcon(place.kind, selected);
-        return (
-          <Marker
-            key={place.id}
-            position={[place.lat, place.lng]}
-            icon={icon}
-            eventHandlers={{
-              click: () => onSelect(place.id),
-            }}
-            title={`${place.name} — ${IMPACT_KIND_LABEL[place.kind]}`}
-          />
-        );
-      })}
-    </MapContainer>
+    <div data-lenis-prevent className="border border-[#0E0D0C]">
+      <MapContainer
+        key={mapKey}
+        center={view.center}
+        zoom={view.zoom}
+        minZoom={view.minZoom}
+        maxZoom={view.maxZoom}
+        maxBounds={view.maxBounds}
+        maxBoundsViscosity={0.85}
+        scrollWheelZoom
+        dragging
+        touchZoom
+        doubleClickZoom
+        className="ov-impact-leaflet h-[min(58vh,520px)] w-full sm:h-[min(62vh,560px)]"
+        aria-label={`Impact map — ${mapKey} view with ${places.length} places`}
+      >
+        <TileLayer
+          attribution={IMPACT_TILE_ATTRIBUTION}
+          url={IMPACT_TILE_URL}
+        />
+        <MapViewSync mapKey={mapKey} places={places} active={active} />
+        {places.map((place) => {
+          const selected = place.id === activeId;
+          const icon =
+            icons.get(`${place.id}:${selected ? "1" : "0"}`) ??
+            markerIcon(place.kind, selected);
+          return (
+            <Marker
+              key={place.id}
+              position={[place.lat, place.lng]}
+              icon={icon}
+              eventHandlers={{
+                click: () => onSelect(place.id),
+              }}
+              title={`${place.name} — ${IMPACT_KIND_LABEL[place.kind]}`}
+            />
+          );
+        })}
+      </MapContainer>
+    </div>
   );
 }

@@ -48,11 +48,7 @@ export default function CoverArt({
           fetchPriority={priority ? "high" : "auto"}
         />
       ) : null}
-      <span
-        aria-hidden
-        className="absolute -top-1 left-[34%] z-10 h-2.5 w-9 rotate-[-2deg] bg-paper/75"
-      />
-      {!cover ? <span className="font-display p-3 text-lg text-paper">{title}</span> : null}
+      {!cover ? <span className="font-display p-3 text-lg text-[#F3EFE7]">{title}</span> : null}
       <span aria-hidden className="ov-duotone-overlay" />
     </div>
   );

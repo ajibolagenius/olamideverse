@@ -78,12 +78,22 @@
 }
 
 @theme {
-  /* Color — grounded and warm, never neon-on-void */
+  /* Core archive palette: Carbon, Warm Paper, Danfo Yellow */
+  --color-carbon: #0e0d0c;
+  --color-panel: #161412;
+  --color-stone: #f4efe6;
+  --color-stone-dim: #e9e2d3;
+
+  --color-spot: #f5b301;
+  --color-spot-ink: #0e0d0c;
+  --color-spot-on-light: #8a6400;
+  --color-spot-tint: #fbe29a;
+
   --color-danfo: #f5b301;
   --color-adire: #1f2a63;
-  --color-ink: #181410;
+  --color-ink: #0e0d0c;
   --color-paper: #f4efe6;
-  --color-oxide: #c8451b;
+  --color-oxide: #8a6400;
   --color-palm: #2f5233;
 
   /* Tints & derived */
@@ -91,9 +101,9 @@
   --color-ink-soft: #4a423a;
   --color-danfo-tint: #fbe29a;
   --color-adire-tint: #d9def2;
-  --color-oxide-tint: #f2d3c5;
+  --color-oxide-tint: #fbe29a;
   --color-palm-tint: #d3e0d5;
-  --color-ink-muted: #b8afa2; /* muted text on ink grounds (footer, disclaimer) */
+  --color-ink-muted: #b8afa2;
 
   /* Typography */
   --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
@@ -107,31 +117,26 @@
   --text-display-md: clamp(1.5rem, 3.5vw, 2.75rem);
   --text-display-md--line-height: 1;
 
-  /* Texture & edges — paste-up, not glassmorphism.
-     shadow-paste(-sm) is Poster-tier only (heroes, era openers, album
-     covers, pull-quotes, CTAs) — not a default card style. shadow-print is
-     the Editorial-tier resting elevation: cards lift to shadow-paste on
-     hover, so the hard shadow still reads as the interactive cue. */
-  --shadow-paste: 6px 6px 0 #181410;
-  --shadow-paste-sm: 3px 3px 0 #181410;
-  --shadow-print: 2px 2px 0 rgba(24, 20, 16, 0.14), 0 6px 14px rgba(24, 20, 16, 0.06);
+  /* Crisp monograph elevation & architectural plates */
+  --shadow-paste: 4px 4px 0 #0e0d0c;
+  --shadow-paste-sm: 2px 2px 0 #0e0d0c;
+  --shadow-print: 0 1px 0 rgba(14, 13, 12, 0.14);
 
-  /* Sharp corners: poster, not app */
+  /* Sharp architectural corners */
   --radius: 0;
 }
 
 :root {
-  --text-body: 1.125rem;
-  --leading-body: 1.6;
+  --text-body: 1.0625rem;
+  --leading-body: 1.62;
   --measure: 70ch;
-  --rule-thick: 6px solid var(--color-ink);
-  --rule-mid: 4px solid var(--color-ink);
-  --tilt-1: -1deg;
-  --tilt-2: 0.75deg;
+  --rule-thick: 4px solid var(--color-ink);
+  --rule-mid: 2px solid var(--color-ink);
+  --rule-hair: 1px solid rgba(14, 13, 12, 0.18);
+  --rule-hair-dark: 1px solid rgba(243, 239, 231, 0.22);
+  --tilt-1: -0.6deg;
+  --tilt-2: 0.5deg;
 
-  /* Motion — CSS-side hover/press feedback. GSAP scroll behaviors
-     (src/lib/motion.ts) have their own named durations/eases; these cover
-     the instant, non-scroll-triggered transitions (buttons, links, lift). */
   --ov-ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
   --ov-duration-quick: 0.15s;
   --ov-duration-base: 0.18s;
@@ -144,7 +149,7 @@
   :root {
     --color-danfo: color(display-p3 0.96 0.7 0.05);
     --color-adire: color(display-p3 0.12 0.16 0.39);
-    --color-oxide: color(display-p3 0.78 0.27 0.11);
+    --color-spot: color(display-p3 0.96 0.7 0.05);
   }
 }
 
@@ -165,9 +170,24 @@
   }
 
   ::selection {
-    background: var(--color-danfo);
-    color: var(--color-ink);
+    background: var(--color-spot);
+    color: var(--color-spot-ink);
   }
+}
+
+/* Lenis smooth scrolling ergonomics */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 @utility font-display {
@@ -623,17 +643,19 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  border: 3px solid var(--color-ink);
+  border: 1px solid var(--color-ink);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   transition:
     transform var(--ov-duration-base) var(--ov-ease-snap),
     background-color var(--ov-duration-quick) ease,
+    border-color var(--ov-duration-quick) ease,
+    color var(--ov-duration-quick) ease,
     box-shadow var(--ov-duration-base) ease;
 }
 .ov-btn:hover {
-  transform: translate(-2px, -2px);
+  transform: translate(-1px, -1px);
   box-shadow: var(--shadow-paste-sm);
 }
 .ov-btn:active {
@@ -645,23 +667,26 @@
   pointer-events: none;
 }
 .ov-btn-danfo {
-  background: var(--color-danfo);
-  color: var(--color-ink);
+  background: var(--color-spot);
+  color: var(--color-spot-ink);
+  border-color: var(--color-ink);
 }
 .ov-btn-ink {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-carbon);
+  color: var(--color-stone);
+  border-color: var(--color-carbon);
 }
 .ov-btn-ghost {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-stone);
+  color: var(--color-carbon);
+  border-color: var(--color-carbon);
 }
 .ov-btn-ghost:hover {
-  background: var(--color-danfo-tint);
+  background: var(--color-spot-tint);
 }
 .ov-btn-danger {
-  background: var(--color-oxide);
-  color: var(--color-paper);
+  background: var(--color-ink);
+  color: var(--color-danfo);
 }
 
 .ov-link-underline {
@@ -741,14 +766,14 @@ body.ov-dock-open {
   gap: 0.4em;
 }
 
-/* Focus-visible — ink/danfo, never browser default blue alone */
+/* Focus-visible — carbon/spot, never browser default blue alone */
 :focus-visible {
-  outline: 3px solid var(--color-danfo);
+  outline: 2px solid var(--color-spot);
   outline-offset: 2px;
 }
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid var(--color-ink);
+  outline: 2px solid var(--color-spot);
   outline-offset: 2px;
 }
 
@@ -768,21 +793,21 @@ button:focus-visible {
 }
 
 /* ---------------------------------------------------------------------------
-   Driver.js — Afro-Street Editorial Theme
-   Overriding driver.js popover and backdrop styles with paper/ink tokens
+   Driver.js — 2027 Studio Monograph Theme
+   Carbon (#0E0D0C) & Stone (#F3EFE7) 1px architectural popovers
    ------------------------------------------------------------------------- */
 @import "driver.js/dist/driver.css";
 @import "driver.js/dist/hints.css";
 
 .driver-popover.ov-driver-popover {
-  background-color: var(--color-paper, #f4efe6);
-  color: var(--color-ink, #181410);
-  border: 3px solid var(--color-ink, #181410);
+  background-color: var(--color-carbon, #0e0d0c);
+  color: var(--color-stone, #f3efe7);
+  border: 1px solid rgba(243, 239, 231, 0.34);
   border-radius: 0px;
-  box-shadow: 4px 4px 0px var(--color-ink, #181410);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
   padding: 1.25rem 1.35rem;
   max-width: 24rem;
-  font-family: var(--font-body, system-ui, sans-serif);
+  font-family: var(--font-text, system-ui, sans-serif);
 }
 
 .driver-popover.ov-driver-popover .driver-popover-title {
@@ -790,33 +815,33 @@ button:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 1.25rem;
-  line-height: 1.15;
-  color: var(--color-ink, #181410);
+  line-height: 1.1;
+  color: var(--color-stone, #f3efe7);
   margin-bottom: 0.5rem;
-  border-bottom: 2px solid var(--color-ink, #181410);
-  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(243, 239, 231, 0.2);
+  padding-bottom: 0.45rem;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-description {
   font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--color-ink-soft, #5a5249);
+  line-height: 1.55;
+  color: rgba(243, 239, 231, 0.82);
   margin-bottom: 1rem;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-progress-text {
   font-family: ui-monospace, monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-oxide, #c8451b);
+  letter-spacing: 0.1em;
+  color: var(--color-spot, #e8a800);
 }
 
 .driver-popover.ov-driver-popover .driver-popover-footer {
   margin-top: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px dashed rgba(24, 20, 16, 0.25);
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(243, 239, 231, 0.16);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -824,64 +849,89 @@ button:focus-visible {
 
 .driver-popover.ov-driver-popover .driver-popover-next-btn,
 .driver-popover.ov-driver-popover .driver-popover-done-btn {
-  background-color: var(--color-danfo, #f5b301);
-  color: var(--color-ink, #181410);
-  border: 2px solid var(--color-ink, #181410);
+  background-color: var(--color-spot, #e8a800);
+  color: var(--color-spot-ink, #0e0d0c);
+  border: 1px solid var(--color-spot, #e8a800);
   border-radius: 0px;
   font-family: ui-monospace, monospace;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
   padding: 0.35rem 0.75rem;
-  box-shadow: 2px 2px 0px var(--color-ink, #181410);
+  box-shadow: none;
   text-shadow: none;
   cursor: pointer;
-  transition: transform 0.1s ease;
+  transition: opacity 0.15s ease;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-next-btn:hover,
 .driver-popover.ov-driver-popover .driver-popover-done-btn:hover {
-  background-color: var(--color-danfo-tint, #fbe29a);
+  opacity: 0.88;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-prev-btn {
-  background-color: #ffffff;
-  color: var(--color-ink, #181410);
-  border: 2px solid var(--color-ink, #181410);
+  background-color: transparent;
+  color: var(--color-stone, #f3efe7);
+  border: 1px solid rgba(243, 239, 231, 0.32);
   border-radius: 0px;
   font-family: ui-monospace, monospace;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
   padding: 0.35rem 0.75rem;
-  box-shadow: 2px 2px 0px var(--color-ink, #181410);
+  box-shadow: none;
   text-shadow: none;
   cursor: pointer;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-close-btn {
-  color: var(--color-ink, #181410);
+  color: rgba(243, 239, 231, 0.75);
   font-size: 1.15rem;
   top: 0.75rem;
   right: 0.75rem;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-arrow {
-  border-color: var(--color-ink, #181410);
+  border-color: var(--color-carbon, #0e0d0c);
 }
 
 .driver-hint-beacon {
-  background-color: var(--color-danfo, #f5b301) !important;
-  border: 2px solid var(--color-ink, #181410) !important;
+  background-color: var(--color-spot, #e8a800) !important;
+  border: 1px solid var(--color-carbon, #0e0d0c) !important;
 }
 
 .driver-hint-dot {
-  background-color: var(--color-danfo, #f5b301) !important;
-  border: 2px solid var(--color-ink, #181410) !important;
+  background-color: var(--color-spot, #e8a800) !important;
+  border: 1px solid var(--color-carbon, #0e0d0c) !important;
 }
 
 .driver-hint-pulse {
-  background-color: var(--color-danfo, #f5b301) !important;
+  background-color: var(--color-spot, #e8a800) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   React Flow — 2027 Carbon/Stone architectural controls & minimap
+   ------------------------------------------------------------------------- */
+.ov-react-flow .react-flow__controls {
+  border: 1px solid rgba(14, 13, 12, 0.85);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--color-stone, #f3efe7);
+}
+.ov-react-flow .react-flow__controls-button {
+  border-radius: 0;
+  border-bottom: 1px solid rgba(14, 13, 12, 0.2);
+  background: var(--color-stone, #f3efe7);
+  color: var(--color-carbon, #0e0d0c);
+}
+.ov-react-flow .react-flow__controls-button:hover {
+  background: var(--color-spot, #e8a800);
+  color: var(--color-spot-ink, #0e0d0c);
+}
+.ov-react-flow .react-flow__minimap {
+  border: 1px solid rgba(14, 13, 12, 0.85);
+  border-radius: 0;
+  background: var(--color-carbon, #0e0d0c);
 }

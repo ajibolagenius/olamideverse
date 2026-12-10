@@ -25,18 +25,10 @@ export default function AudiogramCard({
 
   return (
     <article
-      className={`group relative isolate flex flex-col border-3 border-ink bg-ink text-paper shadow-paste transition-all hover:shadow-print ${
+      className={`flex flex-col border border-[#0E0D0C] bg-[#0E0D0C] text-[#F3EFE7] ${
         featured ? "sm:min-h-[440px]" : ""
       }`}
-      data-tilt={featured ? "-0.6" : "0.5"}
-      style={{ rotate: featured ? "-0.6deg" : "0.5deg" }}
     >
-      {/* Misregistration colored accent edge */}
-      <div
-        className="pointer-events-none absolute -bottom-1.5 -right-1.5 -z-10 h-full w-full border-2 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-        style={{ borderColor: palette.solid }}
-        aria-hidden="true"
-      />
 
       {/* Cassette Spine & Broadcast Header Bar */}
       <div
