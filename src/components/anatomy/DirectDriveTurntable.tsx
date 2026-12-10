@@ -3,8 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
-import { ArrowUpRight, Disc, GearSix, Power } from "@phosphor-icons/react";
+import { ArrowUpRight, Disc, GearSix, Play, Power } from "@phosphor-icons/react";
+import { usePlayer, type PlayerTrack } from "@/components/player/PlayerDock";
 import FloatingCallout from "@/components/ui/FloatingCallout";
+import { hasAnyEmbed } from "@/lib/embeds";
 import { OV_ICON_WEIGHT } from "@/lib/icons";
 
 export interface TurntableCue {
@@ -18,6 +20,7 @@ export interface TurntableCue {
   trackCount: number;
   albumsCount: number;
   thesis: string;
+  sampleTrack?: PlayerTrack | null;
 }
 
 const DEFAULT_CUES: TurntableCue[] = [
@@ -95,10 +98,8 @@ const DEFAULT_CUES: TurntableCue[] = [
   },
 ];
 
-// Stylus angles tracking inward across the right side of the disc
 const ARM_ROTATIONS = [-12, -5, 1, 7, 13, 19];
 
-// Deterministic 36-pip platter strobe rim coordinates
 const STROBE_PIPS = Array.from({ length: 36 }, (_, i) => {
   const ang = (i / 36) * Math.PI * 2;
   return {
@@ -107,7 +108,6 @@ const STROBE_PIPS = Array.from({ length: 36 }, (_, i) => {
   };
 });
 
-// Direct-drive copper stator poles revealed under lifted platter
 const STATOR_COILS = Array.from({ length: 12 }, (_, i) => {
   const ang = (i / 12) * Math.PI * 2;
   return {
@@ -129,15 +129,19 @@ export default function DirectDriveTurntable({
   const [pitchPct, setPitchPct] = useState(0);
 
   const vinylRef = useRef<SVGGElement>(null);
+  const player = usePlayer();
 
   const currentIdx = Math.min(activeIdx, safeCues.length - 1);
   const activeCue = safeCues[currentIdx];
   const armDeg = running ? (ARM_ROTATIONS[currentIdx] ?? 13) : -24;
   const pitchYOffset = -pitchPct * 0.8;
 
-  // Spin a true circular disc inside `transform="translate(205,158) scale(1,0.5)"`
-  // so it rotates flat along the isometric 2:1 platter plane without ever
-  // flipping vertically.
+  const sampleTrack = activeCue.sampleTrack ?? null;
+  const canPlaySample = Boolean(sampleTrack && hasAnyEmbed(sampleTrack));
+  const isSamplePlaying = Boolean(
+    sampleTrack && player.track?.id === sampleTrack.id,
+  );
+
   useEffect(() => {
     const el = vinylRef.current;
     if (!el) return;
@@ -165,11 +169,11 @@ export default function DirectDriveTurntable({
   return (
     <div
       data-tour="turntable-anatomy"
-      className="border border-[#F4EFE6]/22 bg-[#161412] text-[#F4EFE6]"
+      className="border-3 border-paper/35 bg-[#1E1914] text-paper shadow-[6px_6px_0_var(--color-danfo)]"
     >
-      <div className="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        {/* Hardware Cutaway Stage — Clean neutral paper ground (zero fake dot grids) */}
-        <div className="relative border-b border-[#F4EFE6]/16 bg-[#F4EFE6] p-5 text-[#0E0D0C] sm:p-8 lg:border-r lg:border-b-0">
+      <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        {/* Hardware Cutaway Stage */}
+        <div className="relative border-b-3 border-ink bg-paper p-5 text-ink sm:p-8 lg:border-r-3 lg:border-b-0">
           <svg
             viewBox="0 0 480 320"
             role="img"
@@ -199,8 +203,8 @@ export default function DirectDriveTurntable({
             </defs>
 
             {/* Rubber isolation feet + base drop shadow */}
-            <ellipse cx="242" cy="276" rx="188" ry="32" fill="#0E0D0C" opacity="0.16" />
-            <g fill="#22201E" stroke="#0E0D0C" strokeWidth="1.4">
+            <ellipse cx="242" cy="276" rx="188" ry="32" fill="#181410" opacity="0.16" />
+            <g fill="#22201E" stroke="#181410" strokeWidth="1.4">
               <ellipse cx="96" cy="222" rx="16" ry="7" />
               <ellipse cx="240" cy="282" rx="18" ry="8" />
               <ellipse cx="394" cy="212" rx="16" ry="7" />
@@ -210,47 +214,47 @@ export default function DirectDriveTurntable({
             <polygon
               points="240,274 416,186 416,204 240,292"
               fill="#2A2D33"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
             <polygon
               points="240,274 64,186 64,204 240,292"
               fill="#4C515B"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
             <polygon
               points="240,256 416,168 416,186 240,274"
               fill={`url(#${uid}-metal-side)`}
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
             <polygon
               points="240,256 64,168 64,186 240,274"
               fill="#9AA0AC"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
             <polygon
               points="240,80 416,168 240,256 64,168"
               fill={`url(#${uid}-metal-top)`}
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.8"
               strokeLinejoin="round"
             />
 
-            {/* Machined Platter Well + Copper Direct-Drive Stator Coils (visible on Lift) */}
+            {/* Machined Platter Well + Copper Direct-Drive Stator Coils */}
             <ellipse
               cx="205"
               cy="166"
               rx="108"
               ry="54"
               fill="#26292E"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.6"
             />
             <ellipse
@@ -270,7 +274,7 @@ export default function DirectDriveTurntable({
                 rx="6"
                 ry="3.2"
                 fill="#B86B28"
-                stroke="#0E0D0C"
+                stroke="#181410"
                 strokeWidth="0.9"
               />
             ))}
@@ -280,11 +284,11 @@ export default function DirectDriveTurntable({
               rx="12"
               ry="6"
               fill={`url(#${uid}-brass)`}
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.2"
             />
 
-            {/* Strobe Platter & 12-inch Isometric Vinyl */}
+            {/* Strobe Platter & Isometric Vinyl */}
             <g
               style={{
                 transform: lifted ? "translateY(-30px)" : "translateY(0px)",
@@ -297,15 +301,14 @@ export default function DirectDriveTurntable({
                 rx="106"
                 ry="53"
                 fill="#B8BEC8"
-                stroke="#0E0D0C"
+                stroke="#181410"
                 strokeWidth="1.6"
               />
               {STROBE_PIPS.map((pip, i) => (
                 <circle key={i} cx={pip.cx} cy={pip.cy} r="1.4" fill="#181410" />
               ))}
 
-              {/* True Isometric Projection Plane (scale Y = 0.5) so rotating the circular
-                  record keeps it flush with the platter surface at every angle */}
+              {/* True Isometric Projection Plane (scale Y = 0.5) */}
               <g transform="translate(205, 158) scale(1, 0.5)">
                 <g ref={vinylRef}>
                   <circle
@@ -313,7 +316,7 @@ export default function DirectDriveTurntable({
                     cy="0"
                     r="96"
                     fill={`url(#${uid}-vinyl)`}
-                    stroke="#0E0D0C"
+                    stroke="#181410"
                     strokeWidth="1.8"
                   />
                   <circle
@@ -348,7 +351,6 @@ export default function DirectDriveTurntable({
                     stroke="rgba(244,239,230,0.11)"
                     strokeWidth="1"
                   />
-                  {/* Subtle groove seam ticks so physical rotation reads effortlessly */}
                   <line
                     x1="36"
                     y1="0"
@@ -365,16 +367,16 @@ export default function DirectDriveTurntable({
                     stroke="rgba(244,239,230,0.1)"
                     strokeWidth="1.2"
                   />
-                  {/* Danfo Yellow Center Label */}
+                  {/* Saturated P3 Danfo Center Label */}
                   <circle
                     cx="0"
                     cy="0"
                     r="30"
-                    fill="#F5B301"
-                    stroke="#0E0D0C"
+                    fill="var(--color-danfo)"
+                    stroke="#181410"
                     strokeWidth="1.8"
                   />
-                  <circle cx="0" cy="-21" r="2.2" fill="#0E0D0C" />
+                  <circle cx="0" cy="-21" r="2.2" fill="#181410" />
                   <text
                     x="0"
                     y="3"
@@ -382,7 +384,7 @@ export default function DirectDriveTurntable({
                     fontFamily="monospace"
                     fontSize="9"
                     fontWeight="700"
-                    fill="#0E0D0C"
+                    fill="#181410"
                   >
                     {`ERA 0${activeCue.order}`}
                   </text>
@@ -393,13 +395,12 @@ export default function DirectDriveTurntable({
                     fontFamily="monospace"
                     fontSize="6"
                     fontWeight="700"
-                    fill="#0E0D0C"
+                    fill="#181410"
                   >
                     33 RPM
                   </text>
                 </g>
 
-                {/* Fixed specular light highlight stays steady while vinyl spins beneath */}
                 <path
                   d="M 0 0 L 74 -58 A 96 96 0 0 1 94 -12 Z"
                   fill="rgba(255,255,255,0.09)"
@@ -412,14 +413,13 @@ export default function DirectDriveTurntable({
                 />
               </g>
 
-              {/* Chrome Center Spindle */}
               <ellipse
                 cx="205"
                 cy="157"
                 rx="5"
                 ry="2.5"
                 fill="#E6E8EC"
-                stroke="#0E0D0C"
+                stroke="#181410"
                 strokeWidth="1.2"
               />
               <rect
@@ -428,16 +428,16 @@ export default function DirectDriveTurntable({
                 width="3.6"
                 height="9"
                 fill="#D5D9E0"
-                stroke="#0E0D0C"
+                stroke="#181410"
                 strokeWidth="1"
               />
             </g>
 
-            {/* Pitch Fader Slot + Moving Knob */}
+            {/* Pitch Fader Slot */}
             <polygon
               points="336,162 362,149 384,160 358,173"
               fill="#2A2D33"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.4"
             />
             <line
@@ -445,13 +445,13 @@ export default function DirectDriveTurntable({
               y1="162"
               x2="374"
               y2="156"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="3"
             />
             <polygon
               points="354,154 366,148 372,152 360,158"
               fill="#E6E8EC"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.4"
               style={{
                 transform: `translate(${pitchYOffset * 1.4}px, ${-pitchYOffset * 0.7}px)`,
@@ -459,23 +459,23 @@ export default function DirectDriveTurntable({
               }}
             />
 
-            {/* Strobe Lamp Pilot Tower */}
+            {/* Strobe Pilot Lamp */}
             <polygon
               points="104,176 118,169 118,184 104,191"
               fill="#2A2D33"
-              stroke="#0E0D0C"
+              stroke="#181410"
               strokeWidth="1.3"
             />
             <circle
               cx="114"
               cy="176"
               r="5"
-              fill={running ? "#F5B301" : "#4A423A"}
-              stroke="#0E0D0C"
+              fill={running ? "var(--color-danfo)" : "#4A423A"}
+              stroke="#181410"
               strokeWidth="1.3"
             />
 
-            {/* Brass & Chrome Gimbal Tonearm Assembly */}
+            {/* Brass Gimbal S-Tonearm */}
             <g>
               <ellipse
                 cx="322"
@@ -483,7 +483,7 @@ export default function DirectDriveTurntable({
                 rx="22"
                 ry="11"
                 fill={`url(#${uid}-brass)`}
-                stroke="#0E0D0C"
+                stroke="#181410"
                 strokeWidth="1.5"
               />
               <ellipse
@@ -492,7 +492,7 @@ export default function DirectDriveTurntable({
                 rx="14"
                 ry="7"
                 fill="#353940"
-                stroke="#0E0D0C"
+                stroke="#181410"
                 strokeWidth="1.4"
               />
               <ellipse
@@ -501,7 +501,7 @@ export default function DirectDriveTurntable({
                 rx="7"
                 ry="4"
                 fill={`url(#${uid}-brass)`}
-                stroke="#0E0D0C"
+                stroke="#181410"
                 strokeWidth="1.2"
               />
               <g
@@ -517,7 +517,7 @@ export default function DirectDriveTurntable({
                   rx="9"
                   ry="6"
                   fill={`url(#${uid}-brass)`}
-                  stroke="#0E0D0C"
+                  stroke="#181410"
                   strokeWidth="1.4"
                 />
                 <path
@@ -530,14 +530,14 @@ export default function DirectDriveTurntable({
                 <path
                   d="M 334 111 L 322 120 Q 308 148 282 162 L 260 174"
                   fill="none"
-                  stroke="#0E0D0C"
+                  stroke="#181410"
                   strokeWidth="1.2"
                   strokeLinecap="round"
                 />
                 <polygon
                   points="262,170 248,177 254,183 268,176"
                   fill="#2A2D33"
-                  stroke="#0E0D0C"
+                  stroke="#181410"
                   strokeWidth="1.4"
                 />
                 <rect
@@ -546,7 +546,7 @@ export default function DirectDriveTurntable({
                   width="6"
                   height="5"
                   fill={`url(#${uid}-brass)`}
-                  stroke="#0E0D0C"
+                  stroke="#181410"
                   strokeWidth="1"
                 />
               </g>
@@ -558,24 +558,24 @@ export default function DirectDriveTurntable({
               trigger={<span>How the needle tracks eras</span>}
               title="Outer rim (2011) to inner groove (2026)"
               body="Selecting an era moves the tonearm inward across the vinyl — starting with Rapsodi on the outer edge and ending with Time and Space near the center label."
-              triggerClassName="border border-[#0E0D0C]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#0E0D0C] hover:border-[#0E0D0C] hover:bg-[#F5B301]"
+              triggerClassName="border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-ink shadow-paste-sm hover:bg-danfo"
               theme="carbon"
             />
           </div>
         </div>
 
-        {/* Right Side Control Deck & Active Era Details */}
+        {/* Right Control Deck */}
         <div className="flex flex-col justify-between p-5 sm:p-7">
           <div>
-            <div className="flex flex-wrap items-center gap-2 border-b border-[#F4EFE6]/15 pb-4">
+            <div className="flex flex-wrap items-center gap-2 border-b-2 border-paper/20 pb-4">
               <button
                 type="button"
                 aria-pressed={running}
                 onClick={() => setRunning((r) => !r)}
-                className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                className={`inline-flex items-center gap-1.5 border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
                   running
-                    ? "border-[#F5B301] bg-[#F5B301] text-[#0E0D0C]"
-                    : "border-[#F4EFE6]/30 text-[#F4EFE6] hover:border-[#F5B301]"
+                    ? "border-danfo bg-danfo text-ink"
+                    : "border-paper/35 text-paper hover:border-danfo"
                 }`}
               >
                 <Power className="h-3.5 w-3.5" weight={OV_ICON_WEIGHT} aria-hidden />
@@ -586,10 +586,10 @@ export default function DirectDriveTurntable({
                 type="button"
                 aria-pressed={lifted}
                 onClick={() => setLifted((l) => !l)}
-                className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                className={`inline-flex items-center gap-1.5 border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
                   lifted
-                    ? "border-[#F5B301] bg-[#F5B301] text-[#0E0D0C]"
-                    : "border-[#F4EFE6]/30 text-[#F4EFE6] hover:border-[#F5B301]"
+                    ? "border-danfo bg-danfo text-ink"
+                    : "border-paper/35 text-paper hover:border-danfo"
                 }`}
               >
                 <GearSix className="h-3.5 w-3.5" weight={OV_ICON_WEIGHT} aria-hidden />
@@ -597,7 +597,7 @@ export default function DirectDriveTurntable({
               </button>
 
               <div className="ml-auto flex items-center gap-2 text-xs">
-                <label htmlFor={`${uid}-pitch`} className="text-[#F4EFE6]/70">
+                <label htmlFor={`${uid}-pitch`} className="text-ink-muted">
                   Pitch ({pitchPct >= 0 ? `+${pitchPct}%` : `${pitchPct}%`})
                 </label>
                 <input
@@ -609,17 +609,17 @@ export default function DirectDriveTurntable({
                   value={pitchPct}
                   onChange={(e) => setPitchPct(Number(e.target.value))}
                   aria-label="Turntable speed pitch adjustment"
-                  className="h-1.5 w-20 cursor-pointer accent-[#F5B301]"
+                  className="h-1.5 w-20 cursor-pointer accent-danfo"
                 />
               </div>
             </div>
 
             {/* 6-Era Needle Cue Buttons */}
             <div className="mt-5">
-              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#F4EFE6]/65">
+              <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Cue an era
               </p>
-              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-3">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-3">
                 {safeCues.map((cue, idx) => {
                   const selected = idx === currentIdx;
                   return (
@@ -628,60 +628,70 @@ export default function DirectDriveTurntable({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setActiveIdx(idx)}
-                      className={`border px-2.5 py-2 text-left text-xs transition-colors ${
+                      className={`border-2 px-2.5 py-2 text-left text-xs transition-colors ${
                         selected
-                          ? "border-[#F5B301] bg-[#F5B301] font-bold text-[#0E0D0C]"
-                          : "border-[#F4EFE6]/22 text-[#F4EFE6]/85 hover:border-[#F5B301]"
+                          ? "border-danfo bg-danfo font-bold text-ink shadow-[2px_2px_0_var(--color-paper)]"
+                          : "border-paper/25 text-paper hover:border-danfo"
                       }`}
                     >
-                      <span className="block text-[0.7rem] opacity-75">
+                      <span className="block text-[0.7rem] opacity-80">
                         {cue.flagshipYear}
                       </span>
-                      <span className="block truncate font-semibold">{cue.title}</span>
+                      <span className="block truncate font-bold">{cue.title}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Active Era Details */}
-            <div className="mt-5 border border-[#F4EFE6]/16 bg-[#0E0D0C] p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#F5B301]">
-                <span className="font-semibold">{activeCue.years}</span>
-                <span className="text-[#F4EFE6]/65 tabular-nums">
+            {/* Active Era Details + Idea #1 Play Era Cut Button */}
+            <div className="mt-5 border-2 border-paper/25 bg-ink p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-danfo">
+                <span className="font-bold">{activeCue.years}</span>
+                <span className="text-ink-muted tabular-nums">
                   {activeCue.albumsCount} {activeCue.albumsCount === 1 ? "release" : "releases"} ·{" "}
                   {activeCue.trackCount} tracks
                 </span>
               </div>
 
-              <h3 className="font-display mt-1.5 text-3xl uppercase leading-none text-[#F4EFE6]">
+              <h3 className="font-display mt-1.5 text-3xl uppercase leading-none text-paper">
                 {activeCue.title}
               </h3>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-[#F4EFE6]/78">
+              <p className="mt-2.5 text-sm leading-relaxed text-paper/80">
                 {activeCue.thesis}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#F4EFE6]/14 pt-4">
-                <div className="flex items-center gap-2 text-xs text-[#F4EFE6]/85">
-                  <Disc className="h-4 w-4 text-[#F5B301]" weight={OV_ICON_WEIGHT} aria-hidden />
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-paper/15 pt-4">
+                <div className="flex items-center gap-2 text-xs text-paper">
+                  <Disc className="h-4 w-4 text-danfo" weight={OV_ICON_WEIGHT} aria-hidden />
                   <span>
                     <strong>{activeCue.flagshipTitle}</strong> ({activeCue.flagshipYear})
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {canPlaySample && sampleTrack ? (
+                    <button
+                      type="button"
+                      onClick={() => player.toggle(sampleTrack)}
+                      className={`inline-flex items-center gap-1.5 border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                        isSamplePlaying
+                          ? "border-danfo bg-ink text-danfo"
+                          : "border-ink bg-danfo text-ink shadow-[2px_2px_0_var(--color-paper)] hover:opacity-90"
+                      }`}
+                    >
+                      <Play size={12} weight="fill" aria-hidden />
+                      {isSamplePlaying ? "Playing cut" : `Play ${sampleTrack.title}`}
+                    </button>
+                  ) : null}
+
                   <Link
                     href={`/albums/${activeCue.flagshipSlug}`}
-                    className="inline-flex items-center gap-1 bg-[#F5B301] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#0E0D0C] hover:opacity-90"
+                    className="inline-flex items-center gap-1 border-2 border-paper/40 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-paper hover:border-danfo hover:text-danfo"
                   >
                     Open release
                     <ArrowUpRight className="h-3.5 w-3.5" weight={OV_ICON_WEIGHT} aria-hidden />
-                  </Link>
-                  <Link
-                    href={`/eras/${activeCue.slug}`}
-                    className="inline-flex items-center gap-1 border border-[#F4EFE6]/30 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#F4EFE6] hover:border-[#F5B301]"
-                  >
-                    Read era
                   </Link>
                 </div>
               </div>

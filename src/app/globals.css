@@ -78,20 +78,20 @@
 }
 
 @theme {
-  /* Core archive palette: Carbon, Warm Paper, Danfo Yellow */
-  --color-carbon: #0e0d0c;
-  --color-panel: #161412;
+  /* Core archive palette: Ink, Warm Paper, Saturated Danfo Yellow */
+  --color-carbon: #181410;
+  --color-panel: #221d18;
   --color-stone: #f4efe6;
   --color-stone-dim: #e9e2d3;
 
   --color-spot: #f5b301;
-  --color-spot-ink: #0e0d0c;
+  --color-spot-ink: #181410;
   --color-spot-on-light: #8a6400;
   --color-spot-tint: #fbe29a;
 
   --color-danfo: #f5b301;
   --color-adire: #1f2a63;
-  --color-ink: #0e0d0c;
+  --color-ink: #181410;
   --color-paper: #f4efe6;
   --color-oxide: #8a6400;
   --color-palm: #2f5233;
@@ -117,25 +117,25 @@
   --text-display-md: clamp(1.5rem, 3.5vw, 2.75rem);
   --text-display-md--line-height: 1;
 
-  /* Crisp monograph elevation & architectural plates */
-  --shadow-paste: 4px 4px 0 #0e0d0c;
-  --shadow-paste-sm: 2px 2px 0 #0e0d0c;
-  --shadow-print: 0 1px 0 rgba(14, 13, 12, 0.14);
+  /* Bold print elevation */
+  --shadow-paste: 6px 6px 0 #181410;
+  --shadow-paste-sm: 3px 3px 0 #181410;
+  --shadow-print: 2px 2px 0 rgba(24, 20, 16, 0.14), 0 6px 14px rgba(24, 20, 16, 0.06);
 
-  /* Sharp architectural corners */
+  /* Sharp corners */
   --radius: 0;
 }
 
 :root {
-  --text-body: 1.0625rem;
-  --leading-body: 1.62;
+  --text-body: 1.125rem;
+  --leading-body: 1.6;
   --measure: 70ch;
-  --rule-thick: 4px solid var(--color-ink);
-  --rule-mid: 2px solid var(--color-ink);
-  --rule-hair: 1px solid rgba(14, 13, 12, 0.18);
-  --rule-hair-dark: 1px solid rgba(243, 239, 231, 0.22);
-  --tilt-1: -0.6deg;
-  --tilt-2: 0.5deg;
+  --rule-thick: 6px solid var(--color-ink);
+  --rule-mid: 4px solid var(--color-ink);
+  --rule-hair: 2px solid var(--color-ink);
+  --rule-hair-dark: 2px solid rgba(244, 239, 230, 0.25);
+  --tilt-1: -1deg;
+  --tilt-2: 0.75deg;
 
   --ov-ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
   --ov-duration-quick: 0.15s;
@@ -643,9 +643,9 @@ html.lenis body {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  border: 1px solid var(--color-ink);
+  border: 3px solid var(--color-ink);
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   transition:
     transform var(--ov-duration-base) var(--ov-ease-snap),
@@ -655,7 +655,7 @@ html.lenis body {
     box-shadow var(--ov-duration-base) ease;
 }
 .ov-btn:hover {
-  transform: translate(-1px, -1px);
+  transform: translate(-2px, -2px);
   box-shadow: var(--shadow-paste-sm);
 }
 .ov-btn:active {
@@ -667,22 +667,22 @@ html.lenis body {
   pointer-events: none;
 }
 .ov-btn-danfo {
-  background: var(--color-spot);
-  color: var(--color-spot-ink);
+  background: var(--color-danfo);
+  color: var(--color-ink);
   border-color: var(--color-ink);
 }
 .ov-btn-ink {
-  background: var(--color-carbon);
-  color: var(--color-stone);
-  border-color: var(--color-carbon);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-color: var(--color-ink);
 }
 .ov-btn-ghost {
-  background: var(--color-stone);
-  color: var(--color-carbon);
-  border-color: var(--color-carbon);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-color: var(--color-ink);
 }
 .ov-btn-ghost:hover {
-  background: var(--color-spot-tint);
+  background: var(--color-danfo-tint);
 }
 .ov-btn-danger {
   background: var(--color-ink);
@@ -800,12 +800,12 @@ button:focus-visible {
 @import "driver.js/dist/hints.css";
 
 .driver-popover.ov-driver-popover {
-  background-color: var(--color-carbon, #0e0d0c);
-  color: var(--color-stone, #f3efe7);
-  border: 1px solid rgba(243, 239, 231, 0.34);
+  background-color: var(--color-ink, #181410);
+  color: var(--color-paper, #f4efe6);
+  border: 3px solid var(--color-danfo, #f5b301);
   border-radius: 0px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
-  padding: 1.25rem 1.35rem;
+  box-shadow: 6px 6px 0px var(--color-danfo, #f5b301);
+  padding: 1.35rem 1.45rem;
   max-width: 24rem;
   font-family: var(--font-text, system-ui, sans-serif);
 }
@@ -813,35 +813,35 @@ button:focus-visible {
 .driver-popover.ov-driver-popover .driver-popover-title {
   font-family: var(--font-display, "Anton", sans-serif);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 1.25rem;
-  line-height: 1.1;
-  color: var(--color-stone, #f3efe7);
-  margin-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(243, 239, 231, 0.2);
+  letter-spacing: 0.03em;
+  font-size: 1.35rem;
+  line-height: 1.05;
+  color: var(--color-danfo, #f5b301);
+  margin-bottom: 0.6rem;
+  border-bottom: 2px solid rgba(244, 239, 230, 0.22);
   padding-bottom: 0.45rem;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-description {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   line-height: 1.55;
-  color: rgba(243, 239, 231, 0.82);
-  margin-bottom: 1rem;
+  color: rgba(244, 239, 230, 0.88);
+  margin-bottom: 1.1rem;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-progress-text {
   font-family: ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--color-spot, #e8a800);
+  color: var(--color-danfo, #f5b301);
 }
 
 .driver-popover.ov-driver-popover .driver-popover-footer {
   margin-top: 0.75rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid rgba(243, 239, 231, 0.16);
+  padding-top: 0.65rem;
+  border-top: 2px solid rgba(244, 239, 230, 0.16);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -849,48 +849,48 @@ button:focus-visible {
 
 .driver-popover.ov-driver-popover .driver-popover-next-btn,
 .driver-popover.ov-driver-popover .driver-popover-done-btn {
-  background-color: var(--color-spot, #e8a800);
-  color: var(--color-spot-ink, #0e0d0c);
-  border: 1px solid var(--color-spot, #e8a800);
+  background-color: var(--color-danfo, #f5b301);
+  color: var(--color-ink, #181410);
+  border: 2px solid var(--color-paper, #f4efe6);
   border-radius: 0px;
   font-family: ui-monospace, monospace;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
-  padding: 0.35rem 0.75rem;
-  box-shadow: none;
+  padding: 0.4rem 0.85rem;
+  box-shadow: 2px 2px 0px var(--color-paper, #f4efe6);
   text-shadow: none;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: transform 0.12s ease;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-next-btn:hover,
 .driver-popover.ov-driver-popover .driver-popover-done-btn:hover {
-  opacity: 0.88;
+  transform: translate(-1px, -1px);
 }
 
 .driver-popover.ov-driver-popover .driver-popover-prev-btn {
   background-color: transparent;
-  color: var(--color-stone, #f3efe7);
-  border: 1px solid rgba(243, 239, 231, 0.32);
+  color: var(--color-paper, #f4efe6);
+  border: 2px solid rgba(244, 239, 230, 0.4);
   border-radius: 0px;
   font-family: ui-monospace, monospace;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
-  padding: 0.35rem 0.75rem;
+  padding: 0.4rem 0.85rem;
   box-shadow: none;
   text-shadow: none;
   cursor: pointer;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-close-btn {
-  color: rgba(243, 239, 231, 0.75);
+  color: var(--color-paper, #f4efe6);
   font-size: 1.15rem;
-  top: 0.75rem;
-  right: 0.75rem;
+  top: 0.8rem;
+  right: 0.8rem;
 }
 
 .driver-popover.ov-driver-popover .driver-popover-arrow {

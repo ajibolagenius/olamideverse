@@ -87,6 +87,141 @@ function getDriverBaseConfig(tourId: string, overrides: Partial<Config> = {}): C
 }
 
 /**
+ * Dedicated Landing Page Guided Tour — walks the visitor through every
+ * redesigned home section (Search shortcut, O2 countdown, Turntable audio deck,
+ * Verified Receipts, auto-cycling Discography shelf, Six Eras, and Street Lingo).
+ */
+export function startLandingPageTour(startIndex = 0): void {
+  if (typeof window === "undefined") return;
+
+  const tourId = "landing";
+  const steps: DriveStep[] = [
+    {
+      popover: {
+        title: "Welcome to OlamideVerse",
+        description:
+          "A fan-made living archive charting Olamide Adedeji's rise from Bariga street rap to the global stage. Every track streams strictly via third-party embeds.",
+        side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: '[data-tour="search"]',
+      popover: {
+        title: "Instant Archive Search ( / )",
+        description:
+          "Press '/' anywhere on the keyboard or click here to search across 491+ catalogued cuts, albums, eras, and Yoruba street lingo.",
+        side: "bottom",
+        align: "end",
+      },
+    },
+  ];
+
+  if (document.querySelector('[data-tour="o2-countdown"]')) {
+    steps.push({
+      element: '[data-tour="o2-countdown"]',
+      popover: {
+        title: "Road to The O2 · 25 March 2027",
+        description:
+          "Live time-bound countdown tracking Olamide's headline concert at The O2 Arena in London, linked to his Wembley & UK impact corridor.",
+        side: "bottom",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="turntable-anatomy"]')) {
+    steps.push({
+      element: '[data-tour="turntable-anatomy"]',
+      popover: {
+        title: "Direct-Drive Turntable Deck",
+        description:
+          "Cue any of the six eras along the vinyl grooves, lift the platter to inspect the copper stator ring, or hit Play to audition a signature track right in the dock.",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="receipts-strip"]')) {
+    steps.push({
+      element: '[data-tour="receipts-strip"]',
+      popover: {
+        title: "Verified Receipts",
+        description:
+          "Archival scale backed by primary citations: 16 full releases, catalogued singles/features, one billion Spotify streams, and OVO Arena Wembley.",
+        side: "bottom",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="discography-shelf"]')) {
+    steps.push({
+      element: '[data-tour="discography-shelf"]',
+      popover: {
+        title: "Interactive Sixteen Releases Shelf",
+        description:
+          "This discography list cycles automatically between pressings — click any title to lock onto its sleeve art, production credits, and full tracklist.",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="six-eras"]')) {
+    steps.push({
+      element: '[data-tour="six-eras"]',
+      popover: {
+        title: "Six Eras Chronology",
+        description:
+          "Read Olamide's sixteen-year evolution chapter by chapter, from The Upstart (2010–2011) at Coded Tunes through Legacy (2024–Present).",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="sound-and-lingo"]')) {
+    steps.push({
+      element: '[data-tour="sound-and-lingo"]',
+      popover: {
+        title: "Essential Cuts & Playable Lingo",
+        description:
+          "Audition landmark songs or click any Yoruba street coinage button to hear the exact record that carried it into everyday Nigerian speech.",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.getElementById("ov-player-dock")) {
+    steps.push({
+      element: "#ov-player-dock",
+      popover: {
+        title: "Persistent Player Dock",
+        description:
+          "Audio stays mounted in this bottom dock while you browse across eras, albums, and street lingo.",
+        side: "top",
+        align: "end",
+      },
+    });
+  }
+
+  const driverInstance = driver(
+    getDriverBaseConfig(tourId, {
+      steps,
+      onDoneClick: () => {
+        clearTourProgress(tourId);
+        driverInstance.destroy();
+      },
+    }),
+  );
+
+  driverInstance.drive(startIndex);
+}
+
+/**
  * Complete Archive Orientation Tour.
  */
 export function startArchiveOrientationTour(startIndex = 0): void {

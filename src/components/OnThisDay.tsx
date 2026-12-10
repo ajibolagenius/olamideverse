@@ -8,9 +8,9 @@ export default function OnThisDay({ result }: { result: OnThisDayResult }) {
   if (result.kind === "today") {
     const items = result.items;
     return (
-      <section className="border-t border-[#0E0D0C]/16 bg-[#F4EFE6] px-5 py-12 sm:px-8">
+      <section className="border-t-3 border-ink bg-paper px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-6xl">
-          <h2 className="font-display mb-5 text-2xl uppercase text-[#0E0D0C]">
+          <h2 className="font-display mb-5 text-2xl uppercase text-ink">
             On This Day
           </h2>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -20,9 +20,9 @@ export default function OnThisDay({ result }: { result: OnThisDayResult }) {
                 <Link
                   key={item.key}
                   href={item.href}
-                  className="block border border-[#0E0D0C]/25 bg-white transition-colors hover:border-[#0E0D0C]"
+                  className="ov-lift block border-3 border-ink bg-white shadow-paste-sm"
                 >
-                  <div className="flex items-center justify-between gap-3 border-b border-[#0E0D0C]/15 bg-[#F5B301] px-4 py-2 text-[#0E0D0C]">
+                  <div className="flex items-center justify-between gap-3 border-b-3 border-ink bg-danfo px-4 py-2 text-ink">
                     <span className="text-xs font-bold uppercase tracking-wider">
                       Anniversary
                     </span>
@@ -31,11 +31,11 @@ export default function OnThisDay({ result }: { result: OnThisDayResult }) {
                     </span>
                   </div>
                   <div className="p-5">
-                    <p className="font-display text-2xl leading-tight text-[#0E0D0C]">
+                    <p className="font-display text-2xl leading-tight text-ink">
                       {item.title}
                     </p>
                     {item.body ? (
-                      <p className="mt-2 text-sm leading-relaxed text-[#4A423A]">
+                      <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                         {item.body}
                       </p>
                     ) : null}
@@ -51,26 +51,26 @@ export default function OnThisDay({ result }: { result: OnThisDayResult }) {
 
   const { item } = result;
   return (
-    <section className="border-t border-[#0E0D0C]/16 bg-[#F4EFE6] px-5 py-12 sm:px-8">
+    <section className="border-t-3 border-ink bg-paper px-5 py-12 sm:px-8">
       <div className="mx-auto max-w-6xl">
         <Link
           href={item.href}
-          className="flex flex-col justify-between gap-4 border border-[#0E0D0C]/22 bg-white p-5 transition-colors hover:border-[#0E0D0C] sm:flex-row sm:items-center"
+          className="ov-lift flex flex-col justify-between gap-4 border-3 border-ink bg-white p-5 shadow-paste-sm sm:flex-row sm:items-center"
         >
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#8A6400]">
               From the archive · {formatMonthDay(item.month, item.day)} {item.year}
             </p>
-            <p className="font-display mt-1 text-2xl leading-tight text-[#0E0D0C]">
+            <p className="font-display mt-1 text-2xl leading-tight text-ink">
               {item.title}
             </p>
             {item.body ? (
-              <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-[#4A423A]">
+              <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-ink-soft">
                 {item.body}
               </p>
             ) : null}
           </div>
-          <span className="shrink-0 text-xs font-bold uppercase tracking-wider text-[#0E0D0C] underline underline-offset-4">
+          <span className="ov-btn ov-btn-danfo shrink-0 px-4 py-2 text-xs">
             Read →
           </span>
         </Link>

@@ -12,7 +12,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 
 const FOCUSABLE =
@@ -45,10 +45,10 @@ function NavItem({
       data-tour={tourKey}
       id={`nav-${tourKey}`}
       aria-current={active ? "page" : undefined}
-      className={`ov-icon-inline border-b-2 pb-0.5 text-[0.82rem] font-semibold tracking-[0.09em] uppercase transition-colors ${
+      className={`ov-icon-inline border-b-3 pb-0.5 text-[0.88rem] font-bold tracking-[0.08em] uppercase transition-colors ${
         active
-          ? "border-[#F5B301] text-[#0E0D0C]"
-          : "border-transparent text-[#4A423A] hover:border-[#0E0D0C] hover:text-[#0E0D0C]"
+          ? "border-ink text-ink"
+          : "border-transparent text-ink-soft hover:border-danfo hover:text-ink"
       }`}
     >
       {renderNavIcon(href, { className: "ov-icon", size: 16 })}
@@ -69,7 +69,7 @@ function MoreMenuPanel({
   return (
     <div
       id={id}
-      className="absolute top-full right-0 z-30 mt-2 min-w-[16rem] border border-[#0E0D0C] bg-[#F3EFE7] p-4 shadow-[0_14px_30px_rgba(14,13,12,0.18)]"
+      className="absolute top-full right-0 z-30 mt-2 min-w-[16rem] border-3 border-ink bg-paper p-4 shadow-paste"
     >
       <div className="grid gap-4">
         {groups.map((group) => (
@@ -85,10 +85,10 @@ function MoreMenuPanel({
                     <Link
                       href={link.href}
                       aria-current={active ? "page" : undefined}
-                      className={`ov-icon-inline border-l py-1 pl-2.5 text-sm font-semibold tracking-[0.05em] uppercase transition-colors ${
+                      className={`ov-icon-inline border-l-3 py-1 pl-2.5 text-sm font-semibold tracking-[0.05em] uppercase transition-colors ${
                         active
-                          ? "border-[#0E0D0C] font-bold text-[#8A6400]"
-                          : "border-transparent hover:border-[#F5B301] hover:text-[#0E0D0C]"
+                          ? "border-ink bg-danfo-tint text-ink"
+                          : "border-transparent hover:border-danfo hover:text-ink"
                       }`}
                     >
                       {renderNavIcon(link.href, { className: "ov-icon", size: 15 })}
@@ -131,7 +131,7 @@ function DrawerGroups({
                     aria-current={active ? "page" : undefined}
                     onClick={onNavigate}
                     className={`ov-icon-inline block bg-paper px-1 py-3.5 font-display text-2xl uppercase tracking-wide ${
-                      active ? "bg-[#F5B301] text-[#0E0D0C]" : "hover:bg-danfo-tint"
+                      active ? "bg-danfo text-ink" : "hover:bg-danfo-tint"
                     }`}
                   >
                     {renderNavIcon(link.href, { className: "ov-icon", size: 22 })}
@@ -337,6 +337,7 @@ function MobileFanZoneAction({ onNavigate }: { onNavigate: () => void }) {
 
 export default function SiteHeader({ showFanZone = false }: { showFanZone?: boolean }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -385,6 +386,27 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Global "/" search shortcut matching Idea #4 bold Search trigger
+  useEffect(() => {
+    const onSlashKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      router.push("/search");
+    };
+    document.addEventListener("keydown", onSlashKey);
+    return () => document.removeEventListener("keydown", onSlashKey);
+  }, [router]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -458,10 +480,10 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
 
   return (
     <header
-      className={`sticky top-[var(--ov-seasonal-banner-h,0px)] z-40 border-b border-[#0E0D0C]/20 transition-[padding,box-shadow,background-color] duration-200 ${
+      className={`sticky top-[var(--ov-seasonal-banner-h,0px)] z-40 border-b-6 border-ink transition-[padding,box-shadow,background-color] duration-200 ${
         scrolled
-          ? "ov-header-scrolled bg-[#F3EFE7]/95 shadow-[0_6px_20px_rgba(14,13,12,0.08)]"
-          : "bg-[#F3EFE7]"
+          ? "ov-header-scrolled bg-paper shadow-[0_4px_0_0_var(--color-ink)]"
+          : "bg-paper"
       }`}
       style={eraAccent ? { backgroundColor: eraAccent } : undefined}
     >
@@ -474,10 +496,10 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
           href="/"
           data-tour="brand"
           id="nav-brand"
-          className="font-display flex items-baseline gap-1 text-2xl leading-none text-[#0E0D0C] sm:text-[1.75rem]"
+          className="font-display flex items-baseline gap-1 text-2xl leading-none text-ink sm:text-[1.8rem]"
         >
           Olamide
-          <span className="bg-[var(--color-spot)] px-[0.16em] text-[var(--color-spot-ink)] transition-colors">
+          <span className="border-2 border-ink bg-danfo px-1.5 py-0.5 text-ink">
             Verse
           </span>
         </Link>
@@ -497,10 +519,10 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
               aria-haspopup="true"
               aria-controls={moreMenuId}
               onClick={() => setMoreOpen((o) => !o)}
-              className={`ov-icon-inline border-b-2 pb-0.5 text-[0.82rem] font-semibold tracking-[0.09em] uppercase transition-colors ${
+              className={`ov-icon-inline border-b-3 pb-0.5 text-[0.88rem] font-bold tracking-[0.08em] uppercase transition-colors ${
                 moreOpen || moreActive
-                  ? "border-[var(--color-spot)] text-[#0E0D0C]"
-                  : "border-transparent text-[#4A423A] hover:border-[#0E0D0C] hover:text-[#0E0D0C]"
+                  ? "border-ink text-ink"
+                  : "border-transparent text-ink-soft hover:border-danfo hover:text-ink"
               }`}
             >
               More
@@ -523,8 +545,20 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
             href="/search"
             data-tour="search"
             id="nav-search"
+            aria-label="Search archive (press /)"
+            className="hidden items-center gap-2.5 border-3 border-ink bg-white px-3 py-1.5 text-xs font-bold tracking-[0.06em] uppercase text-ink shadow-paste-sm transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-danfo-tint md:inline-flex"
+          >
+            <MagnifyingGlass size={16} weight={OV_ICON_WEIGHT} aria-hidden />
+            <span>Search</span>
+            <kbd className="border-2 border-ink bg-danfo px-1.5 py-0.5 font-mono text-[0.62rem] font-bold leading-none text-ink">
+              /
+            </kbd>
+          </Link>
+
+          <Link
+            href="/search"
             aria-label="Search"
-            className="grid size-10 flex-shrink-0 place-items-center border border-[#0E0D0C]/30 bg-[#F4EFE6] text-[#0E0D0C] transition-colors hover:border-[#0E0D0C] hover:bg-[#F5B301]"
+            className="grid size-10 flex-shrink-0 place-items-center border-3 border-ink bg-paper text-ink hover:bg-danfo-tint md:hidden"
           >
             <MagnifyingGlass size={20} weight={OV_ICON_WEIGHT} aria-hidden />
           </Link>
@@ -536,7 +570,7 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="grid size-10 flex-shrink-0 place-items-center border border-[#0E0D0C]/30 bg-[#F3EFE7] text-[#0E0D0C] lg:hidden"
+            className="grid size-10 flex-shrink-0 place-items-center border-3 border-ink bg-paper text-ink lg:hidden"
           >
             {menuOpen ? (
               <X size={22} weight={OV_ICON_WEIGHT} aria-hidden />
