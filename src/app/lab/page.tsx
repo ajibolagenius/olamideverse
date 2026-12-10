@@ -86,11 +86,11 @@ const PROTOTYPES: LabPrototypeItem[] = [
   {
     id: "vision-2027",
     number: "PROTOTYPE 08",
-    title: "OlamideVerse 2027 Vision Landing",
+    title: "2027 Record Sleeve & Broadcast Monograph",
     description:
-      "A sleek, kinetic obsidian 2027 landing page concept breaking beyond Phase 0 paper rules—with pointer-reactive glow, live O2 Arena 2027 countdown, 6-era spotlight stage, and glass bento archive matrix.",
+      "A sleek, anti-template 2027 landing concept: interactive pull-out vinyl hero, 16-release gatefold spine shelf, ScrollTrigger-synced era monograph, Yoruba type specimen, and Bariga-to-O2 finale.",
     route: "/lab/vision-2027",
-    tags: ["2027 Direction", "Obsidian Glass", "GSAP Motion", "O2 Countdown"],
+    tags: ["2027 Monograph", "Gatefold Spines", "ScrollTrigger", "Type Specimen"],
     status: "New 2027 Concept",
   },
 ];

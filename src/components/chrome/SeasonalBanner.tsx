@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { Sparkle, X } from "@phosphor-icons/react";
+import { X } from "@phosphor-icons/react";
 import { OV_ICON_WEIGHT } from "@/lib/icons";
 import { getHolidayBannerCopy, isHolidayBannerActive } from "@/lib/seasonal";
 
@@ -72,7 +72,7 @@ export default function SeasonalBanner() {
 
   if (!visible) return null;
 
-  const { badge, message, shortMessage } = getHolidayBannerCopy(new Date());
+  const { tag, message, shortMessage } = getHolidayBannerCopy(new Date());
 
   const handleDismiss = () => {
     try {
@@ -88,32 +88,36 @@ export default function SeasonalBanner() {
       ref={bannerRef}
       role="region"
       aria-label="Christmas and New Year greeting"
-      className="sticky top-0 z-[45] border-b border-danfo/60 bg-palm px-3 py-1.5 text-paper sm:px-4 sm:py-2"
+      className="sticky top-0 z-[45] border-b border-[#F5B301]/70 bg-[#1E1311] text-[#F4EFE6]"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:justify-center sm:gap-2.5">
-          <span className="inline-flex shrink-0 items-center gap-1 border border-danfo/70 bg-ink px-1.5 py-0.5 font-mono text-[0.58rem] font-bold uppercase tracking-wider text-danfo sm:px-2 sm:text-[0.65rem]">
-            <Sparkle weight={OV_ICON_WEIGHT} className="h-3 w-3" aria-hidden="true" />
-            <span>{badge}</span>
+      {/* 3px Lagos Danfo / concert wristband diagonal stripe */}
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(135deg, #F5B301 0 10px, #C8451B 10px 20px)",
+        }}
+      />
+
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1.5 sm:px-4 sm:py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:justify-center sm:gap-3">
+          <span className="shrink-0 bg-[#F5B301] px-1.5 py-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-widest text-[#181410]">
+            {tag}
           </span>
-          <p className="text-left text-[0.72rem] font-medium leading-snug text-paper sm:hidden">
+          <p className="text-left text-[0.73rem] font-medium leading-snug text-[#F4EFE6] sm:hidden">
             {shortMessage}
           </p>
-          <p className="hidden text-center text-[0.8rem] font-medium leading-snug text-paper sm:inline">
+          <p className="hidden text-center text-[0.8rem] font-medium leading-snug text-[#F4EFE6] sm:inline">
             {message}
           </p>
-          <Sparkle
-            weight={OV_ICON_WEIGHT}
-            className="hidden h-3.5 w-3.5 shrink-0 text-danfo sm:inline"
-            aria-hidden="true"
-          />
         </div>
 
         <button
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss seasonal greeting"
-          className="flex h-7 w-7 shrink-0 items-center justify-center border border-paper/30 text-paper transition-colors hover:border-paper hover:bg-ink hover:text-danfo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#F4EFE6]/30 text-[#F4EFE6] transition-colors hover:border-[#F5B301] hover:bg-[#F5B301] hover:text-[#181410] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B301]"
         >
           <X weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

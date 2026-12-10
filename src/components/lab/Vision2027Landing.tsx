@@ -5,17 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Compass,
-  Disc,
-  Flame,
-  GlobeHemisphereWest,
-  Sparkle,
-  VinylRecord,
-  Waves,
-} from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { OV_ICON_WEIGHT } from "@/lib/icons";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -32,10 +22,13 @@ export interface VisionEra {
   trackCount: number;
   flagshipAlbumSlug: string;
   flagshipAlbumTitle: string;
+  flagshipYear: number;
   flagshipCover: string | null;
+  firstMomentBody: string;
 }
 
 export interface VisionAlbum {
+  catalogCode: string;
   slug: string;
   title: string;
   year: number;
@@ -59,6 +52,7 @@ export interface VisionSlang {
   phonetic: string;
   literal: string;
   meaning: string;
+  songTitle: string;
   year: number;
 }
 
@@ -78,16 +72,6 @@ export interface Vision2027LandingProps {
     influenceEdges: number;
   };
 }
-
-type PeriodFilter = "all" | "2011-2013" | "2014-2017" | "2018-2020" | "2021-2026";
-
-const PERIOD_FILTERS: Array<{ id: PeriodFilter; label: string }> = [
-  { id: "all", label: "All 16 Releases" },
-  { id: "2011-2013", label: "2011–2013" },
-  { id: "2014-2017", label: "2014–2017" },
-  { id: "2018-2020", label: "2018–2020" },
-  { id: "2021-2026", label: "2021–2026" },
-];
 
 const O2_TARGET_MS = Date.parse("2027-03-25T19:00:00Z");
 
@@ -113,14 +97,20 @@ export default function Vision2027Landing({
   stats,
 }: Vision2027LandingProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLElement>(null);
-  const spotlightCardRef = useRef<HTMLDivElement>(null);
-  const albumGridRef = useRef<HTMLDivElement>(null);
+  const vinylRef = useRef<HTMLDivElement>(null);
 
-  const [activeEraSlug, setActiveEraSlug] = useState<string>(
+  // Act I: selected era record in the pull-out vinyl hero (defaults to Legacy / Time and Space)
+  const [heroEraSlug, setHeroEraSlug] = useState<string>(
     eras[eras.length - 1]?.slug ?? "legacy",
   );
-  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("all");
+  // Act II: expanded record spine in the 16-album gatefold shelf
+  const [activeSpineSlug, setActiveSpineSlug] = useState<string>(
+    albums[albums.length - 1]?.slug ?? "time-and-space",
+  );
+  // Act III: active chapter synced with ScrollTrigger
+  const [scrollEraOrder, setScrollEraOrder] = useState<number>(1);
+  // Act IV: interactive Yoruba type specimen index
+  const [slangIndex, setSlangIndex] = useState<number>(0);
 
   const countdownRaw = useSyncExternalStore(
     subscribeMinute,
@@ -129,487 +119,672 @@ export default function Vision2027Landing({
   );
   const [daysLeft, hoursLeft, minsLeft] = countdownRaw.split(":");
 
-  const activeEra =
-    eras.find((e) => e.slug === activeEraSlug) ?? eras[eras.length - 1];
-
-  const latestAlbum =
-    albums.find((a) => a.slug === "time-and-space") ?? albums[albums.length - 1];
-
-  const filteredAlbums = albums.filter((album) => {
-    if (periodFilter === "all") return true;
-    if (periodFilter === "2011-2013") return album.year <= 2013;
-    if (periodFilter === "2014-2017") return album.year >= 2014 && album.year <= 2017;
-    if (periodFilter === "2018-2020") return album.year >= 2018 && album.year <= 2020;
-    return album.year >= 2021;
-  });
+  const heroEra =
+    eras.find((e) => e.slug === heroEraSlug) ?? eras[eras.length - 1];
+  const scrollEra =
+    eras.find((e) => e.order === scrollEraOrder) ?? eras[0];
+  const currentSlang = slang[slangIndex] ?? slang[0];
 
   const verifiedPct = Math.round(
     (stats.verifiedSongs / Math.max(stats.totalSongs, 1)) * 100,
   );
 
-  // Initial kinetic entrance & ScrollTrigger reveals (reduced-motion safe)
+  // Pull-out vinyl animation when heroEraSlug changes
+  useEffect(() => {
+    const disc = vinylRef.current;
+    if (!disc) return;
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          disc,
+          { x: -48, rotation: -24 },
+          { x: 0, rotation: 0, duration: 0.55, ease: "power3.out" },
+        );
+      });
+    }, disc);
+    return () => ctx.revert();
+  }, [heroEraSlug]);
+
+  // Hero entrance + ScrollTrigger 6-Era Monograph synchronization
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-v27-hero]", {
-          y: 36,
+        gsap.from("[data-mono-hero]", {
+          y: 26,
           opacity: 0,
-          duration: 0.85,
-          stagger: 0.1,
+          duration: 0.7,
+          stagger: 0.08,
           ease: "power3.out",
           clearProps: "transform",
         });
+      });
 
-        gsap.utils.toArray<HTMLElement>("[data-v27-reveal]").forEach((el) => {
-          gsap.from(el, {
-            y: 32,
-            opacity: 0,
-            duration: 0.75,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 86%",
-              once: true,
-            },
-          });
+      // ScrollTrigger sync works cleanly regardless of motion preference
+      gsap.utils.toArray<HTMLElement>("[data-era-plate]").forEach((plate) => {
+        const order = Number(plate.dataset.eraOrder || "1");
+        ScrollTrigger.create({
+          trigger: plate,
+          start: "top 55%",
+          end: "bottom 55%",
+          onEnter: () => setScrollEraOrder(order),
+          onEnterBack: () => setScrollEraOrder(order),
         });
-
-        gsap.fromTo(
-          "[data-v27-meter]",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            transformOrigin: "left center",
-            duration: 1.0,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: "[data-v27-meter]",
-              start: "top 88%",
-              once: true,
-            },
-          },
-        );
       });
     }, root);
 
     return () => ctx.revert();
   }, []);
 
-  // Spotlight transition on era selection
-  useEffect(() => {
-    const card = spotlightCardRef.current;
-    if (!card) return;
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          card,
-          { opacity: 0.35, y: 14 },
-          { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
-        );
-      });
-    }, card);
-    return () => ctx.revert();
-  }, [activeEraSlug]);
-
-  // Subtle stagger on discography filter switch
-  useEffect(() => {
-    const grid = albumGridRef.current;
-    if (!grid) return;
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          grid.children,
-          { opacity: 0.25, y: 14 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.38,
-            stagger: 0.03,
-            ease: "power2.out",
-            clearProps: "transform",
-          },
-        );
-      });
-    }, grid);
-    return () => ctx.revert();
-  }, [periodFilter]);
-
-  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const el = heroRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    el.style.setProperty("--mx", `${x.toFixed(1)}%`);
-    el.style.setProperty("--my", `${y.toFixed(1)}%`);
+  const stepSlang = (delta: number) => {
+    if (slang.length === 0) return;
+    setSlangIndex((i) => (i + delta + slang.length) % slang.length);
   };
 
   return (
     <div
       ref={rootRef}
-      className="min-h-screen bg-[#09090B] text-zinc-100 selection:bg-[#F5B301] selection:text-[#09090B]"
+      className="min-h-screen bg-[#0E0D0C] text-[#F3EFE7] selection:bg-[#E8A800] selection:text-[#0E0D0C]"
     >
       {/* ------------------------------------------------------------------ */}
-      {/* FLOATING FROSTED NAVIGATION PILL                                   */}
+      {/* ARCHITECTURAL TOP RAIL (1px precision, zero floating pill clichés) */}
       {/* ------------------------------------------------------------------ */}
-      <div className="sticky top-3 z-20 mx-auto max-w-5xl px-4 pt-4">
-        <nav
-          aria-label="2027 prototype sections"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/15 bg-[#111116]/85 px-4 py-2 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
-        >
-          <div className="flex items-center gap-2.5">
+      <div className="border-b border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-[0.16em]">
+          <div className="flex items-center gap-4">
             <Link
               href="/lab"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/15"
+              className="inline-flex items-center gap-1.5 border border-[#F3EFE7]/30 px-2.5 py-1 text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
             >
-              <ArrowLeft weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-              <span>Lab Index</span>
+              <ArrowLeft weight={OV_ICON_WEIGHT} className="h-3 w-3" />
+              <span>Lab</span>
             </Link>
-            <span className="hidden font-mono text-[0.68rem] uppercase tracking-widest text-[#F5B301] sm:inline">
-              PROTOTYPE 08 · 2027 VISION
+            <span className="text-[#F3EFE7]/70">
+              PROTOTYPE 08 · RECORD MONOGRAPH 2027
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 text-xs">
-            {[
-              { href: "#v27-eras", label: "Eras" },
-              { href: "#v27-vault", label: "Discography" },
-              { href: "#v27-bento", label: "Living Index" },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-3 py-1 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
-            <Link
-              href="/albums/time-and-space"
-              className="ml-1 inline-flex items-center gap-1 rounded-full bg-[#F5B301] px-3.5 py-1 text-xs font-bold text-[#09090B] transition-transform hover:scale-[1.03]"
-            >
-              <span>Time &amp; Space</span>
-              <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
-            </Link>
+          <div className="flex items-center gap-5 text-[#F3EFE7]/70">
+            <span className="hidden md:inline">6.5355°N BARIGA → 51.5030°N LONDON</span>
+            <span className="border-l border-[#F3EFE7]/20 pl-4 text-[#E8A800]">
+              THE O2 · {daysLeft} {hoursLeft} {minsLeft}
+            </span>
           </div>
-        </nav>
+        </div>
       </div>
 
       {/* ------------------------------------------------------------------ */}
-      {/* 1. KINETIC OBSIDIAN HERO                                           */}
+      {/* ACT I: PULL-OUT VINYL SLEEVE HERO                                  */}
       {/* ------------------------------------------------------------------ */}
-      <section
-        ref={heroRef}
-        onPointerMove={handleHeroPointerMove}
-        className="relative overflow-hidden px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-16 lg:pb-24"
-        style={
-          {
-            "--mx": "62%",
-            "--my": "32%",
-          } as React.CSSProperties
-        }
-      >
-        {/* Pointer-reactive ambient gold/indigo aura */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-80"
-          style={{
-            background:
-              "radial-gradient(640px circle at var(--mx) var(--my), rgba(245, 179, 1, 0.16), transparent 60%), radial-gradient(720px circle at 18% 82%, rgba(31, 42, 99, 0.35), transparent 65%)",
-          }}
-        />
-        {/* Subtle micro-grid */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-          }}
-        />
-
-        <div className="relative mx-auto max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Left Headline Column */}
+      <section className="border-b border-[#F3EFE7]/20 px-4 pt-10 pb-14 sm:px-8 lg:pt-14 lg:pb-20">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+            {/* Left Editorial Typography */}
             <div className="lg:col-span-7">
               <div
-                data-v27-hero
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[0.7rem] font-mono uppercase tracking-[0.18em] text-zinc-300 backdrop-blur-md"
+                data-mono-hero
+                className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.2em]"
               >
-                <span className="h-2 w-2 rounded-full bg-[#F5B301] motion-safe:animate-pulse" />
-                <span>2027 DIRECTION · BARIGA → THE O2 LONDON</span>
+                <span className="bg-[#D9381E] px-2 py-0.5 font-bold text-[#F3EFE7]">
+                  EDITION 2027
+                </span>
+                <span className="text-[#F3EFE7]/65">
+                  SIX CHAPTERS · {stats.totalAlbums} PRESSINGS · {stats.totalSongs} RECORDINGS
+                </span>
               </div>
 
               <h1
-                data-v27-hero
-                className="mt-6 font-display text-[clamp(3.25rem,8.5vw,7.5rem)] uppercase leading-[0.88] tracking-tight text-white"
+                data-mono-hero
+                className="mt-5 font-display text-[clamp(4rem,13vw,10.5rem)] uppercase leading-[0.86] tracking-tight text-[#F3EFE7]"
               >
-                OLAMIDÉ{" "}
-                <span className="block bg-gradient-to-r from-[#F5B301] via-[#FDE68A] to-[#F59E0B] bg-clip-text text-transparent">
-                  LIVING ARCHIVE
-                </span>
+                OLAMIDÉ
               </h1>
 
               <p
-                data-v27-hero
-                className="mt-6 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg"
+                data-mono-hero
+                className="mt-5 max-w-xl border-l-2 border-[#E8A800] pl-4 text-base leading-relaxed text-[#F3EFE7]/80 sm:text-lg"
               >
-                Sixteen years of Lagos street-hop, sixteen releases from{" "}
-                <em>Rapsodi</em> to <em>Time and Space</em>, and a dynasty heading
-                to London&apos;s O2 Arena in March 2027—reimagined on an obsidian
-                kinetic stage.
+                A living record monograph from Bariga to The O2 Arena. Select any
+                pressing year below to pull its sleeve and vinyl directly on stage.
               </p>
 
-              <div data-v27-hero className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href="/albums"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#09090B] transition-all hover:bg-[#F5B301]"
+              {/* 6-Era Year Selector Rail */}
+              <div data-mono-hero className="mt-8">
+                <div className="mb-2 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#F3EFE7]/55">
+                  Select Pressing Era
+                </div>
+                <div
+                  className="grid grid-cols-3 border-t border-l border-[#F3EFE7]/25 sm:grid-cols-6"
+                  role="group"
+                  aria-label="Pull album sleeve by era"
                 >
-                  <span>Explore 16 Releases</span>
-                  <ArrowRight weight={OV_ICON_WEIGHT} className="h-4 w-4" />
-                </Link>
+                  {eras.map((era) => {
+                    const active = era.slug === heroEraSlug;
+                    return (
+                      <button
+                        key={era.slug}
+                        type="button"
+                        onClick={() => setHeroEraSlug(era.slug)}
+                        aria-pressed={active}
+                        className={`border-r border-b border-[#F3EFE7]/25 px-3 py-3 text-left font-mono transition-colors ${
+                          active
+                            ? "bg-[#E8A800] text-[#0E0D0C]"
+                            : "bg-[#0E0D0C] text-[#F3EFE7] hover:bg-[#F3EFE7]/10"
+                        }`}
+                      >
+                        <span className="block text-[0.6rem] opacity-75">
+                          0{era.order}
+                        </span>
+                        <span className="mt-0.5 block text-xs font-bold uppercase">
+                          {era.years.split(" ")[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div data-mono-hero className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="#gatefold-shelf"
+                  className="inline-flex items-center gap-2 border border-[#F3EFE7] bg-[#F3EFE7] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-[#0E0D0C] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800]"
+                >
+                  <span>Open 16-Record Shelf</span>
+                  <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                </a>
                 <Link
                   href="/songs"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-[#F5B301]/70 hover:bg-white/10"
+                  className="inline-flex items-center gap-2 border border-[#F3EFE7]/35 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-[#F3EFE7] transition-colors hover:border-[#F3EFE7]"
                 >
-                  <span>Browse {stats.totalSongs} Songs</span>
+                  <span>Song Catalogue ({stats.totalSongs})</span>
                 </Link>
               </div>
             </div>
 
-            {/* Right Floating Glass Album Card + O2 Countdown */}
-            <div data-v27-hero className="lg:col-span-5">
-              <div className="rounded-3xl border border-white/15 bg-white/[0.04] p-5 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
-                <div className="flex items-center justify-between text-[0.68rem] font-mono uppercase tracking-widest text-zinc-400">
-                  <span className="inline-flex items-center gap-1.5 text-[#F5B301]">
-                    <Sparkle weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-                    <span>Latest Release · Nov 2026</span>
-                  </span>
-                  <span>{latestAlbum?.trackCount ?? 10} Tracks</span>
-                </div>
+            {/* Right Interactive Pull-Out Vinyl Sleeve Stage */}
+            <div data-mono-hero className="lg:col-span-5">
+              {heroEra && (
+                <div className="border border-[#F3EFE7]/25 bg-[#161412] p-5 sm:p-6">
+                  {/* Sleeve + Peeking 12" Vinyl Disc */}
+                  <div className="relative mx-auto flex max-w-[360px] items-center">
+                    {/* Album Jacket */}
+                    <div className="relative z-10 aspect-square w-[78%] shrink-0 overflow-hidden border border-[#F3EFE7]/30 bg-[#0E0D0C]">
+                      {heroEra.flagshipCover && (
+                        <Image
+                          src={heroEra.flagshipCover}
+                          alt={`${heroEra.flagshipAlbumTitle} album jacket`}
+                          fill
+                          sizes="(min-width: 1024px) 24vw, 68vw"
+                          className="object-cover"
+                          priority
+                        />
+                      )}
+                    </div>
 
-                {latestAlbum?.cover && (
-                  <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/10">
-                    <Image
-                      src={latestAlbum.cover}
-                      alt={`${latestAlbum.title} cover art`}
-                      fill
-                      sizes="(min-width: 1024px) 38vw, 92vw"
-                      className="object-cover transition-transform duration-700 hover:scale-105"
-                      priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/20 to-transparent" />
-                    <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3">
-                      <div>
-                        <p className="font-mono text-[0.65rem] uppercase tracking-widest text-[#F5B301]">
-                          YBNL Nation / EMPIRE
-                        </p>
-                        <p className="font-display text-3xl uppercase leading-none text-white">
-                          {latestAlbum.title}
-                        </p>
-                      </div>
-                      <Link
-                        href={`/albums/${latestAlbum.slug}`}
-                        className="rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-[#F5B301] hover:text-[#09090B]"
-                      >
-                        Open →
-                      </Link>
+                    {/* Peeking 12" Vinyl Record */}
+                    <div
+                      ref={vinylRef}
+                      aria-hidden="true"
+                      className="relative -ml-[28%] aspect-square w-[64%] shrink-0"
+                    >
+                      <svg viewBox="0 0 200 200" className="h-full w-full">
+                        <circle
+                          cx="100"
+                          cy="100"
+                          r="96"
+                          fill="#121110"
+                          stroke="#F3EFE7"
+                          strokeOpacity="0.25"
+                          strokeWidth="1.5"
+                        />
+                        {[86, 76, 66, 56, 46].map((r) => (
+                          <circle
+                            key={r}
+                            cx="100"
+                            cy="100"
+                            r={r}
+                            fill="none"
+                            stroke="#F3EFE7"
+                            strokeOpacity="0.12"
+                            strokeWidth="0.9"
+                          />
+                        ))}
+                        <circle cx="100" cy="100" r="30" fill="#E8A800" />
+                        <circle cx="100" cy="100" r="6" fill="#0E0D0C" />
+                      </svg>
                     </div>
                   </div>
-                )}
 
-                {/* O2 Arena 2027 Countdown Module */}
-                <div className="mt-4 rounded-2xl border border-white/10 bg-[#0D0D12] p-4">
-                  <div className="flex items-center justify-between text-[0.68rem] font-mono uppercase tracking-widest text-zinc-400">
-                    <span>Headline: The O2 London</span>
-                    <span className="text-[#F5B301]">25 Mar 2027</span>
-                  </div>
-                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                    {[
-                      { val: daysLeft, unit: "Days" },
-                      { val: hoursLeft, unit: "Hours" },
-                      { val: minsLeft, unit: "Mins" },
-                    ].map((cell) => (
-                      <div
-                        key={cell.unit}
-                        className="rounded-xl border border-white/10 bg-white/[0.03] py-2.5"
-                      >
-                        <div className="font-display text-2xl text-white">
-                          {cell.val}
-                        </div>
-                        <div className="font-mono text-[0.6rem] uppercase tracking-widest text-zinc-400">
-                          {cell.unit}
-                        </div>
+                  {/* Sleeve Spec Footer */}
+                  <div className="mt-5 border-t border-[#F3EFE7]/20 pt-4">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-[0.65rem] uppercase tracking-widest text-[#E8A800]">
+                          ERA 0{heroEra.order} · {heroEra.title}
+                        </span>
+                        <h2 className="mt-1 font-display text-2xl uppercase leading-none text-[#F3EFE7]">
+                          {heroEra.flagshipAlbumTitle} ({heroEra.flagshipYear})
+                        </h2>
                       </div>
-                    ))}
+                      <Link
+                        href={`/albums/${heroEra.flagshipAlbumSlug}`}
+                        className="inline-flex shrink-0 items-center gap-1 border border-[#F3EFE7]/30 px-2.5 py-1 font-mono text-[0.68rem] uppercase text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
+                      >
+                        <span>Sleeve</span>
+                        <ArrowUpRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
+                      </Link>
+                    </div>
+                    <p className="mt-2 font-mono text-[0.7rem] text-[#F3EFE7]/65">
+                      {heroEra.albumsCount} releases · {heroEra.trackCount} album tracks ·{" "}
+                      {heroEra.momentsCount} documented beats
+                    </p>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------------------ */}
-      {/* 2. KINETIC MARQUEE RIBBON                                          */}
-      {/* ------------------------------------------------------------------ */}
-      <div className="border-y border-white/10 bg-white/[0.02] py-3 overflow-hidden">
-        <div className="ov-marquee-track flex w-max gap-10 whitespace-nowrap font-mono text-xs uppercase tracking-[0.22em] text-zinc-400">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center gap-10">
-              <span>ỌLÁMÍDÉ ÀDÌSÁ</span>
-              <span className="text-[#F5B301]">✦</span>
-              <span>TIME AND SPACE (2026)</span>
-              <span className="text-[#F5B301]">✦</span>
-              <span>BARIGA TO THE O2 ARENA 2027</span>
-              <span className="text-[#F5B301]">✦</span>
-              <span>DÚRÓṢỌ̀KẸ́ · ṢỌ́RỌ̀ NÍYẸN</span>
-              <span className="text-[#F5B301]">✦</span>
-              <span>{stats.totalAlbums} RELEASES · {stats.totalSongs} CATALOGUE CUTS</span>
-              <span className="text-[#F5B301]">✦</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ------------------------------------------------------------------ */}
-      {/* 3. INTERACTIVE 6-ERA SPOTLIGHT STAGE                               */}
+      {/* ACT II: INTERACTIVE 16-RECORD GATEFOLD SPINE SHELF                 */}
       {/* ------------------------------------------------------------------ */}
       <section
-        id="v27-eras"
-        data-v27-reveal
-        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
+        id="gatefold-shelf"
+        className="bg-[#F3EFE7] px-4 py-16 text-[#0E0D0C] sm:px-8 lg:py-24"
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-[#F5B301]">
-              01 · Career Choreography
-            </span>
-            <h2 className="mt-2 font-display text-4xl uppercase leading-none text-white sm:text-5xl">
-              Six Chapters in Motion
-            </h2>
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#0E0D0C] pb-5">
+            <div>
+              <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+                ACT II · DISCOGRAPHY CRATE ({albums.length} PRESSINGS)
+              </span>
+              <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-6xl">
+                Gatefold Spine Shelf
+              </h2>
+            </div>
+            <p className="font-mono text-xs uppercase tracking-wider text-[#0E0D0C]/70">
+              Select any spine OV-01 — OV-{String(albums.length).padStart(2, "0")} to pull open
+            </p>
           </div>
-          <Link
-            href="/eras"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-200 transition-colors hover:border-[#F5B301] hover:text-[#F5B301]"
-          >
-            <span>All Era Chapters</span>
-            <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-          </Link>
-        </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-12">
-          {/* Left Rail */}
-          <div className="space-y-2 lg:col-span-5">
-            {eras.map((era) => {
-              const selected = era.slug === activeEraSlug;
-              return (
-                <button
-                  key={era.slug}
-                  type="button"
-                  onClick={() => setActiveEraSlug(era.slug)}
-                  aria-pressed={selected}
-                  className={`flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-all ${
-                    selected
-                      ? "border-[#F5B301]/70 bg-white/[0.08] shadow-[0_0_32px_rgba(245,179,1,0.12)]"
-                      : "border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04]"
-                  }`}
-                >
-                  <div className="flex items-baseline gap-4">
-                    <span
-                      className={`font-mono text-xs font-bold ${
-                        selected ? "text-[#F5B301]" : "text-zinc-500"
-                      }`}
-                    >
-                      0{era.order}
-                    </span>
-                    <div>
-                      <div className="font-display text-2xl uppercase leading-none text-white">
-                        {era.title}
+          {/* Desktop Horizontal Interactive Spines (lg+) */}
+          <div className="mt-8 hidden h-[420px] border-t border-b border-l border-[#0E0D0C] lg:flex">
+            {albums.map((album) => {
+              const isOpen = album.slug === activeSpineSlug;
+              if (isOpen) {
+                return (
+                  <div
+                    key={album.slug}
+                    className="flex flex-[6] flex-col justify-between border-r border-[#0E0D0C] bg-[#0E0D0C] p-6 text-[#F3EFE7]"
+                  >
+                    <div className="flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest text-[#E8A800]">
+                      <span>{album.catalogCode} · OPEN GATEFOLD</span>
+                      <span>
+                        {album.year} · {album.type}
+                      </span>
+                    </div>
+
+                    <div className="my-auto grid grid-cols-12 items-center gap-6 py-4">
+                      <div className="relative col-span-6 aspect-square overflow-hidden border border-[#F3EFE7]/25">
+                        {album.cover && (
+                          <Image
+                            src={album.cover}
+                            alt={`${album.title} cover art`}
+                            fill
+                            sizes="24vw"
+                            className="object-cover"
+                          />
+                        )}
                       </div>
-                      <div className="mt-1 font-mono text-[0.7rem] uppercase text-zinc-400">
-                        {era.years}
+                      <div className="col-span-6 space-y-3">
+                        <h3 className="font-display text-4xl uppercase leading-[0.92] text-[#F3EFE7]">
+                          {album.title}
+                        </h3>
+                        <p className="font-mono text-xs uppercase text-[#F3EFE7]/70">
+                          Era: {album.era.replace(/-/g, " ")}
+                        </p>
+                        <p className="font-mono text-xs uppercase text-[#F3EFE7]/70">
+                          {album.trackCount} Numbered Tracks
+                        </p>
+                        <Link
+                          href={`/albums/${album.slug}`}
+                          className="mt-2 inline-flex items-center gap-1.5 border border-[#E8A800] bg-[#E8A800] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0E0D0C] transition-colors hover:bg-[#F3EFE7] hover:border-[#F3EFE7]"
+                        >
+                          <span>Inspect Record</span>
+                          <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                        </Link>
                       </div>
                     </div>
+
+                    <div className="border-t border-[#F3EFE7]/15 pt-3 font-mono text-[0.65rem] uppercase tracking-widest text-[#F3EFE7]/55">
+                      OlamideVerse Discography · Embeds Only
+                    </div>
                   </div>
-                  <span className="rounded-full border border-white/10 px-2.5 py-1 font-mono text-[0.68rem] text-zinc-300">
-                    {era.albumsCount} rel · {era.trackCount} trk
+                );
+              }
+
+              return (
+                <button
+                  key={album.slug}
+                  type="button"
+                  onClick={() => setActiveSpineSlug(album.slug)}
+                  aria-label={`Open ${album.title} (${album.year}) gatefold`}
+                  className="flex flex-[0.75] flex-col items-center justify-between border-r border-[#0E0D0C] bg-[#F3EFE7] py-4 text-[#0E0D0C] transition-colors hover:bg-[#E8A800]"
+                >
+                  <span className="font-mono text-[0.62rem] font-bold">
+                    {album.catalogCode}
+                  </span>
+                  <span className="font-display text-sm uppercase tracking-wider [writing-mode:vertical-rl] rotate-180">
+                    {album.title}
+                  </span>
+                  <span className="font-mono text-[0.62rem] opacity-75">
+                    {String(album.year).slice(2)}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Right Spotlight Stage */}
-          <div className="lg:col-span-7">
-            {activeEra && (
-              <div
-                ref={spotlightCardRef}
-                aria-live="polite"
-                className="flex h-full flex-col justify-between rounded-3xl border border-white/15 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 sm:p-8"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="rounded-full bg-[#F5B301] px-3 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-[#09090B]">
-                      Chapter 0{activeEra.order} · {activeEra.years}
+          {/* Mobile & Tablet Vertical Spine Accordion (< lg) */}
+          <div className="mt-6 divide-y divide-[#0E0D0C]/25 border border-[#0E0D0C] lg:hidden">
+            {albums.map((album) => {
+              const isOpen = album.slug === activeSpineSlug;
+              return (
+                <div key={album.slug} className={isOpen ? "bg-[#0E0D0C] text-[#F3EFE7]" : "bg-[#F3EFE7]"}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSpineSlug(album.slug)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                  >
+                    <div className="flex items-baseline gap-3 min-w-0">
+                      <span className="font-mono text-[0.65rem] opacity-70">
+                        {album.catalogCode}
+                      </span>
+                      <span className="truncate font-display text-xl uppercase">
+                        {album.title}
+                      </span>
+                    </div>
+                    <span className="shrink-0 font-mono text-xs">
+                      {album.year}
                     </span>
-                    <span className="font-mono text-xs uppercase text-zinc-400">
-                      {activeEra.momentsCount} Timeline Beats
-                    </span>
-                  </div>
+                  </button>
 
-                  {activeEra.flagshipCover && (
-                    <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/10">
-                      <Image
-                        src={activeEra.flagshipCover}
-                        alt={`${activeEra.flagshipAlbumTitle} cover art`}
-                        fill
-                        sizes="(min-width: 1024px) 52vw, 94vw"
-                        className="object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/85 via-transparent to-transparent" />
-                      <div className="absolute bottom-3 left-4 font-mono text-xs uppercase tracking-wider text-zinc-200">
-                        Flagship Record:{" "}
-                        <span className="font-bold text-[#F5B301]">
-                          {activeEra.flagshipAlbumTitle}
-                        </span>
+                  {isOpen && (
+                    <div className="grid grid-cols-12 items-center gap-4 border-t border-[#F3EFE7]/15 p-4">
+                      <div className="relative col-span-5 aspect-square overflow-hidden border border-[#F3EFE7]/25">
+                        {album.cover && (
+                          <Image
+                            src={album.cover}
+                            alt={`${album.title} cover art`}
+                            fill
+                            sizes="38vw"
+                            className="object-cover"
+                          />
+                        )}
+                      </div>
+                      <div className="col-span-7 space-y-2">
+                        <p className="font-mono text-[0.68rem] uppercase text-[#E8A800]">
+                          {album.type} · {album.trackCount} tracks
+                        </p>
+                        <p className="font-mono text-[0.68rem] uppercase text-[#F3EFE7]/70">
+                          {album.era.replace(/-/g, " ")}
+                        </p>
+                        <Link
+                          href={`/albums/${album.slug}`}
+                          className="inline-flex items-center gap-1 border border-[#E8A800] bg-[#E8A800] px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase text-[#0E0D0C]"
+                        >
+                          <span>Open Album</span>
+                          <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
+                        </Link>
                       </div>
                     </div>
                   )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-                  <h3 className="mt-6 font-display text-3xl uppercase text-white sm:text-4xl">
-                    {activeEra.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                    {activeEra.thesis}
-                  </p>
-                  <blockquote className="mt-4 border-l-2 border-[#F5B301] pl-4 text-xs italic text-zinc-400 sm:text-sm">
-                    &ldquo;{activeEra.pullQuote}&rdquo;
-                  </blockquote>
+      {/* ------------------------------------------------------------------ */}
+      {/* ACT III: SCROLL-SYNCED 6-ERA MONOGRAPH                             */}
+      {/* ------------------------------------------------------------------ */}
+      <section className="border-y border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 text-[#F3EFE7] sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-10 lg:grid-cols-12">
+            {/* Left Sticky Folio Tracker */}
+            <div className="lg:col-span-5">
+              <div className="lg:sticky lg:top-24">
+                <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#E8A800]">
+                  ACT III · SCROLL-SYNCED MONOGRAPH
+                </span>
+                <div className="mt-3 flex items-baseline gap-4">
+                  <span className="font-display text-7xl leading-none text-[#F3EFE7] sm:text-8xl">
+                    0{scrollEra?.order ?? 1}
+                  </span>
+                  <span className="font-mono text-xs uppercase text-[#F3EFE7]/55">
+                    / 0{eras.length} · {scrollEra?.years}
+                  </span>
+                </div>
+                <h2 className="mt-2 font-display text-4xl uppercase leading-none text-[#F3EFE7]">
+                  {scrollEra?.title}
+                </h2>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#F3EFE7]/75">
+                  {scrollEra?.thesis}
+                </p>
+
+                {/* Chapter Jump Strip */}
+                <div className="mt-6 flex flex-wrap gap-1.5">
+                  {eras.map((era) => {
+                    const active = era.order === scrollEraOrder;
+                    return (
+                      <a
+                        key={era.slug}
+                        href={`#era-plate-${era.slug}`}
+                        className={`border px-2.5 py-1 font-mono text-[0.68rem] uppercase transition-colors ${
+                          active
+                            ? "border-[#E8A800] bg-[#E8A800] font-bold text-[#0E0D0C]"
+                            : "border-[#F3EFE7]/25 text-[#F3EFE7]/75 hover:border-[#F3EFE7]"
+                        }`}
+                      >
+                        0{era.order} · {era.title}
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Scrolling Era Plates */}
+            <div className="space-y-8 lg:col-span-7">
+              {eras.map((era) => (
+                <article
+                  key={era.slug}
+                  id={`era-plate-${era.slug}`}
+                  data-era-plate
+                  data-era-order={era.order}
+                  className="border border-[#F3EFE7]/20 bg-[#151311] p-6 sm:p-8"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F3EFE7]/15 pb-3 font-mono text-[0.68rem] uppercase tracking-widest">
+                    <span className="text-[#E8A800]">
+                      CHAPTER 0{era.order} · {era.years}
+                    </span>
+                    <span className="text-[#F3EFE7]/60">
+                      {era.albumsCount} releases · {era.trackCount} tracks
+                    </span>
+                  </div>
+
+                  <div className="mt-5 grid gap-5 sm:grid-cols-12 sm:items-start">
+                    {era.flagshipCover && (
+                      <div className="relative aspect-square overflow-hidden border border-[#F3EFE7]/20 sm:col-span-4">
+                        <Image
+                          src={era.flagshipCover}
+                          alt={`${era.flagshipAlbumTitle} cover art`}
+                          fill
+                          sizes="(min-width: 640px) 18vw, 80vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className={era.flagshipCover ? "sm:col-span-8" : "sm:col-span-12"}>
+                      <h3 className="font-display text-3xl uppercase leading-none text-[#F3EFE7]">
+                        {era.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-[#F3EFE7]/80">
+                        {era.firstMomentBody}
+                      </p>
+                      <blockquote className="mt-4 border-l-2 border-[#D9381E] pl-3 text-xs italic text-[#F3EFE7]/65">
+                        &ldquo;{era.pullQuote}&rdquo;
+                      </blockquote>
+                      <div className="mt-5">
+                        <Link
+                          href={`/eras/${era.slug}`}
+                          className="inline-flex items-center gap-1.5 border border-[#F3EFE7]/35 px-3.5 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
+                        >
+                          <span>Read {era.title}</span>
+                          <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* ACT IV: SOUND & LIVING YORUBA BROADSHEET                           */}
+      {/* ------------------------------------------------------------------ */}
+      <section className="bg-[#F3EFE7] px-4 py-16 text-[#0E0D0C] sm:px-8 lg:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12">
+          {/* Left: 2026 Catalogue Dispatches */}
+          <div className="lg:col-span-6 lg:border-r lg:border-[#0E0D0C]/25 lg:pr-10">
+            <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
+              <div>
+                <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+                  ACT IV-A · LATEST DISPATCHES
+                </span>
+                <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
+                  Catalogue Index
+                </h2>
+              </div>
+              <Link
+                href="/songs"
+                className="font-mono text-xs font-bold uppercase underline underline-offset-4 hover:text-[#D9381E]"
+              >
+                All {stats.totalSongs} Cuts →
+              </Link>
+            </div>
+
+            <div className="mt-4 divide-y divide-[#0E0D0C]/20 border-b border-[#0E0D0C]/20">
+              {latestSongs.map((song, idx) => (
+                <div
+                  key={song.id}
+                  className="flex items-center justify-between gap-4 px-2 py-3 transition-colors hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                >
+                  <div className="flex min-w-0 items-baseline gap-4">
+                    <span className="font-mono text-[0.68rem] opacity-65">
+                      0{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-sm">{song.title}</p>
+                      <p className="truncate font-mono text-[0.68rem] opacity-75">
+                        {song.artists ? `with ${song.artists}` : "Solo"} · {song.type}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 font-mono text-xs font-bold">
+                    {song.year}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 flex items-center justify-between font-mono text-xs text-[#0E0D0C]/75">
+              <span>
+                {stats.verifiedSongs}/{stats.totalSongs} verified ({verifiedPct}%)
+              </span>
+              <span>
+                Spotify {stats.spotifyCount} · YouTube {stats.youtubeCount}
+              </span>
+            </div>
+          </div>
+
+          {/* Right: Interactive Yoruba Type Specimen */}
+          <div className="lg:col-span-6 lg:pl-2">
+            <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
+              <div>
+                <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+                  ACT IV-B · YORÙBÁ TYPE SPECIMEN
+                </span>
+                <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
+                  Street Lingo Foundry
+                </h2>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => stepSlang(-1)}
+                  aria-label="Previous Yoruba term"
+                  className="border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                >
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepSlang(1)}
+                  aria-label="Next Yoruba term"
+                  className="border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+
+            {currentSlang && (
+              <div
+                aria-live="polite"
+                className="mt-5 border border-[#0E0D0C] bg-white p-6"
+              >
+                <div className="flex items-center justify-between font-mono text-[0.68rem] uppercase text-[#0E0D0C]/65">
+                  <span>
+                    SPECIMEN {String(slangIndex + 1).padStart(2, "0")} /{" "}
+                    {String(slang.length).padStart(2, "0")}
+                  </span>
+                  <span>
+                    {currentSlang.songTitle} ({currentSlang.year})
+                  </span>
                 </div>
 
-                <div className="mt-6 flex flex-wrap gap-3 border-t border-white/10 pt-5">
+                <p className="mt-6 font-display text-[clamp(2.5rem,6vw,4.5rem)] uppercase leading-none text-[#0E0D0C]">
+                  {currentSlang.term}
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-3 border-y border-[#0E0D0C]/15 py-2.5 font-mono text-xs">
+                  <span>/{currentSlang.phonetic}/</span>
+                  <span className="opacity-45">·</span>
+                  <span>Literal: &ldquo;{currentSlang.literal}&rdquo;</span>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-[#0E0D0C]/85">
+                  {currentSlang.meaning}
+                </p>
+
+                <div className="mt-5 flex justify-end">
                   <Link
-                    href={`/eras/${activeEra.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#09090B] transition-colors hover:bg-[#F5B301]"
+                    href="/slang"
+                    className="inline-flex items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
                   >
-                    <span>Enter {activeEra.title}</span>
-                    <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-                  </Link>
-                  <Link
-                    href={`/albums/${activeEra.flagshipAlbumSlug}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-200 transition-colors hover:border-white/50"
-                  >
-                    <span>Open {activeEra.flagshipAlbumTitle}</span>
+                    <span>Open Lexicon</span>
+                    <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
                   </Link>
                 </div>
               </div>
@@ -619,343 +794,54 @@ export default function Vision2027Landing({
       </section>
 
       {/* ------------------------------------------------------------------ */}
-      {/* 4. FILTERABLE 16-ALBUM VAULT SHELF                                 */}
+      {/* ACT V: ARCHITECTURAL 2027 HORIZON FINALE                           */}
       {/* ------------------------------------------------------------------ */}
-      <section
-        id="v27-vault"
-        data-v27-reveal
-        className="border-t border-white/10 bg-[#0D0D12] px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
-      >
+      <section className="border-t border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 text-[#F3EFE7] sm:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="font-mono text-xs uppercase tracking-widest text-[#F5B301]">
-                02 · Discography Vault
-              </span>
-              <h2 className="mt-2 font-display text-4xl uppercase leading-none text-white sm:text-5xl">
-                Sixteen Releases on Glass
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter releases by period">
-              {PERIOD_FILTERS.map((f) => {
-                const active = periodFilter === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setPeriodFilter(f.id)}
-                    aria-pressed={active}
-                    className={`rounded-full border px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
-                      active
-                        ? "border-[#F5B301] bg-[#F5B301] font-bold text-[#09090B]"
-                        : "border-white/15 bg-white/[0.03] text-zinc-300 hover:border-white/35"
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.2em] text-[#F3EFE7]/70">
+            <span>BARIGA, LAGOS · 6.5355°N</span>
+            <span className="hidden flex-1 border-b border-dashed border-[#F3EFE7]/30 sm:block" />
+            <span className="text-[#E8A800]">5,003 KM · HEADLINE ROUTE</span>
+            <span className="hidden flex-1 border-b border-dashed border-[#F3EFE7]/30 sm:block" />
+            <span>THE O2, LONDON · 51.5030°N</span>
           </div>
 
-          <div
-            ref={albumGridRef}
-            className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {filteredAlbums.map((album) => (
-              <Link
-                key={album.slug}
-                href={`/albums/${album.slug}`}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-3 transition-all hover:-translate-y-1 hover:border-[#F5B301]/60 hover:bg-white/[0.06]"
-              >
-                <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-zinc-900">
-                  {album.cover ? (
-                    <Image
-                      src={album.cover}
-                      alt={`${album.title} cover art`}
-                      fill
-                      sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <VinylRecord className="h-10 w-10 text-zinc-600" />
-                    </div>
-                  )}
-                  <span className="absolute top-2.5 right-2.5 rounded-full bg-[#09090B]/80 px-2.5 py-0.5 font-mono text-[0.65rem] font-bold text-[#F5B301] backdrop-blur-md">
-                    {album.year}
-                  </span>
-                </div>
-
-                <div className="mt-3 px-1 pb-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="truncate font-display text-xl uppercase text-white group-hover:text-[#F5B301]">
-                      {album.title}
-                    </h3>
-                    <ArrowRight
-                      weight={OV_ICON_WEIGHT}
-                      className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-[#F5B301]"
-                    />
-                  </div>
-                  <p className="mt-1 font-mono text-[0.68rem] uppercase text-zinc-400">
-                    {album.type} · {album.trackCount} tracks
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ */}
-      {/* 5. ASYMMETRIC GLASS BENTO MATRIX                                   */}
-      {/* ------------------------------------------------------------------ */}
-      <section
-        id="v27-bento"
-        data-v27-reveal
-        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
-      >
-        <div className="mb-10">
-          <span className="font-mono text-xs uppercase tracking-widest text-[#F5B301]">
-            03 · Living Ecosystem
-          </span>
-          <h2 className="mt-2 font-display text-4xl uppercase leading-none text-white sm:text-5xl">
-            Songs, Dynasty &amp; Street Language
-          </h2>
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-12">
-          {/* Card A: Songs Ledger (7 cols) */}
-          <div className="rounded-3xl border border-white/15 bg-white/[0.03] p-6 sm:p-8 lg:col-span-7">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-[#F5B301]">
-                <Disc weight={OV_ICON_WEIGHT} className="h-4 w-4" />
-                <span>Songs Catalogue</span>
+          <div className="mt-10 grid gap-8 border-y border-[#F3EFE7]/20 py-10 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#D9381E]">
+                NEXT LANDMARK DATE
               </span>
-              <span className="font-mono text-xs text-zinc-400">
-                {stats.verifiedSongs} / {stats.totalSongs} Verified ({verifiedPct}%)
-              </span>
+              <div className="mt-2 font-display text-[clamp(3.25rem,9vw,7.5rem)] leading-[0.88] text-[#F3EFE7]">
+                25 · 03 · 2027
+              </div>
             </div>
-
-            <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
-              <div
-                data-v27-meter
-                className="h-full rounded-full bg-gradient-to-r from-[#F5B301] to-[#FDE68A]"
-                style={{ width: `${verifiedPct}%` }}
-              />
-            </div>
-
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              {latestSongs.map((song) => (
-                <div
-                  key={song.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0D0D12] px-3.5 py-2.5"
-                >
-                  <div className="min-w-0 pr-2">
-                    <div className="truncate text-sm font-semibold text-white">
-                      {song.title}
-                    </div>
-                    <div className="truncate font-mono text-[0.68rem] text-zinc-400">
-                      {song.artists ? `ft. / ${song.artists}` : "Solo"} · {song.type}
-                    </div>
-                  </div>
-                  <span className="shrink-0 font-mono text-[0.68rem] text-[#F5B301]">
-                    {song.year}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-              <span className="font-mono text-xs text-zinc-400">
-                Spotify {stats.spotifyCount} · YouTube {stats.youtubeCount} · Embeds only
-              </span>
-              <Link
-                href="/songs"
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F5B301] hover:underline"
-              >
-                <span>Open Full Catalogue</span>
-                <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Card B: YBNL Dynasty Pulse (5 cols) */}
-          <div className="flex flex-col justify-between rounded-3xl border border-white/15 bg-gradient-to-b from-[#1F2A63]/35 to-white/[0.02] p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-[#F5B301]">
-                <Flame weight={OV_ICON_WEIGHT} className="h-4 w-4" />
-                <span>YBNL Dynasty</span>
-              </span>
-              <h3 className="mt-2 font-display text-3xl uppercase text-white">
-                {stats.influenceNodes} Artists · {stats.influenceEdges} Links
-              </h3>
-              <p className="mt-2 text-sm text-zinc-300">
-                From Coded Tunes and Dagrin&apos;s lineage to Fireboy DML, Asake,
-                and EMPIRE global distribution.
+            <div className="space-y-3 lg:col-span-5 lg:border-l lg:border-[#F3EFE7]/20 lg:pl-8">
+              <div className="font-mono text-xs uppercase tracking-widest text-[#E8A800]">
+                COUNTDOWN: {daysLeft} · {hoursLeft} · {minsLeft}
+              </div>
+              <p className="text-sm leading-relaxed text-[#F3EFE7]/75">
+                Backed by {stats.influenceNodes} artists and {stats.influenceEdges}{" "}
+                documented connections across Coded Tunes, YBNL Nation, and EMPIRE.
               </p>
-            </div>
-
-            <svg
-              viewBox="0 0 280 150"
-              className="my-4 w-full"
-              role="img"
-              aria-label="Concentric YBNL influence node pulse"
-            >
-              <circle cx="140" cy="75" r="64" fill="none" stroke="rgba(255,255,255,0.12)" strokeDasharray="3 4" />
-              <circle cx="140" cy="75" r="38" fill="none" stroke="rgba(245,179,1,0.38)" />
-              <circle cx="140" cy="75" r="14" fill="#F5B301" />
-              <text x="140" y="78" textAnchor="middle" fontFamily="monospace" fontSize="8" fontWeight="700" fill="#09090B">
-                YBNL
-              </text>
-              {[
-                { x: 78, y: 52, name: "ID Cabasa" },
-                { x: 204, y: 46, name: "Fireboy DML" },
-                { x: 214, y: 102, name: "Asake" },
-                { x: 70, y: 106, name: "Wizkid" },
-              ].map((pt) => (
-                <g key={pt.name}>
-                  <line x1="140" y1="75" x2={pt.x} y2={pt.y} stroke="rgba(255,255,255,0.22)" />
-                  <circle cx={pt.x} cy={pt.y} r="4.5" fill="#F4EFE6" />
-                  <text
-                    x={pt.x}
-                    y={pt.y + 14}
-                    textAnchor="middle"
-                    fontFamily="monospace"
-                    fontSize="8"
-                    fill="#D4D4D8"
+              <div className="flex flex-wrap gap-2 pt-2 font-mono text-[0.7rem] uppercase">
+                {[
+                  { href: "/eras", label: "Eras" },
+                  { href: "/albums", label: "Albums" },
+                  { href: "/songs", label: "Songs" },
+                  { href: "/influence", label: "Influence" },
+                  { href: "/impact", label: "Impact" },
+                  { href: "/lab", label: "Lab Index" },
+                ].map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="border border-[#F3EFE7]/30 px-3 py-1.5 text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
                   >
-                    {pt.name}
-                  </text>
-                </g>
-              ))}
-            </svg>
-
-            <Link
-              href="/influence"
-              className="inline-flex items-center justify-between rounded-full border border-white/20 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-[#F5B301] hover:text-[#F5B301]"
-            >
-              <span>Inspect Influence Graph</span>
-              <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {/* Card C: Bariga -> O2 Telemetry (5 cols) */}
-          <div className="flex flex-col justify-between rounded-3xl border border-white/15 bg-white/[0.03] p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-[#F5B301]">
-                <GlobeHemisphereWest weight={OV_ICON_WEIGHT} className="h-4 w-4" />
-                <span>2027 Trajectory</span>
-              </span>
-              <h3 className="mt-2 font-display text-3xl uppercase text-white">
-                Bariga → The O2 Arena
-              </h3>
-              <p className="mt-2 text-sm text-zinc-300">
-                Following the sold-out OVO Arena Wembley night (Nov 2025), Olamide
-                headlines London&apos;s O2 Arena on 25 March 2027.
-              </p>
-            </div>
-
-            <div className="my-6 rounded-2xl border border-white/10 bg-[#0D0D12] p-4 font-mono text-xs">
-              <div className="flex justify-between text-zinc-400">
-                <span>6.5355° N · ORIGIN</span>
-                <span>51.5030° N · 2027</span>
-              </div>
-              <div className="mt-2 flex items-center justify-between font-bold text-white">
-                <span>BARIGA, LAGOS</span>
-                <span className="text-[#F5B301]">─────────✈</span>
-                <span>LONDON O2</span>
-              </div>
-            </div>
-
-            <Link
-              href="/impact"
-              className="inline-flex items-center justify-between rounded-full border border-white/20 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-[#F5B301] hover:text-[#F5B301]"
-            >
-              <span>Open Impact Map</span>
-              <Compass weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {/* Card D: Street Lingo Lexicon (7 cols) */}
-          <div className="flex flex-col justify-between rounded-3xl border border-white/15 bg-white/[0.03] p-6 sm:p-8 lg:col-span-7">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-[#F5B301]">
-                  <Waves weight={OV_ICON_WEIGHT} className="h-4 w-4" />
-                  <span>Street Lingo Lexicon</span>
-                </span>
-                <span className="font-mono text-xs text-zinc-400">
-                  Yoruba Diacritics Preserved
-                </span>
-              </div>
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {slang.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="rounded-2xl border border-white/10 bg-[#0D0D12] p-4"
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-display text-2xl uppercase text-[#F5B301]">
-                        {entry.term}
-                      </span>
-                      <span className="font-mono text-[0.68rem] text-zinc-400">
-                        {entry.year}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 font-mono text-[0.68rem] text-zinc-400">
-                      /{entry.phonetic}/ · &ldquo;{entry.literal}&rdquo;
-                    </p>
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-300">
-                      {entry.meaning}
-                    </p>
-                  </div>
+                    {link.label}
+                  </Link>
                 ))}
               </div>
             </div>
-
-            <div className="mt-6 flex justify-end border-t border-white/10 pt-4">
-              <Link
-                href="/slang"
-                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F5B301] hover:underline"
-              >
-                <span>Open Full Street Lingo</span>
-                <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------------ */}
-      {/* 6. CLOSING 2027 MANIFESTO                                          */}
-      {/* ------------------------------------------------------------------ */}
-      <section
-        data-v27-reveal
-        className="border-t border-white/10 bg-gradient-to-b from-[#09090B] to-[#12121A] px-4 py-20 text-center sm:px-6"
-      >
-        <div className="mx-auto max-w-3xl">
-          <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#F5B301]">
-            OLAMIDEVERSE · 2027 VISION CONCEPT
-          </p>
-          <h2 className="mt-4 font-display text-4xl uppercase leading-[0.95] text-white sm:text-6xl">
-            &ldquo;The archive doesn&apos;t end — it just runs out of past tense.&rdquo;
-          </h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/eras"
-              className="rounded-full bg-[#F5B301] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#09090B] transition-transform hover:scale-[1.03]"
-            >
-              Read the Eras
-            </Link>
-            <Link
-              href="/lab"
-              className="rounded-full border border-white/20 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-white/50"
-            >
-              Back to Lab Showcase
-            </Link>
           </div>
         </div>
       </section>

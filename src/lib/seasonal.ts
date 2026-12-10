@@ -13,7 +13,7 @@ export function isHolidayBannerActive(date: Date = new Date()): boolean {
 }
 
 export function getHolidayBannerCopy(date: Date = new Date()): {
-  badge: string;
+  tag: string;
   message: string;
   shortMessage: string;
 } {
@@ -23,23 +23,23 @@ export function getHolidayBannerCopy(date: Date = new Date()): {
 
   if (month === 11 && day <= 25) {
     return {
-      badge: "Season's Greetings",
-      message: `Merry Christmas & a Prosperous ${year + 1} from OlamideVerse — wishing every fan joy, peace, and a legendary year ahead.`,
-      shortMessage: `Merry Christmas & a Prosperous ${year + 1} from OlamideVerse!`,
+      tag: "ỌDÚN · LAGOS",
+      message: `Ẹ kú ọdún, Lagos — Merry Christmas from OlamideVerse. Loud speakers, warm company, and ${year + 1} loading.`,
+      shortMessage: "Ẹ kú ọdún — Merry Christmas from OlamideVerse.",
     };
   }
 
   if (month === 11) {
     return {
-      badge: "Happy Holidays",
-      message: `Season's Greetings & Happy New Year ${year + 1} in advance — wishing the OlamideVerse family peace, great music, and a massive year ahead.`,
-      shortMessage: `Happy Holidays & a Prosperous ${year + 1} from OlamideVerse!`,
+      tag: "CROSSOVER",
+      message: `From Bariga to everywhere — ẹ kú ìparí ọdún. See you on the other side of ${year + 1}.`,
+      shortMessage: `Ẹ kú ìparí ọdún — see you in ${year + 1}.`,
     };
   }
 
   return {
-    badge: `Happy ${year}`,
-    message: `Happy New Year ${year} from OlamideVerse — wishing every Bariga faithful and music lover blessings, joy, and a legendary year ahead.`,
-    shortMessage: `Happy New Year ${year} from OlamideVerse!`,
+    tag: "ỌDÚN TUNTUN",
+    message: `Ẹ kú ọdún tuntun, ${year} — fresh chapters, loud speakers, and the road to The O2.`,
+    shortMessage: `Ẹ kú ọdún tuntun — Happy ${year} from OlamideVerse.`,
   };
 }
