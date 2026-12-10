@@ -93,6 +93,16 @@ const PROTOTYPES: LabPrototypeItem[] = [
     tags: ["2027 Monograph", "Gatefold Spines", "ScrollTrigger", "Type Specimen"],
     status: "New 2027 Concept",
   },
+  {
+    id: "studio-2027",
+    number: "PROTOTYPE 09",
+    title: "2027 Studio Monograph & Anatomy",
+    description:
+      "Unites Prototype 07's truth-first isometric hardware models and orthogonal YBNL dynasty schematic with Prototype 08's pull-out vinyl hero, 16-record gatefold shelf, and ScrollTrigger monograph.",
+    route: "/lab/studio-2027",
+    tags: ["Combo 07 + 08", "Vinyl Monograph", "Truth-First Anatomy", "Dynasty Schematic"],
+    status: "Flagship 2027 Combo",
+  },
 ];
 
 export default function LabIndexPage() {
@@ -108,13 +118,13 @@ export default function LabIndexPage() {
           Archive Design Lab
         </h1>
         <p className="mt-3 max-w-3xl text-lg text-ink-soft leading-relaxed">
-          Eight isolated design explorations testing next-generation editorial techniques,
+          Nine isolated design explorations testing next-generation editorial techniques,
           cartographic transit networks, tactile music packaging, isometric hardware schematics,
-          and a sleek 2027 obsidian landing concept without altering live production routes.
+          and a unified 2027 studio monograph without altering live production routes.
         </p>
       </div>
 
-      {/* Prototype Showcase Grid (8 Prototypes) */}
+      {/* Prototype Showcase Grid (9 Prototypes) */}
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {PROTOTYPES.map((p) => (
           <div
