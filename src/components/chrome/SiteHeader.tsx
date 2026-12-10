@@ -456,7 +456,7 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b-6 border-ink transition-[padding,box-shadow,background-color] duration-200 ${
+      className={`sticky top-[var(--ov-seasonal-banner-h,0px)] z-40 border-b-6 border-ink transition-[padding,box-shadow,background-color] duration-200 ${
         scrolled ? "ov-header-scrolled bg-paper shadow-[0_4px_0_0_var(--color-ink)]" : "bg-paper"
       }`}
       style={eraAccent ? { backgroundColor: eraAccent } : undefined}

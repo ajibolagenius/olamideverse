@@ -73,6 +73,26 @@ const PROTOTYPES: LabPrototypeItem[] = [
     tags: ["Display P3 Gamut", "CSS Color-4", "Analog Clicks", "Web Audio"],
     status: "Active Exploration",
   },
+  {
+    id: "monochrome-anatomy",
+    number: "PROTOTYPE 07",
+    title: "Monochrome Editorial & Isometric Anatomy",
+    description:
+      "Stark monochrome editorial bands, 1px hairline dynasty schematics, numbered era accordions, and interactive uniform-stroke isometric hardware artifacts with GSAP exploded views.",
+    route: "/lab/monochrome-anatomy",
+    tags: ["Monochrome Editorial", "Isometric Anatomy", "Hairline Schematics", "GSAP Motion"],
+    status: "Active Exploration",
+  },
+  {
+    id: "vision-2027",
+    number: "PROTOTYPE 08",
+    title: "OlamideVerse 2027 Vision Landing",
+    description:
+      "A sleek, kinetic obsidian 2027 landing page concept breaking beyond Phase 0 paper rules—with pointer-reactive glow, live O2 Arena 2027 countdown, 6-era spotlight stage, and glass bento archive matrix.",
+    route: "/lab/vision-2027",
+    tags: ["2027 Direction", "Obsidian Glass", "GSAP Motion", "O2 Countdown"],
+    status: "New 2027 Concept",
+  },
 ];
 
 export default function LabIndexPage() {
@@ -88,13 +108,13 @@ export default function LabIndexPage() {
           Archive Design Lab
         </h1>
         <p className="mt-3 max-w-3xl text-lg text-ink-soft leading-relaxed">
-          Six isolated design explorations testing next-generation editorial techniques,
-          cartographic transit networks, tactile music packaging, and street materiality for
-          OlamideVerse without altering live production routes.
+          Eight isolated design explorations testing next-generation editorial techniques,
+          cartographic transit networks, tactile music packaging, isometric hardware schematics,
+          and a sleek 2027 obsidian landing concept without altering live production routes.
         </p>
       </div>
 
-      {/* Prototype Showcase Grid (6 Prototypes) */}
+      {/* Prototype Showcase Grid (8 Prototypes) */}
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {PROTOTYPES.map((p) => (
           <div
