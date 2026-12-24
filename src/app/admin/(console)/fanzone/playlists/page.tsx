@@ -44,10 +44,10 @@ export default async function AdminPlaylistsPage() {
       ) : (
         <AdminTable headers={["Fan", "Tracks", "Sample"]}>
           {rows.map((row) => (
-            <tr key={row.id} className="hover:bg-paper">
+            <tr key={row.id} className="hover:bg-studio-paper">
               <td className="px-3 py-2 font-semibold">{row.handle}</td>
               <td className="px-3 py-2">{row.count}</td>
-              <td className="px-3 py-2 text-xs text-ink-soft">{row.sample}</td>
+              <td className="px-3 py-2 text-xs text-studio-muted">{row.sample}</td>
             </tr>
           ))}
         </AdminTable>

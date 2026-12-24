@@ -36,8 +36,8 @@ export default async function AdminReportsPage({
       ) : (
         <AdminTable headers={["When", "Type", "Target", "Reason", "Status", ""]}>
           {data.map((row) => (
-            <tr key={row.id} className="align-top hover:bg-paper">
-              <td className="px-3 py-2 text-xs text-ink-soft">
+            <tr key={row.id} className="align-top hover:bg-studio-paper">
+              <td className="px-3 py-2 text-xs text-studio-muted">
                 {new Date(row.created_at).toLocaleString()}
               </td>
               <td className="px-3 py-2 text-xs uppercase">{row.target_type}</td>
@@ -62,7 +62,7 @@ export default async function AdminReportsPage({
                       <input type="hidden" name="status" value="dismissed" />
                       <button
                         type="submit"
-                        className="text-[0.65rem] font-bold uppercase text-ink-soft underline"
+                        className="text-[0.65rem] font-bold uppercase text-studio-muted underline"
                       >
                         Dismiss
                       </button>

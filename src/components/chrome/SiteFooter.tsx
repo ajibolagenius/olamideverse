@@ -24,6 +24,9 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
   );
 }
 
+/** Frozen deployment of the previous design (the `classic` branch); hidden when unset. */
+const CLASSIC_URL = process.env.NEXT_PUBLIC_CLASSIC_URL;
+
 export default function SiteFooter({ blurb, showFanZone = false }: { blurb: string; showFanZone?: boolean }) {
   const columns = buildFooterColumns({ showFanZone });
   const half = Math.ceil(columns.about.length / 2);
@@ -77,6 +80,17 @@ export default function SiteFooter({ blurb, showFanZone = false }: { blurb: stri
               Ajibola Akelebe
             </a>{" "}
             · Lagos · <VisitorCount />
+            {CLASSIC_URL ? (
+              <>
+                {" · "}
+                <a
+                  href={CLASSIC_URL}
+                  className="text-paper underline decoration-danfo underline-offset-4 hover:text-danfo"
+                >
+                  View the old design
+                </a>
+              </>
+            ) : null}
           </p>
         </div>
       </div>

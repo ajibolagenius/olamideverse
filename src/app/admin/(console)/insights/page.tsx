@@ -68,8 +68,8 @@ export default async function AdminInsightsPage() {
           ["Assets missing credit/alt", missingAlt.length],
           ["Open reports", health.openReports],
         ].map(([label, n]) => (
-          <div key={String(label)} className="border-2 border-ink bg-white p-4">
-            <p className="text-[0.65rem] font-bold uppercase text-ink-soft">
+          <div key={String(label)} className="border border-studio-ink bg-white p-4">
+            <p className="text-[0.65rem] font-bold uppercase text-studio-muted">
               {label}
             </p>
             <p className="mt-2 font-display text-3xl">{n as number}</p>
@@ -80,7 +80,7 @@ export default async function AdminInsightsPage() {
       <h2 className="mb-3 font-display text-xl uppercase">Era completeness</h2>
       <AdminTable headers={["Era", "Albums", "With cover", "Score"]}>
         {completeness.map((row) => (
-          <tr key={row.slug} className="hover:bg-paper">
+          <tr key={row.slug} className="hover:bg-studio-paper">
             <td className="px-3 py-2 font-semibold">{row.title}</td>
             <td className="px-3 py-2">{row.albums}</td>
             <td className="px-3 py-2">{row.withCover}</td>
@@ -109,7 +109,7 @@ export default async function AdminInsightsPage() {
       {!health.missingYoutube.length ? (
         <EmptyState>All published media have YouTube IDs.</EmptyState>
       ) : (
-        <ul className="border-2 border-ink bg-white divide-y divide-ink/15">
+        <ul className="border border-studio-ink bg-white divide-y divide-ink/15">
           {health.missingYoutube.map((m) => (
             <li key={m.id} className="flex justify-between px-3 py-2 text-sm">
               <span>{m.title}</span>
@@ -124,7 +124,7 @@ export default async function AdminInsightsPage() {
         </ul>
       )}
 
-      <p className="mt-8 text-xs text-ink-soft">
+      <p className="mt-8 text-xs text-studio-muted">
         Comment threads: {commentCounts.size} active · Performance / Lighthouse
         hooks can plug into CI separately.
       </p>

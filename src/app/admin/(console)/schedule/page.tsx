@@ -34,7 +34,7 @@ export default async function AdminSchedulePage({
           <form action={runDueSchedules}>
             <button
               type="submit"
-              className="border-2 border-ink bg-white px-3 py-2 text-[0.75rem] font-bold uppercase"
+              className="border border-studio-ink bg-white px-3 py-2 text-[0.75rem] font-bold uppercase"
             >
               Run due now
             </button>
@@ -51,7 +51,7 @@ export default async function AdminSchedulePage({
       ) : (
         <AdminTable headers={["When", "Entity", "Status", ""]}>
           {data.map((row) => (
-            <tr key={row.id} className="hover:bg-paper">
+            <tr key={row.id} className="hover:bg-studio-paper">
               <td className="px-3 py-2 text-xs">
                 {new Date(row.publish_at).toLocaleString()}
               </td>
@@ -80,7 +80,7 @@ export default async function AdminSchedulePage({
       )}
 
       <h2 className="mt-10 mb-3 font-display text-xl uppercase">Schedule publish</h2>
-      <form action={schedulePublish} className="space-y-3 border-2 border-ink bg-white p-4">
+      <form action={schedulePublish} className="space-y-3 border border-studio-ink bg-white p-4">
         <div className="grid gap-3 sm:grid-cols-3">
           <SelectField
             label="Type"
@@ -103,7 +103,7 @@ export default async function AdminSchedulePage({
         </div>
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
         >
           Schedule
         </button>

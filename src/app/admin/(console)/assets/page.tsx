@@ -84,13 +84,13 @@ export default async function AdminAssetsPage({
       <div className="mb-4 flex gap-2">
         <a
           href="/admin/assets"
-          className={`border-2 border-ink px-3 py-1 text-[0.7rem] font-bold uppercase ${tab === "library" ? "bg-ink text-paper" : "bg-white"}`}
+          className={`border border-studio-ink px-3 py-1 text-[0.7rem] font-bold uppercase ${tab === "library" ? "bg-studio-ink text-studio-paper" : "bg-white"}`}
         >
           Library
         </a>
         <a
           href="/admin/assets?tab=slots"
-          className={`border-2 border-ink px-3 py-1 text-[0.7rem] font-bold uppercase ${tab === "slots" ? "bg-ink text-paper" : "bg-white"}`}
+          className={`border border-studio-ink px-3 py-1 text-[0.7rem] font-bold uppercase ${tab === "slots" ? "bg-studio-ink text-studio-paper" : "bg-white"}`}
         >
           Slot binder
         </a>
@@ -100,7 +100,7 @@ export default async function AdminAssetsPage({
         <>
           <form
             action={uploadAsset}
-            className="mb-8 space-y-3 border-2 border-ink bg-white p-4"
+            className="mb-8 space-y-3 border border-studio-ink bg-white p-4"
             encType="multipart/form-data"
           >
             <h2 className="font-display text-lg uppercase">Upload</h2>
@@ -124,7 +124,7 @@ export default async function AdminAssetsPage({
             </div>
             <button
               type="submit"
-              className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+              className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
             >
               Upload to storage
             </button>
@@ -142,18 +142,18 @@ export default async function AdminAssetsPage({
               ].map((f) => {
                 const meta = metaByPath.get(f.path);
                 return (
-                  <tr key={f.path} className="align-top hover:bg-paper">
+                  <tr key={f.path} className="align-top hover:bg-studio-paper">
                     <td className="px-3 py-2">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={f.path}
                         alt=""
-                        className="h-12 w-12 border border-ink object-cover"
+                        className="h-12 w-12 border border-studio-ink object-cover"
                       />
                     </td>
                     <td className="px-3 py-2 font-mono text-[0.65rem]">{f.path}</td>
                     <td className="px-3 py-2 text-xs">{meta?.kind ?? "—"}</td>
-                    <td className="px-3 py-2 text-[0.65rem] text-ink-soft">
+                    <td className="px-3 py-2 text-[0.65rem] text-studio-muted">
                       {(usage.get(f.path) ?? []).join(", ") || "—"}
                     </td>
                     <td className="px-3 py-2">
@@ -163,30 +163,30 @@ export default async function AdminAssetsPage({
                           name="alt"
                           defaultValue={meta?.alt ?? ""}
                           placeholder="Alt"
-                          className="w-full border border-ink px-1 py-0.5 text-[0.65rem]"
+                          className="w-full border border-studio-ink px-1 py-0.5 text-[0.65rem]"
                         />
                         <input
                           name="credit"
                           defaultValue={meta?.credit ?? ""}
                           placeholder="Credit"
-                          className="w-full border border-ink px-1 py-0.5 text-[0.65rem]"
+                          className="w-full border border-studio-ink px-1 py-0.5 text-[0.65rem]"
                         />
                         <input
                           name="license"
                           defaultValue={meta?.license ?? ""}
                           placeholder="License"
-                          className="w-full border border-ink px-1 py-0.5 text-[0.65rem]"
+                          className="w-full border border-studio-ink px-1 py-0.5 text-[0.65rem]"
                         />
                         <input
                           name="license_url"
                           defaultValue={meta?.license_url ?? ""}
                           placeholder="License URL"
-                          className="w-full border border-ink px-1 py-0.5 text-[0.65rem]"
+                          className="w-full border border-studio-ink px-1 py-0.5 text-[0.65rem]"
                         />
                         <select
                           name="kind"
                           defaultValue={meta?.kind ?? "other"}
-                          className="w-full border border-ink px-1 py-0.5 text-[0.65rem]"
+                          className="w-full border border-studio-ink px-1 py-0.5 text-[0.65rem]"
                         >
                           <option value="album-cover">album-cover</option>
                           <option value="era-photo">era-photo</option>
@@ -213,10 +213,10 @@ export default async function AdminAssetsPage({
             {SLOTS.map((slot) => {
               const bound = slots?.find((s) => s.slot_id === slot.id);
               return (
-                <tr key={slot.id} className="align-top hover:bg-paper">
+                <tr key={slot.id} className="align-top hover:bg-studio-paper">
                   <td className="px-3 py-2">
                     <p className="font-semibold text-sm">{slot.label}</p>
-                    <p className="font-mono text-[0.65rem] text-ink-soft">{slot.id}</p>
+                    <p className="font-mono text-[0.65rem] text-studio-muted">{slot.id}</p>
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">
                     {bound?.path || "—"}
@@ -229,11 +229,11 @@ export default async function AdminAssetsPage({
                         name="path"
                         defaultValue={bound?.path ?? ""}
                         placeholder="/media/eras/..."
-                        className="min-w-[220px] border-2 border-ink px-2 py-1 text-xs"
+                        className="min-w-[220px] border border-studio-ink px-2 py-1 text-xs"
                       />
                       <button
                         type="submit"
-                        className="border-2 border-ink bg-danfo px-2 py-1 text-[0.65rem] font-bold uppercase"
+                        className="border border-studio-ink bg-studio-spot px-2 py-1 text-[0.65rem] font-bold uppercase"
                       >
                         Bind
                       </button>

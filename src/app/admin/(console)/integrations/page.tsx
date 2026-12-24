@@ -31,7 +31,7 @@ export default async function AdminIntegrationsPage({
       />
       <Flash saved={flash.saved} />
 
-      <form action={saveSettings} className="space-y-4 border-2 border-ink bg-white p-4">
+      <form action={saveSettings} className="space-y-4 border border-studio-ink bg-white p-4">
         <input type="hidden" name="key" value="integrations" />
         <Field
           label="Integrations JSON"
@@ -41,7 +41,7 @@ export default async function AdminIntegrationsPage({
         />
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
         >
           Save integrations
         </button>

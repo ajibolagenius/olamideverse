@@ -34,7 +34,7 @@ export default async function AdminEmbedRemovalsPage({
       ) : (
         <AdminTable headers={["Provider", "ID", "Reason", ""]}>
           {data.map((row) => (
-            <tr key={row.id} className="hover:bg-paper">
+            <tr key={row.id} className="hover:bg-studio-paper">
               <td className="px-3 py-2 text-xs uppercase">{row.provider}</td>
               <td className="px-3 py-2 font-mono text-xs">{row.embed_id}</td>
               <td className="px-3 py-2 text-sm">{row.reason || "—"}</td>
@@ -55,7 +55,7 @@ export default async function AdminEmbedRemovalsPage({
       )}
 
       <h2 className="mt-10 mb-3 font-display text-xl uppercase">Block embed</h2>
-      <form action={blockEmbed} className="space-y-3 border-2 border-ink bg-white p-4">
+      <form action={blockEmbed} className="space-y-3 border border-studio-ink bg-white p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
             label="Provider"

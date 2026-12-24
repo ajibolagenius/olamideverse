@@ -50,7 +50,7 @@ export default async function AdminEraEditPage({
       />
       <Flash saved={flash.saved} error={flash.error} />
 
-      <form action={saveEra} className="space-y-4 border-2 border-ink bg-white p-4 sm:p-6">
+      <form action={saveEra} className="space-y-4 border border-studio-ink bg-white p-4 sm:p-6">
         {!isNew ? <input type="hidden" name="existingSlug" value={slug} /> : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -130,7 +130,7 @@ export default async function AdminEraEditPage({
         <div className="flex flex-wrap gap-3 pt-2">
           <button
             type="submit"
-            className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase tracking-wide"
+            className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase tracking-wide"
           >
             Save era
           </button>

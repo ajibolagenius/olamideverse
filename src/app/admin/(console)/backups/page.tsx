@@ -15,11 +15,11 @@ export default async function AdminBackupsPage({
       <Flash saved={flash.saved} />
       <a
         href="/admin/api/backup"
-        className="inline-flex border-2 border-ink bg-danfo px-4 py-3 text-xs font-bold uppercase tracking-wide"
+        className="inline-flex border border-studio-ink bg-studio-spot px-4 py-3 text-xs font-bold uppercase tracking-wide"
       >
         Download backup ZIP (JSON)
       </a>
-      <p className="mt-4 max-w-xl text-sm text-ink-soft">
+      <p className="mt-4 max-w-xl text-sm text-studio-muted">
         Owner-only. The export is generated on demand from the live Supabase CMS
         tables — keep a copy before bulk wipes or migrations.
       </p>

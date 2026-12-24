@@ -35,8 +35,8 @@ export default async function AdminCommentsPage({
           {data.map((row) => {
             const fan = row.fans as unknown as { handle?: string } | null;
             return (
-              <tr key={row.id} className="align-top hover:bg-paper">
-                <td className="px-3 py-2 text-xs text-ink-soft">
+              <tr key={row.id} className="align-top hover:bg-studio-paper">
+                <td className="px-3 py-2 text-xs text-studio-muted">
                   {new Date(row.created_at).toLocaleString()}
                 </td>
                 <td className="px-3 py-2 font-mono text-xs">{row.thread_id}</td>

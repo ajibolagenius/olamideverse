@@ -35,8 +35,8 @@ export default async function AdminSeoPage({
             <a
               key={p}
               href={`/admin/seo?path=${encodeURIComponent(p)}`}
-              className={`border-2 border-ink px-3 py-1 text-[0.7rem] font-bold uppercase ${
-                selected === p ? "bg-ink text-paper" : "bg-white"
+              className={`border border-studio-ink px-3 py-1 text-[0.7rem] font-bold uppercase ${
+                selected === p ? "bg-studio-ink text-studio-paper" : "bg-white"
               }`}
             >
               {p}
@@ -45,7 +45,7 @@ export default async function AdminSeoPage({
         )}
       </div>
 
-      <form action={saveSeo} className="mb-10 space-y-4 border-2 border-ink bg-white p-4">
+      <form action={saveSeo} className="mb-10 space-y-4 border border-studio-ink bg-white p-4">
         <Field label="Path" name="path" defaultValue={selected} required />
         <Field label="Title" name="title" defaultValue={current?.title ?? ""} />
         <Field
@@ -65,7 +65,7 @@ export default async function AdminSeoPage({
         </label>
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
         >
           Save SEO
         </button>
@@ -74,7 +74,7 @@ export default async function AdminSeoPage({
       {data?.length ? (
         <AdminTable headers={["Path", "Title", "noindex"]}>
           {data.map((row) => (
-            <tr key={row.path} className="hover:bg-paper">
+            <tr key={row.path} className="hover:bg-studio-paper">
               <td className="px-3 py-2 font-mono text-xs">{row.path}</td>
               <td className="px-3 py-2 text-sm">{row.title || "—"}</td>
               <td className="px-3 py-2 text-xs">{row.noindex ? "yes" : "no"}</td>

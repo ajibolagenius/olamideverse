@@ -34,14 +34,14 @@ export default async function AdminFansPage({
       ) : (
         <AdminTable headers={["Handle", "Joined", "Status", "Actions"]}>
           {data.map((row) => (
-            <tr key={row.id} className="align-top hover:bg-paper">
+            <tr key={row.id} className="align-top hover:bg-studio-paper">
               <td className="px-3 py-2 font-semibold">
                 {row.handle}
-                <div className="font-mono text-[0.65rem] text-ink-soft">
+                <div className="font-mono text-[0.65rem] text-studio-muted">
                   {row.id.slice(0, 8)}…
                 </div>
               </td>
-              <td className="px-3 py-2 text-xs text-ink-soft">
+              <td className="px-3 py-2 text-xs text-studio-muted">
                 {new Date(row.created_at).toLocaleString()}
               </td>
               <td className="px-3 py-2 text-xs">
@@ -66,7 +66,7 @@ export default async function AdminFansPage({
                       name="ban_reason"
                       placeholder="Reason"
                       defaultValue={row.ban_reason ?? ""}
-                      className="border border-ink px-1 py-0.5 text-[0.65rem]"
+                      className="border border-studio-ink px-1 py-0.5 text-[0.65rem]"
                     />
                     <button
                       type="submit"
@@ -79,7 +79,7 @@ export default async function AdminFansPage({
                     <input type="hidden" name="id" value={row.id} />
                     <button
                       type="submit"
-                      className="text-[0.65rem] font-bold uppercase text-ink-soft underline"
+                      className="text-[0.65rem] font-bold uppercase text-studio-muted underline"
                     >
                       Remove
                     </button>

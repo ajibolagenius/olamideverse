@@ -45,15 +45,15 @@ export default async function AdminPublishPage({
       <Flash saved={flash.saved} />
 
       {!items.length ? (
-        <p className="border-2 border-dashed border-ink/30 bg-white px-4 py-8 text-center text-sm text-ink-soft">
+        <p className="border-2 border-dashed border-studio-ink/30 bg-white px-4 py-8 text-center text-sm text-studio-muted">
           Nothing in draft — you&apos;re clear to launch.
         </p>
       ) : (
-        <form action={bulkPublish} className="border-2 border-ink bg-white p-4">
+        <form action={bulkPublish} className="border border-studio-ink bg-white p-4">
           <ul className="mb-4 space-y-2 text-sm">
             {items.map((item) => (
               <li key={`${item.type}-${item.id}`} className="flex gap-2">
-                <span className="uppercase text-ink-soft">{item.type}</span>
+                <span className="uppercase text-studio-muted">{item.type}</span>
                 <span className="font-semibold">{item.title}</span>
               </li>
             ))}
@@ -61,7 +61,7 @@ export default async function AdminPublishPage({
           <input type="hidden" name="items" value={JSON.stringify(items)} />
           <button
             type="submit"
-            className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+            className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
           >
             Publish all {items.length} drafts
           </button>

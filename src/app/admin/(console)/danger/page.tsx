@@ -21,10 +21,10 @@ export default async function AdminDangerPage({
       <div className="space-y-6">
         <form
           action={setMaintenance}
-          className="border-2 border-ink bg-white p-4"
+          className="border border-studio-ink bg-white p-4"
         >
           <h2 className="font-display text-lg uppercase">Maintenance mode</h2>
-          <p className="mt-1 mb-3 text-sm text-ink-soft">
+          <p className="mt-1 mb-3 text-sm text-studio-muted">
             Replaces the public site with a maintenance screen. Admin stays
             reachable.
           </p>
@@ -38,7 +38,7 @@ export default async function AdminDangerPage({
           </label>
           <button
             type="submit"
-            className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+            className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
           >
             Save
           </button>
@@ -46,7 +46,7 @@ export default async function AdminDangerPage({
 
         <form action={wipeDrafts} className="border-2 border-oxide bg-white p-4">
           <h2 className="font-display text-lg uppercase text-oxide">Wipe drafts</h2>
-          <p className="mt-1 mb-3 text-sm text-ink-soft">
+          <p className="mt-1 mb-3 text-sm text-studio-muted">
             Permanently deletes all draft eras, albums, and media items from the
             CMS. Published content is untouched.
           </p>

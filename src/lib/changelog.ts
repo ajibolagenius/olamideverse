@@ -18,6 +18,35 @@ export type ChangelogDay = {
 
 export const CHANGELOG: ChangelogDay[] = [
   {
+    date: "2026-12-24",
+    label: "24 December 2026",
+    items: [
+      {
+        title: "A new look across the whole archive",
+        body: "Every page now follows the home page’s Studio design: flat ink and paper, bold Anton headlines, big hero stats and plain labels. Eras, the discography, songs, slang, snippets, media, influence, impact, the reading pages and the Fan Zone were all rebuilt. Long lists like Songs and Media now load in pages with a “Show more” button, so they open faster.",
+        href: "/eras",
+      },
+      {
+        title: "On this day returns as an archive calendar",
+        body: "The home page shows today’s anniversary, or the next one coming up, as a big calendar date. Below it, a year ruler marks every dated release and moment, with the next few listed underneath.",
+        href: "/",
+      },
+      {
+        title: "New share cards",
+        body: "Links shared from the archive now carry cards in the same Studio style, with the album sleeve on album and era pages.",
+      },
+      {
+        title: "Legacy-era moments get titles",
+        body: "Every moment in the Legacy chapter now has its own headline, from Ikigai and the billion-stream milestone to Wembley and Time and Space.",
+        href: "/eras/legacy",
+      },
+      {
+        title: "The old design is one click away",
+        body: "Miss the paste-up look? The footer links to a frozen copy of the previous design to explore.",
+      },
+    ],
+  },
+  {
     date: "2026-12-10",
     label: "10 December 2026",
     items: [
