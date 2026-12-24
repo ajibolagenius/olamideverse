@@ -123,7 +123,8 @@ export interface StudioStats {
   influenceEdges: number;
 }
 
-export interface Studio2027PrototypeProps {
+export interface StudioMonographProps {
+  variant?: "lab" | "home";
   eras: StudioEra[];
   albums: StudioAlbum[];
   embedMetrics: StudioEmbedMetrics;
@@ -162,21 +163,21 @@ function getCountdownSnapshot(): string {
 const UNIT_TABS: Array<{ id: UnitId; code: string; title: string; subtitle: string }> = [
   {
     id: "relay",
-    code: "UNIT 01",
-    title: "Embed Gate & Takedown Relay",
-    subtitle: "Models resolveEmbed() consent latch, provider counts & failover",
+    code: "01",
+    title: "Where the music plays from",
+    subtitle: "Every song is an embed. Nothing is hosted here.",
   },
   {
     id: "rack",
-    code: "UNIT 02",
-    title: "Six-Era Discography Cartridge Rack",
-    subtitle: "Models 16 releases & proportional album track volume per era",
+    code: "02",
+    title: "The six eras, by volume",
+    subtitle: "How many releases and tracks each era holds",
   },
   {
     id: "filter",
-    code: "UNIT 03",
-    title: "Three-Tier Catalogue Verification Filter",
-    subtitle: "Models verified / documented / lore confidence proportions",
+    code: "03",
+    title: "How sure are we?",
+    subtitle: "Every song is marked verified, documented or lore",
   },
 ];
 
@@ -185,17 +186,17 @@ const TIER_RULES: Record<
   { title: string; rule: string; action: string }
 > = {
   verified: {
-    title: "Tier 01 · Verified",
+    title: "Verified",
     rule: "Confirmed playable recording backed by a validated Spotify, YouTube, or Audiomack embed ID.",
     action: "Passes verify:spotify-ids / embed validation and renders directly in the persistent player.",
   },
   documented: {
-    title: "Tier 02 · Documented",
+    title: "Documented",
     rule: "Cited release or guest appearance backed by Apple Music, press, or discography records, awaiting a verified embed.",
     action: "Promotion ladder: documented → verified once an automated or manual embed ID passes identity checks.",
   },
   lore: {
-    title: "Tier 03 · Lore",
+    title: "Lore",
     rule: "Unverified blog mention, radio freestyle memory, or secondary index listing without a primary release page yet.",
     action: "Strict guardrail: lore → documented only (never jumps straight from lore to verified).",
   },
@@ -294,7 +295,8 @@ function buildOrthogonalPath(edge: StudioDiagramEdge): {
   };
 }
 
-export default function Studio2027Prototype({
+export default function StudioMonograph({
+  variant = "lab",
   eras,
   albums,
   embedMetrics,
@@ -303,7 +305,8 @@ export default function Studio2027Prototype({
   latestSongs,
   slang,
   stats,
-}: Studio2027PrototypeProps) {
+}: StudioMonographProps) {
+  const isHome = variant === "home";
   const rootRef = useRef<HTMLDivElement>(null);
   const vinylRef = useRef<HTMLDivElement>(null);
   const anatomyStageRef = useRef<HTMLDivElement>(null);
@@ -384,22 +387,22 @@ export default function Studio2027Prototype({
 
   const relayStatusMeta = {
     locked: {
-      badge: "AWAITING CONSENT",
+      badge: "WAITING FOR YOU",
       output: "Zero iframes mounted. Provider scripts stay blocked until user consents.",
       activeProvider: "None (gated)",
     },
     spotify: {
-      badge: "SPOTIFY ACTIVE",
-      output: `resolveEmbed() selects Spotify track ID (${embedMetrics.spotifyCount} tracks indexed).`,
-      activeProvider: "Spotify (Primary)",
+      badge: "PLAYING ON SPOTIFY",
+      output: `Songs play from Spotify first. ${embedMetrics.spotifyCount} songs have a Spotify link.`,
+      activeProvider: "Spotify",
     },
     youtube: {
-      badge: "FAILOVER → YOUTUBE",
-      output: `Spotify blocked in takedown list → resolveEmbed() falls back to YouTube (${embedMetrics.youtubeCount} tracks indexed).`,
+      badge: "SWITCHED TO YOUTUBE",
+      output: `If Spotify is removed, the song plays from YouTube instead. ${embedMetrics.youtubeCount} songs have a YouTube link.`,
       activeProvider: "YouTube (Fallback)",
     },
     removed: {
-      badge: "TAKEDOWN NOTICE",
+      badge: "TAKEN DOWN",
       output: "All providers blocked → removed=true. Renders legal takedown text, never an empty frame.",
       activeProvider: "Removed (Text Notice)",
     },
@@ -574,6 +577,7 @@ export default function Studio2027Prototype({
       {/* ------------------------------------------------------------------ */}
       {/* ARCHITECTURAL TOP RAIL + LIVE SPOT ACCENT SWITCHER                 */}
       {/* ------------------------------------------------------------------ */}
+      {!isHome && (
       <div className="border-b border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-3 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-[0.14em]">
           <div className="flex flex-wrap items-center gap-3">
@@ -641,6 +645,7 @@ export default function Studio2027Prototype({
           </div>
         </div>
       </div>
+      )}
 
       {/* ------------------------------------------------------------------ */}
       {/* ACT I: PULL-OUT VINYL SLEEVE HERO + TELEMETRY STRIP (08 + 07)     */}
@@ -654,10 +659,10 @@ export default function Studio2027Prototype({
                 className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.18em]"
               >
                 <span className={`px-2 py-0.5 font-bold ${spotBgClass}`}>
-                  2027 FLAGSHIP STUDY
+                  {isHome ? "THE ARCHIVE" : "2027 FLAGSHIP STUDY"}
                 </span>
                 <span className="text-[#F3EFE7]/65">
-                  RECORD MONOGRAPH × TRUTH-FIRST ANATOMY
+                  {isHome ? "ERA BY ERA, RECORD BY RECORD" : "ERA BY ERA, RECORD BY RECORD"}
                 </span>
               </div>
 
@@ -672,20 +677,20 @@ export default function Studio2027Prototype({
                 data-s27-hero
                 className={`mt-5 max-w-xl border-l-2 pl-4 text-base leading-relaxed text-[#F3EFE7]/80 sm:text-lg ${spotBorderClass}`}
               >
-                Uniting physical record materiality with data-bound systems anatomy.
-                Pull any pressing era on stage, open the 16-record gatefold shelf,
-                and inspect how the archive verifies every cut.
+                {isHome
+                  ? `${stats.totalAlbums} releases, ${stats.totalEras} eras, one kid from Bariga. Pick an era to pull its sleeve, open the shelf, and see how every claim here is checked.`
+                  : `${stats.totalAlbums} releases, ${stats.totalEras} eras, one kid from Bariga. Pick an era to pull its sleeve, open the shelf, and see how every claim here is checked.`}
               </p>
 
               {/* 6-Era Pressing Selector Rail */}
               <div data-s27-hero className="mt-8">
                 <div className="mb-2 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#F3EFE7]/55">
-                  Select Pressing Era
+                  Pick an era
                 </div>
                 <div
                   className="grid grid-cols-3 border-t border-l border-[#F3EFE7]/25 sm:grid-cols-6"
                   role="group"
-                  aria-label="Pull album sleeve by era"
+                  aria-label="Pick an era"
                 >
                   {eras.map((era) => {
                     const active = era.slug === heroEraSlug;
@@ -797,18 +802,18 @@ export default function Studio2027Prototype({
         {/* Hairline 4-Column Archive Telemetry Strip (from Prototype 07) */}
         <dl className="mx-auto grid max-w-7xl grid-cols-2 border-t border-[#F3EFE7]/20 sm:grid-cols-4">
           {[
-            { label: "Era Chapters", value: String(stats.totalEras).padStart(2, "0") },
+            { label: "Eras", value: String(stats.totalEras).padStart(2, "0") },
             {
               label: "Discography",
-              value: `${stats.totalAlbums} pressings · ${embedMetrics.albumTrackCount} cuts`,
+              value: `${stats.totalAlbums} releases · ${embedMetrics.albumTrackCount} tracks`,
             },
             {
-              label: "Catalogue Ledger",
+              label: "Songs",
               value: `${stats.totalSongs} (${stats.verifiedSongs} verified)`,
             },
             {
-              label: "Influence Web",
-              value: `${stats.influenceNodes} nodes · ${stats.influenceEdges} edges`,
+              label: "Connections",
+              value: `${stats.influenceNodes} artists · ${stats.influenceEdges} links`,
             },
           ].map((metric, idx) => (
             <div
@@ -837,10 +842,10 @@ export default function Studio2027Prototype({
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#0E0D0C] pb-5">
             <div>
               <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
-                ACT II · DISCOGRAPHY CRATE ({albums.length} PRESSINGS)
+                DISCOGRAPHY · {albums.length} RELEASES
               </span>
               <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-6xl">
-                Gatefold Spine Shelf
+                The Shelf
               </h2>
             </div>
             <p className="font-mono text-xs uppercase tracking-wider text-[#0E0D0C]/70">
@@ -859,7 +864,7 @@ export default function Studio2027Prototype({
                     className="flex flex-[6] flex-col justify-between border-r border-[#0E0D0C] bg-[#0E0D0C] p-6 text-[#F3EFE7]"
                   >
                     <div className={`flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest ${spotTextOnDarkClass}`}>
-                      <span>{album.catalogCode} · OPEN GATEFOLD</span>
+                      <span>{album.catalogCode}</span>
                       <span>
                         {album.year} · {album.type}
                       </span>
@@ -891,7 +896,7 @@ export default function Studio2027Prototype({
                           href={`/albums/${album.slug}`}
                           className={`mt-2 inline-flex items-center gap-1.5 border border-transparent px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-colors hover:bg-[#F3EFE7] hover:text-[#0E0D0C] ${spotBgClass}`}
                         >
-                          <span>Inspect Record</span>
+                          <span>See album</span>
                           <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
                         </Link>
                       </div>
@@ -909,7 +914,7 @@ export default function Studio2027Prototype({
                   key={album.slug}
                   type="button"
                   onClick={() => setActiveSpineSlug(album.slug)}
-                  aria-label={`Open ${album.title} (${album.year}) gatefold`}
+                  aria-label={`Open ${album.title} (${album.year}) `}
                   className="flex flex-[0.75] flex-col items-center justify-between border-r border-[#0E0D0C] bg-[#F3EFE7] py-4 text-[#0E0D0C] transition-colors hover:bg-[#E8A800]"
                 >
                   <span className="font-mono text-[0.62rem] font-bold">
@@ -1001,10 +1006,10 @@ export default function Studio2027Prototype({
             <div>
               <span className={`inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.2em] ${spotTextOnDarkClass}`}>
                 <Cpu weight={OV_ICON_WEIGHT} className="h-4 w-4" />
-                <span>ACT III · TRUTH-FIRST SYSTEMS ANATOMY</span>
+                <span>{isHome ? "HOW THE ARCHIVE WORKS" : "HOW THE ARCHIVE WORKS"}</span>
               </span>
               <h2 className="mt-2 font-display text-4xl uppercase leading-none text-[#F3EFE7] sm:text-5xl">
-                {currentUnitMeta.code}: {currentUnitMeta.title}
+                {currentUnitMeta.title}
               </h2>
             </div>
 
@@ -1050,7 +1055,7 @@ export default function Studio2027Prototype({
                   }`}
                 >
                   <ArrowsOutSimple weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-                  <span>{exploded ? "Assemble Layers" : "Exploded Layers"}</span>
+                  <span>{exploded ? "Close up" : "Pull apart"}</span>
                 </button>
               </div>
 
@@ -1067,7 +1072,7 @@ export default function Studio2027Prototype({
                     viewBox="0 0 480 350"
                     className="mx-auto w-full max-w-[520px]"
                     role="img"
-                    aria-label={`Embed gate and takedown relay schematic currently showing ${relayStatusMeta.badge}`}
+                    aria-label={`Diagram of where songs play from, currently ${relayStatusMeta.badge.toLowerCase()}`}
                   >
                     <g data-iso="relay-base">
                       <polygon
@@ -1104,7 +1109,7 @@ export default function Studio2027Prototype({
                         fontWeight="700"
                         fill="#0E0D0C"
                       >
-                        ZERO HOSTED AUDIO · EMBED RELAY
+                        NO HOSTED AUDIO
                       </text>
 
                       {[
@@ -1260,7 +1265,7 @@ export default function Studio2027Prototype({
                           fontWeight="700"
                           fill="#0E0D0C"
                         >
-                          {consentGranted ? "CONSENT ON" : "LOCKED"}
+                          {consentGranted ? "ALLOWED" : "BLOCKED"}
                         </text>
                       </g>
                       <text
@@ -1271,7 +1276,7 @@ export default function Studio2027Prototype({
                         fontWeight="700"
                         fill="#0E0D0C"
                       >
-                        {embedMetrics.multiProviderCount} MULTI-PROVIDER
+                        {embedMetrics.multiProviderCount} ON 2+ PLATFORMS
                       </text>
                     </g>
                   </svg>
@@ -1282,7 +1287,7 @@ export default function Studio2027Prototype({
                     viewBox="0 0 480 350"
                     className="mx-auto w-full max-w-[520px]"
                     role="img"
-                    aria-label="Isometric six-era discography cartridge rack with proportional album track bars"
+                    aria-label="Releases and tracks across the six eras"
                   >
                     <polygon
                       points="232,318 408,230 232,142 56,230"
@@ -1411,7 +1416,7 @@ export default function Studio2027Prototype({
                     viewBox="0 0 480 350"
                     className="mx-auto w-full max-w-[520px]"
                     role="img"
-                    aria-label={`Three-tier verification filter showing ${verificationTiers.verified.pct}% verified, ${verificationTiers.documented.pct}% documented, and ${verificationTiers.lore.pct}% lore`}
+                    aria-label={`Songs by confidence: ${verificationTiers.verified.pct}% verified, ${verificationTiers.documented.pct}% documented, and ${verificationTiers.lore.pct}% lore`}
                   >
                     <ellipse cx="240" cy="306" rx="132" ry="38" fill="#0E0D0C" opacity="0.14" />
 
@@ -1607,9 +1612,9 @@ export default function Studio2027Prototype({
 
                   {(
                     [
-                      { id: "none", label: "No Takedown" },
-                      { id: "block-spotify", label: "Block Spotify" },
-                      { id: "block-all", label: "Block All Providers" },
+                      { id: "none", label: "All sources on" },
+                      { id: "block-spotify", label: "Remove Spotify" },
+                      { id: "block-all", label: "Remove all" },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -1684,11 +1689,11 @@ export default function Studio2027Prototype({
                       {relayStatusMeta.badge}
                     </span>
                     <span className="font-mono text-xs uppercase text-[#4A423A]">
-                      src/lib/embeds.ts
+                      Embeds only
                     </span>
                   </div>
                   <h3 className="font-display text-2xl uppercase text-[#0E0D0C]">
-                    Active Output: {relayStatusMeta.activeProvider}
+                    Now playing from: {relayStatusMeta.activeProvider}
                   </h3>
                   <p className="text-sm leading-relaxed text-[#0E0D0C]">
                     {relayStatusMeta.output}
@@ -1722,7 +1727,7 @@ export default function Studio2027Prototype({
                       href="/songs"
                       className="inline-flex items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-white hover:text-[#0E0D0C]"
                     >
-                      <span>Open /songs Player</span>
+                      <span>Go to songs</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
                     </Link>
                   </div>
@@ -1791,7 +1796,7 @@ export default function Studio2027Prototype({
                   <div className="flex items-center justify-between border-b border-[#0E0D0C]/20 pb-3">
                     <span className={`px-2 py-0.5 font-mono text-xs font-bold uppercase ${spotBgClass}`}>
                       {selectedTier === "all"
-                        ? "FULL LADDER"
+                        ? "ALL"
                         : TIER_RULES[selectedTier].title}
                     </span>
                     <span className="font-mono text-xs uppercase text-[#4A423A]">
@@ -1872,7 +1877,7 @@ export default function Studio2027Prototype({
         <div className="mx-auto max-w-7xl">
           <div className="border-b border-[#0E0D0C] pb-4">
             <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
-              ACT IV-A · STEPPED PROGRESSION STRIP (JUMP TO CHAPTER)
+              THE ERAS
             </span>
             <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-5xl">
               Sixteen Years in Six Steps
@@ -1926,7 +1931,7 @@ export default function Studio2027Prototype({
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-24">
                 <span className={`font-mono text-[0.7rem] uppercase tracking-[0.2em] ${spotTextOnDarkClass}`}>
-                  ACT IV-B · SCROLL-SYNCED MONOGRAPH
+                  ERA BY ERA
                 </span>
                 <div className="mt-3 flex items-baseline gap-4">
                   <span className="font-display text-7xl leading-none text-[#F3EFE7] sm:text-8xl">
@@ -2035,17 +2040,17 @@ export default function Studio2027Prototype({
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#0E0D0C] pb-5">
               <div>
                 <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
-                  ACT V-A · ORTHOGONAL DYNASTY SCHEMATIC (graph.json)
+                  THE YBNL FAMILY TREE
                 </span>
                 <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-5xl">
-                  YBNL Dynasty &amp; Distribution Map
+                  Who Came Through YBNL
                 </h2>
               </div>
 
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter diagram edges">
                 {(
                   [
-                    { id: "all", label: `All Edges (${diagram.edges.length})` },
+                    { id: "all", label: `All (${diagram.edges.length})` },
                     { id: "origins", label: "Origins & Empire" },
                     { id: "signings", label: "YBNL Signings" },
                     { id: "peers", label: "Producers & Peers" },
@@ -2074,7 +2079,7 @@ export default function Studio2027Prototype({
                   viewBox="0 0 960 470"
                   className="h-full w-full"
                   role="img"
-                  aria-label="Orthogonal lineage schematic showing connections from ID Cabasa, Dagrin, Yoruba street rap, Empire, and Eskeez through Olamide to YBNL signings and peers"
+                  aria-label="Family tree showing connections from ID Cabasa, Dagrin, Yoruba street rap, Empire, and Eskeez through Olamide to YBNL signings and peers"
                 >
                   <defs>
                     <marker
@@ -2102,10 +2107,10 @@ export default function Studio2027Prototype({
                   </defs>
 
                   {[
-                    { x: 44, w: 148, title: "01 · ROOTS & INFRA" },
-                    { x: 282, w: 148, title: "02 · ANCHOR HUB" },
+                    { x: 44, w: 148, title: "01 · ROOTS" },
+                    { x: 282, w: 148, title: "02 · OLAMIDE" },
                     { x: 524, w: 148, title: "03 · YBNL ROSTER" },
-                    { x: 768, w: 148, title: "04 · PEERS & BEATS" },
+                    { x: 768, w: 148, title: "04 · PEERS & PRODUCERS" },
                   ].map((col) => (
                     <g key={col.title}>
                       <rect
@@ -2282,7 +2287,7 @@ export default function Studio2027Prototype({
 
                 <div className="border-t border-[#0E0D0C]/20 pt-4 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
                   <div className="font-mono text-[0.68rem] font-bold uppercase tracking-widest text-[#4A423A]">
-                    Verified Edges ({connectedEdgesForSelected.length})
+                    Connections ({connectedEdgesForSelected.length})
                   </div>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {connectedEdgesForSelected.map((edge) => (
@@ -2290,7 +2295,7 @@ export default function Studio2027Prototype({
                         key={`${edge.from}-${edge.to}-${edge.label}`}
                         className="border border-[#0E0D0C]/30 bg-[#F3EFE7] px-2.5 py-1 font-mono text-[0.7rem] text-[#0E0D0C]"
                       >
-                        {nodeNameMap.get(edge.from) ?? edge.from} —[{edge.label}]→{" "}
+                        {nodeNameMap.get(edge.from) ?? edge.from} <span className="opacity-60">{edge.label}</span>{" "}
                         {nodeNameMap.get(edge.to) ?? edge.to}
                       </li>
                     ))}
@@ -2315,10 +2320,10 @@ export default function Studio2027Prototype({
               <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
                 <div>
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
-                    ACT V-B · LATEST DISPATCHES
+                    NEW AND RECENT
                   </span>
                   <h3 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
-                    Catalogue Index
+                    Latest Songs
                   </h3>
                 </div>
                 <Link
@@ -2367,10 +2372,10 @@ export default function Studio2027Prototype({
               <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
                 <div>
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
-                    ACT V-C · YORÙBÁ TYPE SPECIMEN
+                    YORÙBÁ STREET SLANG
                   </span>
                   <h3 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
-                    Street Lingo Foundry
+                    Street Lingo
                   </h3>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -2397,7 +2402,7 @@ export default function Studio2027Prototype({
                 <div aria-live="polite" className="mt-5 border border-[#0E0D0C] bg-white p-6">
                   <div className="flex items-center justify-between font-mono text-[0.68rem] uppercase text-[#0E0D0C]/65">
                     <span>
-                      SPECIMEN {String(slangIndex + 1).padStart(2, "0")} /{" "}
+                      TERM {String(slangIndex + 1).padStart(2, "0")} /{" "}
                       {String(slang.length).padStart(2, "0")}
                     </span>
                     <span>
@@ -2424,7 +2429,7 @@ export default function Studio2027Prototype({
                       href="/slang"
                       className={`inline-flex items-center gap-1.5 border border-[#0E0D0C] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider ${spotBgClass}`}
                     >
-                      <span>Open Lexicon</span>
+                      <span>All slang</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
                     </Link>
                   </div>
@@ -2451,7 +2456,7 @@ export default function Studio2027Prototype({
           <div className="mt-10 grid gap-8 border-y border-[#F3EFE7]/20 py-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <span className={`font-mono text-xs uppercase tracking-[0.2em] ${spotTextOnDarkClass}`}>
-                NEXT LANDMARK DATE
+                NEXT BIG NIGHT
               </span>
               <div className="mt-2 font-display text-[clamp(3.25rem,9vw,7.5rem)] leading-[0.88] text-[#F3EFE7]">
                 25 · 03 · 2027
@@ -2472,7 +2477,9 @@ export default function Studio2027Prototype({
                   { href: "/songs", label: "Songs" },
                   { href: "/influence", label: "Influence" },
                   { href: "/impact", label: "Impact" },
-                  { href: "/lab", label: "Lab Index" },
+                  isHome
+                    ? { href: "/media", label: "Media" }
+                    : { href: "/lab", label: "Lab Index" },
                 ].map((link) => (
                   <Link
                     key={link.href}
