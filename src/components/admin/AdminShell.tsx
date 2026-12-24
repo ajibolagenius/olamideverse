@@ -49,11 +49,12 @@ export default function AdminShell({
       </header>
 
       <div className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 gap-0 md:gap-6">
-        <aside className="hidden min-h-0 w-56 shrink-0 overflow-y-auto overscroll-contain border-r border-studio-ink/20 bg-white/40 p-4 md:block">
+        <aside data-lenis-prevent className="hidden min-h-0 w-56 shrink-0 overflow-y-auto overscroll-contain border-r border-studio-ink/20 bg-white/40 p-4 md:block">
           <AdminSidebarNav role={admin.role} />
         </aside>
 
         <main
+          data-lenis-prevent
           id="admin-main"
           tabIndex={-1}
           className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6"
