@@ -1,3 +1,4 @@
+import { buildAnniversaries } from "@/lib/anniversaries";
 import type {
   StudioAlbum,
   StudioDiagramEdge,
@@ -243,6 +244,9 @@ export async function getStudioMonographProps(): Promise<StudioMonographProps> {
   };
 
   return {
+    anniversaries: buildAnniversaries(albums, eras),
+    // ponytail: server date at ISR render (UTC, ≤1h stale); client clock if midnight precision matters.
+    todayIso: new Date().toISOString().slice(0, 10),
     eras: studioEras,
     albums: studioAlbums,
     embedMetrics,

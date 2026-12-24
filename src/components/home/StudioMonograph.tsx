@@ -1,5 +1,8 @@
 "use client";
 
+import OnThisDay from "@/components/home/OnThisDay";
+import type { Anniversary } from "@/lib/anniversaries";
+
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -148,6 +151,8 @@ export interface StudioMonographProps {
   latestSongs: StudioSong[];
   slang: StudioSlang[];
   stats: StudioStats;
+  anniversaries: Anniversary[];
+  todayIso: string;
 }
 
 type AccentMode = "danfo" | "oxide";
@@ -264,6 +269,8 @@ export default function StudioMonograph({
   latestSongs,
   slang,
   stats,
+  anniversaries,
+  todayIso,
 }: StudioMonographProps) {
   const isHome = variant === "home";
   const rootRef = useRef<HTMLDivElement>(null);
@@ -1044,6 +1051,8 @@ export default function StudioMonograph({
           </div>
         </div>
       </section>
+
+      <OnThisDay anniversaries={anniversaries} todayIso={todayIso} />
 
       {/* ------------------------------------------------------------------ */}
       {/* ACT III: TRUTH-FIRST ISOMETRIC ANATOMY LAB (from 07)               */}

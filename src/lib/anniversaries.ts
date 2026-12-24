@@ -114,7 +114,7 @@ export function buildAnniversaries(albums: Album[], eras: Era[]): Anniversary[] 
 /** Non-leap-year cumulative day-of-year — good enough for a "nearest" heuristic. */
 const CUMULATIVE_DAYS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 
-function dayOfYear(month: number, day: number): number {
+export function dayOfYear(month: number, day: number): number {
   return CUMULATIVE_DAYS[month - 1] + day;
 }
 
@@ -143,4 +143,14 @@ export function getOnThisDay(anniversaries: Anniversary[], today: Date): OnThisD
   }
 
   return best ? { kind: "nearest", item: best.item, distanceDays: best.distance } : { kind: "none" };
+}
+
+/** Next `n` anniversaries strictly after today, soonest first (wraps the year). */
+export function getUpcoming(anniversaries: Anniversary[], today: Date, n: number) {
+  const t = dayOfYear(today.getMonth() + 1, today.getDate());
+  return anniversaries
+    .map((item) => ({ item, inDays: (dayOfYear(item.month, item.day) - t + 365) % 365 }))
+    .filter((u) => u.inDays > 0)
+    .sort((a, b) => a.inDays - b.inDays)
+    .slice(0, n);
 }
