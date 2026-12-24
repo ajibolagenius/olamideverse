@@ -28,6 +28,7 @@ export default function EraStack({ eras, showFavorite = false }: { eras: StudioE
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = root.current;
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
       const plates = gsap.utils.toArray<HTMLElement>("[data-stack-plate]");
@@ -35,10 +36,18 @@ export default function EraStack({ eras, showFavorite = false }: { eras: StudioE
       const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const top = (i: number) =>
         (window.matchMedia("(min-width: 1024px)").matches ? TOP_LG + i * STEP_LG : TOP_SM + i * STEP_SM) * rem();
+      // A card taller than the room below its sticky top scrolls in normal flow and never stacks.
+      // ponytail: measured once on mount; a resize after that keeps the first decision.
+      const tall = plates.map((plate, i) => plate.offsetHeight > window.innerHeight - top(i));
+      plates.forEach((plate, i) => {
+        if (!tall[i]) return;
+        plate.style.position = "relative";
+        plate.style.top = "auto";
+      });
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         plates.forEach((plate, i) => {
           const next = marks[i + 1];
-          if (!next) return;
+          if (!next || tall[i]) return;
           gsap.fromTo(
             plate,
             { scale: 1, filter: "brightness(1)" },
@@ -59,16 +68,27 @@ export default function EraStack({ eras, showFavorite = false }: { eras: StudioE
         });
       });
     }, root);
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      el?.querySelectorAll<HTMLElement>("[data-stack-plate]").forEach((p) => {
+        p.style.removeProperty("position");
+        p.style.removeProperty("top");
+      });
+    };
   }, []);
 
   return (
     <div ref={root}>
       {eras.map((era, idx) => (
         <Fragment key={era.slug}>
-          <div aria-hidden data-stack-mark className={idx ? "mt-6 lg:mt-10" : ""} />
-          <article
+          <div
+            aria-hidden
             id={`era-${era.slug}`}
+            data-stack-mark
+            style={{ "--t": `${TOP_LG + idx * STEP_LG}rem`, "--t-m": `${TOP_SM + idx * STEP_SM}rem` } as CSSProperties}
+            className={`scroll-mt-(--t-m) lg:scroll-mt-(--t) ${idx ? "mt-6 lg:mt-10" : ""}`}
+          />
+          <article
             data-stack-plate
             style={
               {
@@ -76,7 +96,7 @@ export default function EraStack({ eras, showFavorite = false }: { eras: StudioE
                 "--t-m": `${TOP_SM + idx * STEP_SM}rem`,
               } as CSSProperties
             }
-            className="sticky top-(--t-m) origin-top scroll-mt-24 border-2 border-studio-paper/25 bg-[#151311] p-4 text-studio-paper shadow-[0_-10px_30px_rgba(0,0,0,0.45)] sm:p-8 lg:top-(--t)"
+            className="sticky top-(--t-m) origin-top border-2 border-studio-paper/25 bg-[#151311] p-4 text-studio-paper shadow-[0_-10px_30px_rgba(0,0,0,0.45)] sm:p-8 lg:top-(--t)"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-studio-paper/15 pb-3 font-mono text-[0.68rem] uppercase tracking-widest">
               <span className="text-studio-spot">

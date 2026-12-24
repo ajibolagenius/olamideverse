@@ -128,7 +128,8 @@ export default function ArchiveExpeditionWidget() {
         <aside
           ref={panelRef}
           aria-label="Tours"
-          className="ov-menu-in w-[min(18rem,calc(100vw-2rem))] border-2 border-ink bg-paper text-ink shadow-paste"
+          className={`ov-menu-in w-[min(18rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain ${player.track ? "max-h-[calc(100dvh-min(52vh,23rem)-5rem)] sm:max-h-[calc(100dvh-6rem)]" : "max-h-[calc(100dvh-6rem)]"} border-2 border-ink bg-paper text-ink shadow-paste`}
+          data-lenis-prevent
         >
           <div className="flex items-center justify-between border-b border-ink/15 py-1 pr-1 pl-4">
             <p className="font-mono text-[0.65rem] tracking-[0.14em] uppercase text-ink-soft">Tours</p>

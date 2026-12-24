@@ -308,6 +308,8 @@ export default function StudioMonograph({
   // Shelf auto-advance: wraps 16 → 01 forever. Holds while hovered, focused
   // or touched, while hidden or off-screen, and never runs under reduced motion.
   const shelfRef = useRef<HTMLDivElement>(null);
+  // Set when a spine is opened by the reader, so focus follows into the opened card.
+  const focusSpine = useRef(false);
   const stripRef = useRef<HTMLDivElement>(null);
   const shelfSectionRef = useRef<HTMLElement>(null);
   const [shelfPaused, setShelfPaused] = useState(false);
@@ -933,6 +935,12 @@ export default function StudioMonograph({
                         </p>
                         <Link
                           href={`/albums/${album.slug}`}
+                          ref={(el) => {
+                            if (el && focusSpine.current) {
+                              focusSpine.current = false;
+                              el.focus();
+                            }
+                          }}
                           className={`mt-2 inline-flex items-center gap-1.5 border border-transparent px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-colors hover:bg-studio-paper hover:text-studio-ink ${spotBgClass}`}
                         >
                           <span>See album</span>
@@ -955,7 +963,10 @@ export default function StudioMonograph({
                 <button
                   key={album.slug}
                   type="button"
-                  onClick={() => setActiveSpineSlug(album.slug)}
+                  onClick={() => {
+                    focusSpine.current = true;
+                    setActiveSpineSlug(album.slug);
+                  }}
                   aria-label={`Open ${album.title} (${album.year}) `}
                   className="flex flex-[0.75] flex-col items-center justify-between border-r border-studio-ink bg-studio-paper py-4 text-studio-ink transition-colors hover:bg-studio-spot"
                 >
@@ -1074,15 +1085,14 @@ export default function StudioMonograph({
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Isometric system models">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Isometric system models">
               {UNIT_TABS.map((tab) => {
                 const selected = activeUnit === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={selected}
+                    aria-pressed={selected}
                     onClick={() => setActiveUnit(tab.id)}
                     className={`min-h-10 border px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                       selected
@@ -1533,12 +1543,18 @@ export default function StudioMonograph({
                     measure this, never the sticky card, so positions stay true. */}
                 <div
                   aria-hidden="true"
+                  id={`s27-era-${era.slug}`}
                   data-era-sentinel
                   data-era-order={era.order}
-                  className={idx ? "mt-6 lg:mt-10" : ""}
+                  style={
+                    {
+                      "--stack-top": `${STACK_TOP_LG + idx * STACK_STEP_LG}rem`,
+                      "--stack-top-m": `${STACK_TOP_SM + idx * STACK_STEP_SM}rem`,
+                    } as React.CSSProperties
+                  }
+                  className={`scroll-mt-(--stack-top-m) lg:scroll-mt-(--stack-top) ${idx ? "mt-6 lg:mt-10" : ""}`}
                 />
                 <article
-                  id={`s27-era-${era.slug}`}
                   data-era-plate
                   data-era-order={era.order}
                   style={

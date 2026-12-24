@@ -100,7 +100,7 @@ export default function PollCard({
                 <span
                   aria-hidden
                   className={`absolute inset-0 ${
-                    selected ? "bg-white" : "bg-white"
+                    selected ? "bg-studio-spot" : "bg-studio-ink/10"
                   }`}
                   style={{ width: `${pct}%` }}
                 />

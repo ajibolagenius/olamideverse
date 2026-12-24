@@ -286,6 +286,8 @@ export default function MediaGrid({
   const PAGE = 24;
   const sig = `${eraFilter}|${typeFilter}|${sort}|${deferredQuery}`;
   const [limit, setLimit] = useState({ sig, n: PAGE });
+  // A new filter signature resets the stored limit (adjust-state-during-render).
+  if (limit.sig !== sig) setLimit({ sig, n: PAGE });
   const count = limit.sig === sig ? limit.n : PAGE;
   const visible = shown.slice(0, count);
 

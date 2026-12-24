@@ -59,6 +59,9 @@
 .iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
 .iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
 .iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-wire[data-tone="red"] .iso-wire-end{stroke:var(--anatomy-red)}
+.iso-wire[data-tone="green"] .iso-wire-end{stroke:var(--anatomy-green)}
+.iso-wire[data-tone="blue"] .iso-wire-end{stroke:var(--anatomy-blue)}
 .iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
 .iso-dots[data-tone="hi"] circle{opacity:.85}
 .iso-dots[data-tone="mid"] circle{opacity:.45}

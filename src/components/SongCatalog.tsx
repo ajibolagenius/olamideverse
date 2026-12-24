@@ -116,6 +116,8 @@ export default function SongCatalog({
   const PAGE = 60;
   const sig = `${typeFilter}|${eraFilter}|${sort}|${deferredQuery}`;
   const [limit, setLimit] = useState({ sig, n: PAGE });
+  // A new filter signature resets the stored limit (adjust-state-during-render).
+  if (limit.sig !== sig) setLimit({ sig, n: PAGE });
   const count = limit.sig === sig ? limit.n : PAGE;
   const visible = shown.slice(0, count);
 
@@ -239,7 +241,7 @@ export default function SongCatalog({
 
       <div className="mb-5 flex items-center justify-between font-mono text-[0.78rem] uppercase tracking-wider text-studio-muted">
         <span>
-          Showing {shown.length} {shown.length === 1 ? "entry" : "entries"}
+          Showing {visible.length} of {shown.length} matching {shown.length === 1 ? "entry" : "entries"}
         </span>
       </div>
 

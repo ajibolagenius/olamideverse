@@ -583,6 +583,9 @@ export interface FadeLineStyle {
   stops?: number;
 }
 
+// Per-emit counter so repeated figures never share a gradient id.
+let fadeSeq = 0;
+
 export function fadeLineSvg(points: Flat[], { fade = [0, 0], tone = "lo", className, stops = 6 }: FadeLineStyle = {}) {
   if (points.length < 2) return "";
   const ease = (t: number) => t * t * (3 - 2 * t);
@@ -614,7 +617,7 @@ export function fadeLineSvg(points: Flat[], { fade = [0, 0], tone = "lo", classN
     const d = pathOf(piece);
     const [x1, y1] = piece[0];
     const [x2, y2] = piece[piece.length - 1];
-    const id = `iso-fade-${hashOf(`${d}|${tone}|${rising}`)}`;
+    const id = `iso-fade-${hashOf(`${d}|${tone}|${rising}`)}-${++fadeSeq}`;
     const marks = Array.from({ length: stops + 1 }, (_, index) => {
       const t = index / stops;
       const alpha = ease(rising ? t : 1 - t);
@@ -794,6 +797,9 @@ export const ISO_CSS = `
 .iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
 .iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
 .iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-wire[data-tone="red"] .iso-wire-end{stroke:var(--anatomy-red)}
+.iso-wire[data-tone="green"] .iso-wire-end{stroke:var(--anatomy-green)}
+.iso-wire[data-tone="blue"] .iso-wire-end{stroke:var(--anatomy-blue)}
 .iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
 .iso-dots[data-tone="hi"] circle{opacity:.85}
 .iso-dots[data-tone="mid"] circle{opacity:.45}

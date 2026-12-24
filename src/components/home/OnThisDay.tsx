@@ -10,6 +10,23 @@ const edge = (a: Anniversary) => {
   const d = dayOfYear(a.month, a.day);
   return d < 40 ? "left-0" : d > 325 ? "right-0" : "left-1/2 -translate-x-1/2";
 };
+// Ruler is ≥720px wide and each marker's hit area is 44px, so markers less than
+// 23 days apart must sit in different lanes (2.75rem apart) to never overlap.
+const MIN_GAP_DAYS = 23;
+const LANE_REM = 2.75;
+const BASE_REM = 2.5;
+function laneOf(anniversaries: Anniversary[]) {
+  const ends: number[] = [];
+  const lanes = new Map<string, number>();
+  for (const a of [...anniversaries].sort((x, y) => dayOfYear(x.month, x.day) - dayOfYear(y.month, y.day))) {
+    const d = dayOfYear(a.month, a.day);
+    let lane = ends.findIndex((end) => d - end >= MIN_GAP_DAYS);
+    if (lane < 0) lane = ends.push(d) - 1;
+    else ends[lane] = d;
+    lanes.set(a.key, lane);
+  }
+  return { lanes, count: Math.max(1, ends.length) };
+}
 const kindLabel = (a: Anniversary) => (a.kind === "album" ? a.body ?? "Release" : "Moment");
 
 /** Home "archive calendar": today's (or the next) anniversary, a year ruler of every dated event, and what's coming up. */
@@ -24,7 +41,8 @@ export default function OnThisDay({ anniversaries, todayIso }: { anniversaries: 
   const upcoming = getUpcoming(anniversaries, today, exact.length ? 3 : 4);
   const next = exact.length ? null : upcoming.shift();
   const feature = exact[0] ?? next!.item;
-  const yearsOn = year - feature.year + (exact.length ? 0 : feature.month < month || (feature.month === month && feature.day < day) ? 1 : 0);
+  const yearsOn = (exact.length ? year : next!.year) - feature.year;
+  const { lanes, count: laneCount } = laneOf(anniversaries);
 
   return (
     <StudioSection
@@ -91,7 +109,7 @@ export default function OnThisDay({ anniversaries, todayIso }: { anniversaries: 
 
       {/* Year ruler */}
       <div className="mt-4 overflow-x-auto pt-14 pb-2" role="group" aria-label="Every dated anniversary in the archive, across the year">
-        <div className="relative mx-4 h-28 min-w-[720px]">
+        <div className="relative mx-4 min-w-[720px]" style={{ height: `${BASE_REM + laneCount * LANE_REM}rem` }}>
           {/* month columns */}
           <div className="absolute inset-x-0 bottom-0 flex h-10 border-t border-studio-ink">
             {MONTHS.map((m, i) => (
@@ -109,13 +127,13 @@ export default function OnThisDay({ anniversaries, todayIso }: { anniversaries: 
             <span className="absolute -top-0.5 right-1 bg-studio-spot px-1 font-mono text-[9px] font-bold uppercase text-studio-ink">Today</span>
           </div>
           {/* markers */}
-          {anniversaries.map((a, i) => (
+          {anniversaries.map((a) => (
             <Link
               key={a.key}
               href={a.href}
               aria-label={`${a.title}, ${formatMonthDay(a.month, a.day)} ${a.year}`}
               className="group absolute flex size-11 -translate-x-1/2 items-center justify-center focus-visible:outline-none"
-              style={{ left: pct(dayOfYear(a.month, a.day)), bottom: `${2.5 + (i % 3) * 1.1}rem` }}
+              style={{ left: pct(dayOfYear(a.month, a.day)), bottom: `${BASE_REM + (lanes.get(a.key) ?? 0) * LANE_REM}rem` }}
             >
               <span
                 className={`size-3 border-2 border-studio-ink transition-transform group-hover:scale-150 group-focus-visible:scale-150 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-studio-ink motion-reduce:transform-none ${
