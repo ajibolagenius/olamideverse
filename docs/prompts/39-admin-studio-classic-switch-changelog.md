@@ -56,3 +56,6 @@ No secrets added. `NEXT_PUBLIC_CLASSIC_URL` is public by design. Admin auth, gua
 2. Set `NEXT_PUBLIC_CLASSIC_URL=https://example.com` in `.env.local` and restart dev. The footer should show "View the old design".
 3. `git checkout classic && npm run dev`. The banner should show at the top and the page source should contain `noindex`.
 4. Open `/changelog`. The 24 December entry should be first.
+
+## Update
+The "old design" switch (section 2) was removed at the user's request: footer link, `NEXT_PUBLIC_CLASSIC_URL`, its changelog line and the `classic` branch are gone.

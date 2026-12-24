@@ -40,10 +40,6 @@ export const CHANGELOG: ChangelogDay[] = [
         body: "Every moment in the Legacy chapter now has its own headline, from Ikigai and the billion-stream milestone to Wembley and Time and Space.",
         href: "/eras/legacy",
       },
-      {
-        title: "The old design is one click away",
-        body: "Miss the paste-up look? The footer links to a frozen copy of the previous design to explore.",
-      },
     ],
   },
   {
