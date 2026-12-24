@@ -5,6 +5,11 @@ import { dayOfYear, formatMonthDay, getUpcoming, type Anniversary } from "@/lib/
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_START = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 const pct = (doy: number) => `${((doy - 0.5) / 365) * 100}%`;
+/** Keep marker labels inside the ruler at the year's ends. */
+const edge = (a: Anniversary) => {
+  const d = dayOfYear(a.month, a.day);
+  return d < 40 ? "left-0" : d > 325 ? "right-0" : "left-1/2 -translate-x-1/2";
+};
 const kindLabel = (a: Anniversary) => (a.kind === "album" ? a.body ?? "Release" : "Moment");
 
 /** Home "archive calendar": today's (or the next) anniversary, a year ruler of every dated event, and what's coming up. */
@@ -85,7 +90,7 @@ export default function OnThisDay({ anniversaries, todayIso }: { anniversaries: 
       </div>
 
       {/* Year ruler */}
-      <div className="mt-10 overflow-x-auto pb-2" role="group" aria-label="Every dated anniversary in the archive, across the year">
+      <div className="mt-4 overflow-x-auto pt-14 pb-2" role="group" aria-label="Every dated anniversary in the archive, across the year">
         <div className="relative mx-4 h-28 min-w-[720px]">
           {/* month columns */}
           <div className="absolute inset-x-0 bottom-0 flex h-10 border-t border-studio-ink">
@@ -117,7 +122,7 @@ export default function OnThisDay({ anniversaries, todayIso }: { anniversaries: 
                   a.kind === "album" ? "bg-studio-ink" : "bg-studio-paper"
                 }`}
               />
-              <span className="pointer-events-none absolute bottom-full left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap bg-studio-ink px-2 py-1 font-mono text-[10px] font-bold uppercase text-studio-paper group-hover:block group-focus-visible:block">
+              <span className={`pointer-events-none absolute bottom-full z-10 hidden whitespace-nowrap ${edge(a)} bg-studio-ink px-2 py-1 font-mono text-[10px] font-bold uppercase text-studio-paper group-hover:block group-focus-visible:block`}>
                 {a.title} · {a.day} {MONTHS[a.month - 1]} {a.year}
               </span>
             </Link>
