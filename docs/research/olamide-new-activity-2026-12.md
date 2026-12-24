@@ -47,7 +47,7 @@ Compared against `content/songs/catalog.json`, which has 46 entries from 2024–
 ### New: not in the catalogue
 | Title | Primary artist | Olamide's role | Date | Type | Era | Status | Notes | Sources |
 |---|---|---|---|---|---|---|---|---|
-| swagged out | FOLA | feature (verse) | 10 Dec 2026 | feature | legacy | documented (no embed ID seen) | Prod. Eskeez & Magicsticks; second FOLA × Olamide record in under a month, after "Jaiye". Apple Music lists it as a 1-song single; it was in Pulse's 11 Dec New Music Friday. | [notjustok](https://notjustok.com/songs/fola-olamide-swagged-out/), [High Vibes Distro](https://blog.highvibesdistro.com/fola-olamide-swagged-out-single-december-2026/) |
+| swagged out | FOLA | feature (verse) | 10 Dec 2026 | feature | legacy | documented (YouTube Music `8JcK499rFnY`) | Prod. Eskeez & Magicsticks; second FOLA × Olamide record in under a month, after "Jaiye". Apple Music lists it as a 1-song single; it was in Pulse's 11 Dec New Music Friday. | [notjustok](https://notjustok.com/songs/fola-olamide-swagged-out/), [High Vibes Distro](https://blog.highvibesdistro.com/fola-olamide-swagged-out-single-december-2026/) |
 
 ### Confirmed already in the catalogue (no action)
 - My Dear (FirstKlaz ft. Olamide), Spotify single, 4 Dec 2026. [Spotify](https://open.spotify.com/album/45tuvFp50g2PyzsMJDHFeM)
@@ -61,5 +61,5 @@ Compared against `content/songs/catalog.json`, which has 46 entries from 2024–
 
 ### Gaps
 - No Sept–Oct 2026 Olamide feature turned up in any query.
-- "swagged out" has no verified streaming ID yet. Add `spotifyTrackId` / `youtubeId` once seen on the platforms.
+- "swagged out": YouTube Music ID `8JcK499rFnY` added (confirmed by the site owner). Add `spotifyTrackId` once seen.
 - Searches can miss deep album cuts where Olamide guests on another artist's LP. A per-artist check (e.g. the 2026 albums by YBNL alumni) would close that.

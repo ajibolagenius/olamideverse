@@ -22,8 +22,11 @@ function subscribe(onChange: () => void) {
   };
 }
 
+// Fallback when session storage is blocked: dismissed for this page session.
+let dismissedInMemory = false;
+
 function seasonalVisible(): boolean {
-  if (!isHolidayBannerActive(new Date())) return false;
+  if (!isHolidayBannerActive(new Date()) || dismissedInMemory) return false;
   try {
     return window.sessionStorage.getItem(DISMISS_KEY) !== "1";
   } catch {
@@ -37,6 +40,7 @@ export default function TopLine({ text, highlight }: { text: string; highlight: 
   const parts = highlight && text.includes(highlight) ? text.split(highlight) : null;
 
   const dismiss = () => {
+    dismissedInMemory = true;
     try {
       window.sessionStorage.setItem(DISMISS_KEY, "1");
     } catch {

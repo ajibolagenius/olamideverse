@@ -21,16 +21,18 @@ const MAX_SHOWS = 3;
 const ENGAGED_MS = 45_000;
 const JITTER_MS = 20_000;
 
-function read(store: Storage, key: string): string | null {
+type StoreName = "localStorage" | "sessionStorage";
+// The storage getter itself can throw when storage is blocked, so resolve it inside try.
+function read(store: StoreName, key: string): string | null {
   try {
-    return store.getItem(key);
+    return window[store].getItem(key);
   } catch {
     return null;
   }
 }
-function write(store: Storage, key: string, value: string) {
+function write(store: StoreName, key: string, value: string) {
   try {
-    store.setItem(key, value);
+    window[store].setItem(key, value);
   } catch {
     // storage blocked: the nudge just behaves as first-visit
   }
@@ -60,7 +62,7 @@ export default function InstallPrompt() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
   const ios = useBrowserFlag(isIosSafari);
   const standalone = useBrowserFlag(isStandalone);
-  const dismissedEarlier = useBrowserFlag(() => Boolean(read(sessionStorage, DISMISSED_KEY)));
+  const dismissedEarlier = useBrowserFlag(() => Boolean(read("sessionStorage", DISMISSED_KEY)));
   const [dismissedNow, setDismissedNow] = useState(false);
   const stripOpen = !dismissedEarlier && !dismissedNow;
   const [toast, setToast] = useState(false);
@@ -73,7 +75,7 @@ export default function InstallPrompt() {
       setEvent(e as InstallEvent);
     };
     const onInstalled = () => {
-      write(localStorage, DONE_KEY, "1");
+      write("localStorage", DONE_KEY, "1");
       setEvent(null);
       setToast(false);
     };
@@ -106,19 +108,20 @@ export default function InstallPrompt() {
   // Never while snoozed, never more than 3 times, never once installed.
   useEffect(() => {
     if (!canInstall || armed.current) return;
-    if (read(localStorage, DONE_KEY)) return;
-    if (Number(read(localStorage, SNOOZE_KEY) ?? 0) > Date.now()) return;
-    if (Number(read(localStorage, SHOWN_KEY) ?? 0) >= MAX_SHOWS) return;
+    if (read("localStorage", DONE_KEY)) return;
+    if (Number(read("localStorage", SNOOZE_KEY) ?? 0) > Date.now()) return;
+    if (Number(read("localStorage", SHOWN_KEY) ?? 0) >= MAX_SHOWS) return;
 
-    const views = Number(read(sessionStorage, PAGEVIEW_KEY) ?? 0) + 1;
-    write(sessionStorage, PAGEVIEW_KEY, String(views));
+    const views = Number(read("sessionStorage", PAGEVIEW_KEY) ?? 0) + 1;
+    write("sessionStorage", PAGEVIEW_KEY, String(views));
 
     let jitter: number | undefined;
     const fire = () => {
       if (armed.current) return;
       armed.current = true;
       jitter = window.setTimeout(() => {
-        write(localStorage, SHOWN_KEY, String(Number(read(localStorage, SHOWN_KEY) ?? 0) + 1));
+        if (Number(read("localStorage", SNOOZE_KEY) ?? 0) > Date.now()) return;
+        write("localStorage", SHOWN_KEY, String(Number(read("localStorage", SHOWN_KEY) ?? 0) + 1));
         setToast(true);
       }, Math.random() * JITTER_MS);
     };
@@ -141,18 +144,18 @@ export default function InstallPrompt() {
     if (!event) return;
     await event.prompt();
     const { outcome } = await event.userChoice;
-    if (outcome === "accepted") write(localStorage, DONE_KEY, "1");
+    if (outcome === "accepted") write("localStorage", DONE_KEY, "1");
     setEvent(null);
     setToast(false);
   }
 
   function dismissStrip() {
-    write(sessionStorage, DISMISSED_KEY, "1");
+    write("sessionStorage", DISMISSED_KEY, "1");
     setDismissedNow(true);
   }
 
   function snoozeToast() {
-    write(localStorage, SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
+    write("localStorage", SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
     setToast(false);
   }
 

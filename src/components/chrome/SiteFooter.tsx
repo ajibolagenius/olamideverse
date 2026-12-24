@@ -8,12 +8,12 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
   return (
     <div>
       <p className="mb-3 font-mono text-[0.65rem] tracking-[0.14em] uppercase text-ink-muted">{title}</p>
-      <ul className="grid gap-1">
+      <ul className="grid">
         {links.map((link) => (
           <li key={`${link.href}-${link.label}`}>
             <Link
               href={link.href}
-              className="inline-flex min-h-9 items-center text-sm text-paper/85 transition-colors hover:text-danfo"
+              className="inline-flex min-h-11 items-center text-sm text-paper/85 transition-colors hover:text-danfo"
             >
               {link.label}
             </Link>

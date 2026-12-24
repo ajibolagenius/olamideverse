@@ -69,14 +69,24 @@ export default function ArchiveExpeditionWidget() {
   const actsId = useId();
 
   // One small hint on a first visit, after the page has settled.
+  const tipTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (localStorage.getItem(TIP_KEY)) return;
-    const t = window.setTimeout(() => setTip(true), 4000);
-    return () => window.clearTimeout(t);
+    try {
+      if (localStorage.getItem(TIP_KEY)) return;
+    } catch {
+      // storage blocked: still show the tip once this visit
+    }
+    tipTimer.current = window.setTimeout(() => setTip(true), 4000);
+    return () => window.clearTimeout(tipTimer.current);
   }, []);
   const dismissTip = () => {
+    window.clearTimeout(tipTimer.current);
     setTip(false);
-    localStorage.setItem(TIP_KEY, "1");
+    try {
+      localStorage.setItem(TIP_KEY, "1");
+    } catch {
+      // dismissal still holds in state for this visit
+    }
   };
 
   useEffect(() => {

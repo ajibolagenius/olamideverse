@@ -350,7 +350,9 @@ export default function StudioMonograph({
   const stripRef = useRef<HTMLDivElement>(null);
   const shelfSectionRef = useRef<HTMLElement>(null);
   const [shelfPaused, setShelfPaused] = useState(false);
-  const [shelfHold, setShelfHold] = useState(false);
+  const [shelfHover, setShelfHover] = useState(false);
+  const [shelfFocus, setShelfFocus] = useState(false);
+  const [stillMotion, setStillMotion] = useState(false);
   const touchHoldUntil = useRef(0);
   const autoScrolling = useRef(false);
   const holdShelfForTouch = () => {
@@ -405,7 +407,7 @@ export default function StudioMonograph({
         badge: `Demo · plays from ${liveSource.name}`,
         activeProvider: liveSource.name,
         output:
-          removedSources.size === 0
+          liveSource.id === SOURCES[0].id
             ? `Every song tries Spotify first. ${sourceCounts.spotify} songs have a Spotify link.`
             : `With ${[...removedSources].map((id) => SOURCES.find((x) => x.id === id)?.name).join(" and ")} taken down, the player moves to the next source. ${sourceCounts[liveSource.id]} songs have a ${liveSource.name} link.`,
       }
@@ -523,11 +525,9 @@ export default function StudioMonograph({
 
   // GSAP isometric anatomy transitions
   useEffect(() => {
-    if (shelfPaused || shelfHold) return;
+    if (shelfPaused || shelfHover || shelfFocus || stillMotion) return;
     const section = shelfSectionRef.current;
     if (!section) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (still.matches) return;
     let inView = false;
     const io = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
@@ -544,7 +544,16 @@ export default function StudioMonograph({
       window.clearInterval(id);
       io.disconnect();
     };
-  }, [shelfPaused, shelfHold, albums]);
+  }, [shelfPaused, shelfHover, shelfFocus, stillMotion, albums]);
+
+  // Never auto-advance under reduced motion, and follow the setting live.
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setStillMotion(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   // Keep the touch strip centred on the active record (scrolls the strip only,
   // never the page).
@@ -916,10 +925,12 @@ export default function StudioMonograph({
           <div
             ref={shelfRef}
             data-tour="discography-shelf"
-            onMouseEnter={() => setShelfHold(true)}
-            onMouseLeave={() => setShelfHold(false)}
-            onFocus={() => setShelfHold(true)}
-            onBlur={() => setShelfHold(false)}
+            onMouseEnter={() => setShelfHover(true)}
+            onMouseLeave={() => setShelfHover(false)}
+            onFocus={() => setShelfFocus(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShelfFocus(false);
+            }}
             className="mt-8 hidden h-[420px] border-t border-b border-l border-[#0E0D0C] lg:flex"
           >
             {albums.map((album) => {
@@ -1009,6 +1020,10 @@ export default function StudioMonograph({
               onTouchStart={holdShelfForTouch}
               onPointerDown={holdShelfForTouch}
               onScroll={onStripScroll}
+              onFocus={() => setShelfFocus(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShelfFocus(false);
+              }}
               className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
               aria-label="Discography, swipe to browse"
             >

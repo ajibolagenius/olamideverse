@@ -142,7 +142,7 @@ function FanZoneMenu({ pathname }: { pathname: string }) {
   useEffect(() => {
     if (!open) return;
     requestAnimationFrame(() => {
-      ref.current?.querySelector<HTMLElement>(`#${CSS.escape(menuId)} ${FOCUSABLE}`)?.focus();
+      document.getElementById(menuId)?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
     });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -322,14 +322,18 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
   // Scrolled state for the shadow; on phones the header tucks away while
   // scrolling down and comes back on any scroll up.
   useEffect(() => {
-    let last = window.scrollY;
+    // Anchor moves only once the threshold is crossed, so slow scrolls accumulate.
+    let anchor = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 12);
-      if (y < 80) setTucked(false);
-      else if (y > last + 6) setTucked(true);
-      else if (y < last - 6) setTucked(false);
-      last = y;
+      if (y < 80) {
+        setTucked(false);
+        anchor = y;
+      } else if (Math.abs(y - anchor) > 6) {
+        setTucked(y > anchor);
+        anchor = y;
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -351,7 +355,7 @@ export default function SiteHeader({ showFanZone = false }: { showFanZone?: bool
   useEffect(() => {
     if (!moreOpen) return;
     requestAnimationFrame(() => {
-      moreRef.current?.querySelector<HTMLElement>(`#${CSS.escape(moreMenuId)} ${FOCUSABLE}`)?.focus();
+      document.getElementById(moreMenuId)?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
     });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
