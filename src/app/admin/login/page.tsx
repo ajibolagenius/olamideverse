@@ -20,26 +20,26 @@ export default async function AdminLoginPage({
   const { error } = await searchParams;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink px-4">
-      <div className="w-full max-w-md border-4 border-danfo bg-paper p-8 shadow-[8px_8px_0_#F5B301]">
-        <p className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-soft">
+    <div className="flex min-h-screen items-center justify-center bg-studio-ink px-4">
+      <div className="w-full max-w-md border border-studio-paper/25 border-t-4 border-t-studio-spot bg-studio-paper p-8">
+        <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.14em] text-studio-muted">
           OlamideVerse
         </p>
         <h1 className="mt-2 font-display text-4xl uppercase">Admin</h1>
-        <p className="mt-2 text-sm text-ink-soft">
+        <p className="mt-2 text-sm text-studio-muted">
           Sign in with your staff account. Fan Zone handle sessions are
           cleared on login.
         </p>
 
         {error ? (
-          <p className="mt-4 border-2 border-ink bg-oxide px-3 py-2 text-sm text-paper">
+          <p className="mt-4 border-l-4 border-studio-red bg-white px-3 py-2 text-sm text-studio-ink">
             {ERRORS[error] ?? error}
           </p>
         ) : null}
 
         <form action={adminLogin} className="mt-6 space-y-4">
           <label className="block space-y-1">
-            <span className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-ink-soft">
+            <span className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-studio-muted">
               Email
             </span>
             <input
@@ -47,11 +47,11 @@ export default async function AdminLoginPage({
               type="email"
               required
               autoComplete="username"
-              className="w-full border-2 border-ink bg-white px-3 py-2 text-sm"
+              className="w-full border border-studio-ink bg-white px-3 py-2 text-sm"
             />
           </label>
           <label className="block space-y-1">
-            <span className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-ink-soft">
+            <span className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-studio-muted">
               Password
             </span>
             <input
@@ -59,12 +59,12 @@ export default async function AdminLoginPage({
               type="password"
               required
               autoComplete="current-password"
-              className="w-full border-2 border-ink bg-white px-3 py-2 text-sm"
+              className="w-full border border-studio-ink bg-white px-3 py-2 text-sm"
             />
           </label>
           <button
             type="submit"
-            className="w-full border-2 border-ink bg-danfo px-3 py-3 text-sm font-bold uppercase tracking-wide text-ink"
+            className="min-h-11 w-full border border-studio-ink bg-studio-spot px-3 py-3 font-mono text-sm font-bold uppercase tracking-wide text-studio-ink"
           >
             Sign in
           </button>

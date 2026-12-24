@@ -74,7 +74,7 @@ export default function PollCard({
   };
 
   return (
-    <div className="ov-paste-up border-3 border-ink bg-white p-4 shadow-paste-sm">
+    <div className="border border-studio-ink bg-white p-4">
       <h3 id={questionId} className="font-display mb-2.5 text-lg">
         {poll.question}
       </h3>
@@ -94,13 +94,13 @@ export default function PollCard({
               aria-checked={selected}
               disabled={pending || selected}
               onClick={() => handleVote(option.id)}
-              className="relative overflow-hidden border-2 border-ink px-2.5 py-2 text-left text-sm font-semibold transition-colors hover:bg-danfo-tint disabled:cursor-default disabled:hover:bg-transparent"
+              className="relative overflow-hidden border border-studio-ink px-2.5 py-2 text-left text-sm font-semibold transition-colors hover:bg-white disabled:cursor-default disabled:hover:bg-transparent"
             >
               {voted ? (
                 <span
                   aria-hidden
                   className={`absolute inset-0 ${
-                    selected ? "bg-danfo-tint" : "bg-paper-dim"
+                    selected ? "bg-studio-spot" : "bg-studio-ink/10"
                   }`}
                   style={{ width: `${pct}%` }}
                 />
@@ -117,7 +117,7 @@ export default function PollCard({
         })}
       </div>
       <p
-        className="mt-2 text-[0.62rem] tracking-[0.04em] uppercase text-ink-soft"
+        className="mt-2 text-[0.62rem] tracking-[0.04em] uppercase text-studio-muted"
         aria-live="polite"
       >
         {voted

@@ -31,22 +31,22 @@ export default async function AdminErasPage() {
 
       {rows.length === 0 ? (
         <EmptyState>
-          No eras in the CMS yet. Run <code className="text-ink">npm run seed:cms</code>{" "}
-          to import from <code className="text-ink">content/eras</code>.
+          No eras in the CMS yet. Run <code className="text-studio-ink">npm run seed:cms</code>{" "}
+          to import from <code className="text-studio-ink">content/eras</code>.
         </EmptyState>
       ) : (
         <AdminTable headers={["Order", "Title", "Years", "Status", "Updated", ""]}>
           {rows.map((row) => {
             const d = row.data as { title?: string; years?: string; order?: number };
             return (
-              <tr key={row.slug} className="hover:bg-paper">
+              <tr key={row.slug} className="hover:bg-studio-paper">
                 <td className="px-3 py-2">{d.order ?? "—"}</td>
                 <td className="px-3 py-2 font-semibold">{d.title ?? row.slug}</td>
-                <td className="px-3 py-2 text-ink-soft">{d.years ?? "—"}</td>
+                <td className="px-3 py-2 text-studio-muted">{d.years ?? "—"}</td>
                 <td className="px-3 py-2">
                   <StatusBadge status={row.status} />
                 </td>
-                <td className="px-3 py-2 text-xs text-ink-soft">
+                <td className="px-3 py-2 text-xs text-studio-muted">
                   {new Date(row.updated_at).toLocaleDateString()}
                 </td>
                 <td className="px-3 py-2 text-right">

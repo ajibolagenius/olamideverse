@@ -36,14 +36,14 @@ export default async function AdminTaxonomyPage({
       <Flash saved={flash.saved} />
 
       <section className="mb-8 grid gap-4 lg:grid-cols-2">
-        <div className="border-2 border-ink bg-white p-4">
+        <div className="border border-studio-ink bg-white p-4">
           <h2 className="mb-2 font-display text-lg uppercase">Integrity</h2>
           <ul className="space-y-2 text-sm">
             <li>
               Eras without published albums:{" "}
               <b>{health.erasWithoutAlbums.length}</b>
               {health.erasWithoutAlbums.length ? (
-                <span className="ml-2 text-ink-soft">
+                <span className="ml-2 text-studio-muted">
                   ({health.erasWithoutAlbums.map((e) => e.slug).join(", ")})
                 </span>
               ) : null}
@@ -57,7 +57,7 @@ export default async function AdminTaxonomyPage({
             </li>
           </ul>
         </div>
-        <div className="border-2 border-ink bg-white p-4">
+        <div className="border border-studio-ink bg-white p-4">
           <h2 className="mb-2 font-display text-lg uppercase">Era order</h2>
           <ol className="list-decimal space-y-1 pl-5 text-sm">
             {(eras ?? [])
@@ -70,7 +70,7 @@ export default async function AdminTaxonomyPage({
               .map((e) => (
                 <li key={e.slug}>
                   {(e.data as { title?: string }).title ?? e.slug}{" "}
-                  <span className="text-ink-soft">({e.status})</span>
+                  <span className="text-studio-muted">({e.status})</span>
                 </li>
               ))}
           </ol>
@@ -83,7 +83,7 @@ export default async function AdminTaxonomyPage({
       ) : (
         <AdminTable headers={["From", "To", "Type", ""]}>
           {redirects.map((r) => (
-            <tr key={r.id} className="hover:bg-paper">
+            <tr key={r.id} className="hover:bg-studio-paper">
               <td className="px-3 py-2 font-mono text-xs">{r.from_path}</td>
               <td className="px-3 py-2 font-mono text-xs">{r.to_path}</td>
               <td className="px-3 py-2 text-xs">
@@ -106,7 +106,7 @@ export default async function AdminTaxonomyPage({
       )}
 
       <h2 className="mt-10 mb-3 font-display text-xl uppercase">Add redirect</h2>
-      <form action={saveRedirect} className="space-y-4 border-2 border-ink bg-white p-4">
+      <form action={saveRedirect} className="space-y-4 border border-studio-ink bg-white p-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="From path" name="from_path" hint="/albums/old-slug" required />
           <Field label="To path" name="to_path" hint="/albums/new-slug" required />
@@ -117,7 +117,7 @@ export default async function AdminTaxonomyPage({
         </label>
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
         >
           Save redirect
         </button>

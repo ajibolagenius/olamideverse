@@ -25,28 +25,25 @@ export default function VinylCrate({ albums, erasBySlug }: VinylCrateProps) {
   const activeText = accentText(activeEra.accent as AccentName);
 
   return (
-    <div className="border-3 border-ink bg-paper p-5 sm:p-8 shadow-paste">
+    <div className="border border-studio-ink bg-white p-5 sm:p-8">
       {/* Crate Header Bar */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-2 border-ink/20 pb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-studio-ink/18 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-danfo text-ink shadow-print">
-            <Disc size={22} weight={OV_ICON_WEIGHT} className="animate-spin-slow" />
+          <div className="flex h-10 w-10 items-center justify-center border border-studio-ink bg-studio-spot text-studio-ink">
+            <Disc size={22} weight={OV_ICON_WEIGHT} />
           </div>
           <div>
-            <span className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.15em] text-ink-muted">
-              BARIGA CRATE ARCHIVE · NO. 01
+            <span className="font-mono text-[0.66rem] font-bold uppercase tracking-[0.15em] text-studio-muted">
+              BARIGA CRATE ARCHIVE · SPINE RACK
             </span>
-            <h3 className="font-display text-lg uppercase tracking-wide text-ink">
+            <h3 className="font-display text-lg uppercase tracking-wide text-studio-ink">
               12″ Heavyweight Vinyl Crate
             </h3>
           </div>
         </div>
-        <div className="flex items-center gap-2 font-mono text-xs font-bold text-ink-soft">
-          <span className="border border-ink/30 bg-white px-2 py-0.5 shadow-print">
-            {albums.length} PRESSINGS IN CRATE
-          </span>
-          <span className="hidden sm:inline-block text-ink-muted">
-            USE ARROWS OR CLICK SPINES
+        <div className="flex items-center gap-2 font-mono text-xs font-bold text-studio-muted">
+          <span className="border border-studio-ink/25 bg-studio-paper px-2.5 py-1 text-studio-ink">
+            {albums.length} PRESSINGS
           </span>
         </div>
       </div>
@@ -66,8 +63,9 @@ export default function VinylCrate({ albums, erasBySlug }: VinylCrateProps) {
             <div
               id={listboxId}
               role="listbox"
+              data-lenis-prevent
               aria-label="Vinyl record spines in crate"
-              className="flex flex-col gap-1.5 max-h-[520px] overflow-y-auto pr-1 no-scrollbar"
+              className="flex max-h-[520px] flex-col gap-1.5 overflow-y-auto pr-1 no-scrollbar"
             >
               {albums.map((album, idx) => {
                 const era = erasBySlug.get(album.era);
@@ -86,7 +84,7 @@ export default function VinylCrate({ albums, erasBySlug }: VinylCrateProps) {
                     onMouseEnter={() => setSelectedIndex(idx)}
                     className={`group relative flex items-center justify-between border-2 border-ink px-3 py-2.5 text-left transition-all ${
                       isSelected
-                        ? "translate-x-2 bg-white shadow-paste-sm border-ink z-10"
+                        ? "translate-x-2 bg-white border-ink z-10"
                         : "bg-paper-dim/90 hover:bg-white hover:translate-x-1"
                     }`}
                   >
@@ -138,7 +136,7 @@ export default function VinylCrate({ albums, erasBySlug }: VinylCrateProps) {
 
         {/* Right: The Pull-out Gatefold Preview */}
         <div className="lg:col-span-5">
-          <div className="relative border-3 border-ink bg-white p-5 shadow-paste">
+          <div className="relative border-3 border-ink bg-white p-5">
             {/* Top Tape Accent */}
             <div className="ov-tape absolute -top-3.5 left-8 border border-ink/30 bg-[#FFF0A0] px-4 py-0.5 text-[0.65rem] font-bold uppercase tracking-widest text-ink shadow-print">
               SLEEVE INSPECTOR
@@ -165,7 +163,7 @@ export default function VinylCrate({ albums, erasBySlug }: VinylCrateProps) {
                 </div>
 
                 {/* Main Cardboard Sleeve */}
-                <div className="relative z-10 border-2 border-ink bg-white shadow-paste-sm">
+                <div className="relative z-10 border-2 border-ink bg-white">
                   <CoverArt
                     title={activeAlbum.title}
                     slug={activeAlbum.slug}

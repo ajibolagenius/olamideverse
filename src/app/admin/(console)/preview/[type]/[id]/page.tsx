@@ -46,7 +46,7 @@ export default async function AdminPreviewPage({
       <Flash saved={flash.created} />
 
       {previewUrl ? (
-        <p className="mb-4 border-2 border-ink bg-white px-3 py-2 text-sm">
+        <p className="mb-4 border border-studio-ink bg-white px-3 py-2 text-sm">
           Preview link:{" "}
           <Link href={previewUrl} className="font-mono text-adire underline">
             {previewUrl}
@@ -54,19 +54,19 @@ export default async function AdminPreviewPage({
         </p>
       ) : null}
 
-      <form action={createPreviewToken} className="mb-8 space-y-3 border-2 border-ink bg-white p-4">
+      <form action={createPreviewToken} className="mb-8 space-y-3 border border-studio-ink bg-white p-4">
         <input type="hidden" name="entity_type" value={type} />
         <input type="hidden" name="entity_id" value={id} />
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
         >
           Generate 24h preview token
         </button>
       </form>
 
       <h2 className="mb-3 font-display text-lg uppercase">Mint for another entity</h2>
-      <form action={createPreviewToken} className="space-y-3 border-2 border-ink bg-white p-4">
+      <form action={createPreviewToken} className="space-y-3 border border-studio-ink bg-white p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
             label="Type"
@@ -83,14 +83,14 @@ export default async function AdminPreviewPage({
         </div>
         <button
           type="submit"
-          className="border-2 border-ink bg-white px-4 py-2 text-xs font-bold uppercase"
+          className="border border-studio-ink bg-white px-4 py-2 text-xs font-bold uppercase"
         >
           Generate
         </button>
       </form>
 
       {tokens?.length ? (
-        <ul className="mt-8 space-y-2 text-xs text-ink-soft">
+        <ul className="mt-8 space-y-2 text-xs text-studio-muted">
           {tokens.map((t) => (
             <li key={t.token} className="font-mono">
               {t.token.slice(0, 12)}… expires {new Date(t.expires_at).toLocaleString()}

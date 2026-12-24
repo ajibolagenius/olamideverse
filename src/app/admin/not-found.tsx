@@ -17,7 +17,7 @@ export default async function AdminNotFound() {
         description="No admin page or content record matches that URL."
         actions={<AdminButton href="/admin">Back to dashboard</AdminButton>}
       />
-      <p className="border-2 border-dashed border-ink/30 bg-white px-4 py-8 text-center text-sm text-ink-soft">
+      <p className="border-2 border-dashed border-studio-ink/30 bg-white px-4 py-8 text-center text-sm text-studio-muted">
         Check the sidebar, or the item may have been deleted or renamed.
       </p>
     </AdminShell>

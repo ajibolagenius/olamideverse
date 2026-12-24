@@ -1,38 +1,20 @@
+import { ArrowUp, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import VisitorBadge from "@/components/analytics/VisitorBadge";
-import Ticker from "@/components/chrome/Ticker";
-import AdirePattern from "@/components/ui/AdirePattern";
-import { renderNavIcon } from "@/lib/icons";
+import VisitorCount from "@/components/analytics/VisitorBadge";
+import InstallButton from "@/components/chrome/InstallButton";
 import { buildFooterColumns } from "@/lib/nav";
 
-const FOOTER_TICKER = [
-  "Bariga to the world",
-  "Six eras · one legacy",
-  "Embeds only — no hosted audio",
-  "Fan archive · not affiliated",
-  "Street-hop · editorial · Lagos",
-];
-
-function FooterColumn({
-  title,
-  links,
-}: {
-  title: string;
-  links: { href: string; label: string }[];
-}) {
+function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <p className="font-display mb-4 text-sm tracking-[0.08em] uppercase text-ink-muted">
-        {title}
-      </p>
-      <ul className="grid gap-2.5">
+      <p className="mb-3 font-mono text-[0.65rem] tracking-[0.14em] uppercase text-ink-muted">{title}</p>
+      <ul className="grid">
         {links.map((link) => (
           <li key={`${link.href}-${link.label}`}>
             <Link
               href={link.href}
-              className="ov-icon-inline text-[0.8rem] font-semibold tracking-[0.06em] uppercase text-paper transition-colors hover:text-danfo"
+              className="inline-flex min-h-11 items-center text-sm text-paper/85 transition-colors hover:text-danfo"
             >
-              {renderNavIcon(link.href, { className: "ov-icon", size: 14 })}
               {link.label}
             </Link>
           </li>
@@ -42,66 +24,60 @@ function FooterColumn({
   );
 }
 
-export default function SiteFooter({
-  blurb,
-  showFanZone = false,
-}: {
-  blurb: string;
-  showFanZone?: boolean;
-}) {
+export default function SiteFooter({ blurb, showFanZone = false }: { blurb: string; showFanZone?: boolean }) {
   const columns = buildFooterColumns({ showFanZone });
+  const half = Math.ceil(columns.about.length / 2);
 
   return (
-    <footer className="grain relative border-t-6 border-danfo bg-ink text-ink-muted">
-      <AdirePattern opacity={0.05} />
-      <Ticker
-        items={FOOTER_TICKER}
-        className="border-b-3 border-ink bg-danfo text-ink"
-      />
-
-      <div className="mx-auto max-w-6xl px-5 pt-12 pb-10 sm:px-8">
-        <div className="grid gap-12 border-b-3 border-[#3A332B] pb-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+    <footer className="bg-ink text-ink-muted">
+      <div className="h-1.5 bg-danfo" aria-hidden />
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-paper/15 pb-8">
           <div>
-            <Link
-              href="/"
-              className="font-display block text-[clamp(2.5rem,6vw,4rem)] leading-[0.9] text-paper"
-            >
+            <Link href="/" className="font-display inline-flex items-baseline gap-1 text-3xl leading-none text-paper">
               Olamide
-              <span className="bg-danfo px-[0.12em] text-ink">Verse</span>
+              <span className="border-2 border-paper bg-danfo px-1.5 py-0.5 text-ink">Verse</span>
             </Link>
-            <p className="mt-5 max-w-[34ch] text-[0.95rem] leading-relaxed tracking-normal text-ink-muted normal-case">
-              A fan-made editorial archive of Olamide&apos;s career — eras, albums,
-              and the culture around them.
+            <p className="mt-3 max-w-[44ch] text-sm leading-relaxed">
+              A fan-made living archive of Olamide&apos;s career, era by era.
             </p>
-            <p className="ov-stamp mt-6 text-danfo">Fan archive · Not affiliated</p>
           </div>
-
-          <div className="grid gap-10 sm:grid-cols-3 sm:gap-8">
-            <FooterColumn title="Archive" links={columns.archive} />
-            <FooterColumn title="Explore" links={columns.explore} />
-            <FooterColumn title="Meta" links={columns.meta} />
+          <div className="flex flex-wrap gap-2">
+            <InstallButton className="ov-install-btn inline-flex min-h-11 items-center gap-2 border border-paper/30 px-4 text-xs font-bold tracking-[0.08em] uppercase text-paper transition-colors hover:border-danfo hover:text-danfo">
+              <DownloadSimple size={14} aria-hidden />
+              Install app
+            </InstallButton>
+            <a
+              href="#main-content"
+              className="inline-flex min-h-11 items-center gap-2 border border-paper/30 px-4 text-xs font-bold tracking-[0.08em] uppercase text-paper transition-colors hover:border-danfo hover:text-danfo"
+            >
+              Back to top
+              <ArrowUp size={14} aria-hidden />
+            </a>
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-5 pt-6 sm:flex-row sm:justify-between sm:gap-8">
-          <div className="flex flex-col gap-1.5 text-center sm:text-left">
-            <p className="max-w-xl text-[0.72rem] tracking-[0.06em] uppercase">
-              {blurb}
-            </p>
-            <p className="text-[0.7rem] text-ink-muted">
-              Curated & Engineered by{" "}
-              <a
-                href="https://ajibolagenius.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-paper font-semibold underline decoration-danfo underline-offset-2 transition-colors hover:text-danfo"
-              >
-                Ajibola Akelebe
-              </a>{" "}
-              · Lagos, Nigeria
-            </p>
-          </div>
-          <VisitorBadge />
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 lg:grid-cols-4">
+          <FooterColumn title="Archive" links={columns.archive} />
+          <FooterColumn title="Explore" links={columns.explore} />
+          <FooterColumn title="About" links={columns.about.slice(0, half)} />
+          <FooterColumn title="Help" links={columns.about.slice(half)} />
+        </nav>
+
+        <div className="flex flex-col gap-2 border-t border-paper/15 pt-6 font-mono text-[0.68rem] tracking-[0.04em] sm:flex-row sm:items-center sm:justify-between">
+          <p className="uppercase">{blurb}</p>
+          <p>
+            Built by{" "}
+            <a
+              href="https://ajibolagenius.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-paper underline decoration-danfo underline-offset-4 hover:text-danfo"
+            >
+              Ajibola Akelebe
+            </a>{" "}
+            · Lagos · <VisitorCount />
+          </p>
         </div>
       </div>
     </footer>

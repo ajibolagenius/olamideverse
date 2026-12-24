@@ -59,7 +59,7 @@ export default async function FanZonePage() {
         eyebrow="Favorites, polls, comments & playlists"
         title={
           <>
-            Fan <span className="text-danfo">Zone</span>
+            Fan <span className="text-[var(--color-spot)]">Zone</span>
           </>
         }
         intro="Favorite eras and albums, vote in polls, argue in the comments, and build a playlist to share. Create a handle + password — no email required — and it follows you across devices."

@@ -13,13 +13,13 @@ function StatCard({
   secondary?: string;
 }) {
   return (
-    <div className="border-2 border-ink bg-white p-4 shadow-[4px_4px_0_#181410]">
-      <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-ink-soft">
+    <div className="border border-studio-ink bg-white p-4 shadow-[4px_4px_0_#181410]">
+      <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-studio-muted">
         {label}
       </p>
       <p className="mt-2 font-display text-4xl leading-none">{primary}</p>
       {secondary ? (
-        <p className="mt-2 text-xs text-ink-soft">{secondary}</p>
+        <p className="mt-2 text-xs text-studio-muted">{secondary}</p>
       ) : null}
     </div>
   );
@@ -34,12 +34,12 @@ function BarChart({
 }) {
   const max = Math.max(1, ...points.map((p) => p[valueKey]));
   return (
-    <div className="border-2 border-ink bg-white p-4">
+    <div className="border border-studio-ink bg-white p-4">
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 className="font-display text-xl uppercase">
           {valueKey === "pageviews" ? "Pageviews" : "Visitors"} · 30 days
         </h2>
-        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-ink-soft">
+        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-studio-muted">
           UTC days
         </span>
       </div>
@@ -53,18 +53,18 @@ function BarChart({
           return (
             <div
               key={`${valueKey}-${p.day}`}
-              className="group relative flex-1 bg-danfo/30 transition hover:bg-danfo"
+              className="group relative flex-1 bg-studio-spot/30 transition hover:bg-studio-spot"
               style={{ height: `${Math.max(h, p[valueKey] > 0 ? 4 : 1)}%` }}
               title={`${p.day}: ${p[valueKey].toLocaleString()} ${valueKey}`}
             >
-              <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap bg-ink px-1.5 py-0.5 text-[0.6rem] text-paper group-hover:block">
+              <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap bg-studio-ink px-1.5 py-0.5 text-[0.6rem] text-studio-paper group-hover:block">
                 {p[valueKey]}
               </span>
             </div>
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between text-[0.65rem] text-ink-soft">
+      <div className="mt-2 flex justify-between text-[0.65rem] text-studio-muted">
         <span>{points[0]?.day?.slice(5)}</span>
         <span>{points[points.length - 1]?.day?.slice(5)}</span>
       </div>
@@ -81,11 +81,11 @@ function ShareBars({ rows, label }: { rows: Array<{ key: string; pageviews: numb
         <li key={row.key}>
           <div className="mb-1 flex justify-between gap-3 text-sm">
             <span className="truncate font-semibold">{row.key}</span>
-            <span className="shrink-0 tabular-nums text-ink-soft">
+            <span className="shrink-0 tabular-nums text-studio-muted">
               {row.pageviews.toLocaleString()}
             </span>
           </div>
-          <div className="h-2 border border-ink bg-paper">
+          <div className="h-2 border border-studio-ink bg-studio-paper">
             <div
               className="h-full bg-adire"
               style={{ width: `${Math.round((row.pageviews / max) * 100)}%` }}
@@ -186,7 +186,7 @@ export default async function AdminAnalyticsPage() {
           ) : (
             <AdminTable headers={["Path", "Views", "Visitors"]}>
               {report.topPages.map((row) => (
-                <tr key={row.key} className="hover:bg-paper">
+                <tr key={row.key} className="hover:bg-studio-paper">
                   <td className="px-3 py-2 font-mono text-xs">{row.key}</td>
                   <td className="px-3 py-2 tabular-nums">
                     {row.pageviews.toLocaleString()}
@@ -201,7 +201,7 @@ export default async function AdminAnalyticsPage() {
         </div>
         <div>
           <h2 className="mb-3 font-display text-xl uppercase">Top referrers · 30d</h2>
-          <div className="border-2 border-ink bg-white p-4">
+          <div className="border border-studio-ink bg-white p-4">
             <ShareBars rows={report.topReferrers} label="Referrers" />
           </div>
         </div>
@@ -210,13 +210,13 @@ export default async function AdminAnalyticsPage() {
       <section className="mb-8 grid gap-6 lg:grid-cols-2">
         <div>
           <h2 className="mb-3 font-display text-xl uppercase">Devices · 30d</h2>
-          <div className="border-2 border-ink bg-white p-4">
+          <div className="border border-studio-ink bg-white p-4">
             <ShareBars rows={report.devices} label="Devices" />
           </div>
         </div>
         <div>
           <h2 className="mb-3 font-display text-xl uppercase">Countries · 30d</h2>
-          <div className="border-2 border-ink bg-white p-4">
+          <div className="border border-studio-ink bg-white p-4">
             <ShareBars
               rows={report.countries.map((c) => ({
                 key: c.key,
@@ -224,7 +224,7 @@ export default async function AdminAnalyticsPage() {
               }))}
               label="Countries"
             />
-            <p className="mt-3 text-[0.7rem] text-ink-soft">
+            <p className="mt-3 text-[0.7rem] text-studio-muted">
               From edge headers when available (Vercel / Cloudflare). Not every
               hit includes a country.
             </p>
@@ -243,8 +243,8 @@ export default async function AdminAnalyticsPage() {
           headers={["When", "Path", "Device", "Country", "Referrer", "New?"]}
         >
           {report.recent.map((row) => (
-            <tr key={row.id} className="hover:bg-paper">
-              <td className="px-3 py-2 whitespace-nowrap text-xs text-ink-soft">
+            <tr key={row.id} className="hover:bg-studio-paper">
+              <td className="px-3 py-2 whitespace-nowrap text-xs text-studio-muted">
                 {formatWhen(row.created_at)}
               </td>
               <td className="px-3 py-2 font-mono text-xs">{row.path}</td>
@@ -261,7 +261,7 @@ export default async function AdminAnalyticsPage() {
         </AdminTable>
       )}
 
-      <p className="mt-8 max-w-3xl text-xs leading-relaxed text-ink-soft">
+      <p className="mt-8 max-w-3xl text-xs leading-relaxed text-studio-muted">
         Privacy posture: anonymous cookie IDs only — no IP addresses, no full
         user-agents, no personal profiles. Admin paths and known bots are
         skipped. Optional Google Analytics / GTM (Settings → analytics ID) is

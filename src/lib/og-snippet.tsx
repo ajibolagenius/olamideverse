@@ -7,15 +7,33 @@ import { waveformBars } from "@/lib/waveform";
 export const SNIPPET_OG_SIZE = { width: 1200, height: 630 };
 export const SNIPPET_STORY_SIZE = { width: 1080, height: 1920 };
 
-const INK = "#181410";
-const PAPER = "#F4EFE6";
+const CARBON = "#0E0D0C";
+const STONE = "#F3EFE7";
+const RULE = "#2B2723";
+const MUTED = "#B8AFA2";
+const SPOT = "#E8A800";
+
+/** On ink, dark accents read as their tint (same rule as the pages). */
+function onInk(name: AccentName) {
+  const a = ACCENTS[name];
+  return a.onSolid === "#181410" ? { solid: a.solid, onSolid: a.onSolid } : { solid: a.tint, onSolid: CARBON };
+}
+
+function Wordmark({ size }: { size: number }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", fontFamily: "Anton", fontSize: size, color: STONE }}>
+      OLAMIDE
+      <div style={{ display: "flex", marginLeft: 6, padding: "0 8px", background: SPOT, color: CARBON }}>VERSE</div>
+    </div>
+  );
+}
 
 export async function renderSnippetOgImage(
   snippet: Snippet,
   accentName: AccentName,
 ) {
   const { anton, archivo } = await loadOgFonts();
-  const accent = ACCENTS[accentName];
+  const accent = onInk(accentName);
   const bars = waveformBars(snippet.waveformSeed, 42);
 
   return new ImageResponse(
@@ -26,7 +44,7 @@ export async function renderSnippetOgImage(
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          background: INK,
+          background: CARBON,
           padding: 56,
         }}
       >
@@ -35,30 +53,33 @@ export async function renderSnippetOgImage(
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            background: accent.solid,
-            color: accent.onSolid,
-            padding: "14px 22px",
-            transform: "rotate(-0.8deg)",
+            borderBottom: `1px solid ${RULE}`,
+            paddingBottom: 18,
           }}
         >
           <div
             style={{
               display: "flex",
+              background: accent.solid,
+              color: accent.onSolid,
+              padding: "8px 16px",
               fontFamily: "Archivo",
               fontWeight: 700,
-              fontSize: 22,
+              fontSize: 20,
               letterSpacing: 2,
               textTransform: "uppercase",
             }}
           >
-            Audiogram · {snippet.year}
+            AUDIOGRAM · {snippet.year}
           </div>
           <div
             style={{
               display: "flex",
               fontFamily: "Anton",
-              fontSize: 36,
+              fontSize: 38,
               lineHeight: 1,
+              color: STONE,
+              textTransform: "uppercase",
             }}
           >
             {snippet.track}
@@ -70,8 +91,8 @@ export async function renderSnippetOgImage(
             display: "flex",
             alignItems: "flex-end",
             gap: 5,
-            height: 110,
-            marginTop: 40,
+            height: 112,
+            marginTop: 36,
           }}
         >
           {bars.map((h, i) => (
@@ -81,8 +102,8 @@ export async function renderSnippetOgImage(
                 display: "flex",
                 width: 14,
                 height: Math.round(h * 100),
-                background: i % 5 === 0 ? accent.solid : PAPER,
-                opacity: i % 5 === 0 ? 1 : 0.55,
+                background: i % 5 === 0 ? accent.solid : STONE,
+                opacity: i % 5 === 0 ? 1 : 0.48,
               }}
             />
           ))}
@@ -91,12 +112,13 @@ export async function renderSnippetOgImage(
         <div
           style={{
             display: "flex",
-            marginTop: 36,
+            marginTop: 34,
             fontFamily: "Anton",
-            fontSize: 52,
-            lineHeight: 1.15,
-            color: PAPER,
-            maxWidth: 1040,
+            fontSize: 54,
+            lineHeight: 1.12,
+            color: STONE,
+            maxWidth: 1050,
+            textTransform: "uppercase",
           }}
         >
           “{snippet.quote}”
@@ -107,21 +129,21 @@ export async function renderSnippetOgImage(
             display: "flex",
             marginTop: "auto",
             justifyContent: "space-between",
-            alignItems: "flex-end",
-            borderTop: "2px solid #3A332B",
-            paddingTop: 22,
+            alignItems: "center",
+            borderTop: `1px solid ${RULE}`,
+            paddingTop: 20,
             fontFamily: "Archivo",
             fontWeight: 700,
-            fontSize: 22,
-            letterSpacing: 1,
+            fontSize: 18,
+            letterSpacing: 1.4,
             textTransform: "uppercase",
-            color: "#CFC7BB",
+            color: MUTED,
           }}
         >
+          <Wordmark size={30} />
           <div style={{ display: "flex" }}>
-            {snippet.albumTitle} · OlamideVerse
+            {snippet.albumTitle} · Not affiliated with Olamide or YBNL Nation
           </div>
-          <div style={{ display: "flex", color: accent.solid }}>Share a snippet</div>
         </div>
       </div>
     ),
@@ -136,17 +158,14 @@ export async function renderSnippetOgImage(
 }
 
 /**
- * Vertical (9:16) variant for sharing to Instagram/WhatsApp/TikTok stories —
- * a bigger quote and taller waveform than the OG card, plus a disclaimer
- * line since this asset is meant to circulate off-site (AGENTS.md: the
- * disclaimer stays on every page/asset).
+ * Vertical (9:16) Monograph Audiogram card for Instagram/WhatsApp/TikTok stories.
  */
 export async function renderSnippetStoryImage(
   snippet: Snippet,
   accentName: AccentName,
 ) {
   const { anton, archivo } = await loadOgFonts();
-  const accent = ACCENTS[accentName];
+  const accent = onInk(accentName);
   const bars = waveformBars(snippet.waveformSeed, 24);
 
   return new ImageResponse(
@@ -157,7 +176,7 @@ export async function renderSnippetStoryImage(
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          background: INK,
+          background: CARBON,
           padding: 72,
         }}
       >
@@ -166,23 +185,37 @@ export async function renderSnippetStoryImage(
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            background: accent.solid,
-            color: accent.onSolid,
-            padding: "20px 28px",
-            transform: "rotate(-0.8deg)",
+            borderBottom: `1px solid ${RULE}`,
+            paddingBottom: 24,
           }}
         >
           <div
             style={{
               display: "flex",
+              background: accent.solid,
+              color: accent.onSolid,
+              padding: "12px 22px",
               fontFamily: "Archivo",
               fontWeight: 700,
-              fontSize: 26,
+              fontSize: 24,
               letterSpacing: 2,
               textTransform: "uppercase",
             }}
           >
-            Audiogram · {snippet.year}
+            AUDIOGRAM · {snippet.year}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontFamily: "Archivo",
+              fontWeight: 700,
+              fontSize: 20,
+              letterSpacing: 2,
+              textTransform: "uppercase",
+              color: MUTED,
+            }}
+          >
+            {snippet.albumTitle}
           </div>
         </div>
 
@@ -190,10 +223,11 @@ export async function renderSnippetStoryImage(
           style={{
             display: "flex",
             fontFamily: "Anton",
-            fontSize: 44,
+            fontSize: 52,
             lineHeight: 1,
-            color: PAPER,
-            marginTop: 48,
+            color: STONE,
+            marginTop: 52,
+            textTransform: "uppercase",
           }}
         >
           {snippet.track}
@@ -215,8 +249,8 @@ export async function renderSnippetStoryImage(
                 display: "flex",
                 width: 28,
                 height: Math.round(h * 200),
-                background: i % 3 === 0 ? accent.solid : PAPER,
-                opacity: i % 3 === 0 ? 1 : 0.55,
+                background: i % 3 === 0 ? accent.solid : STONE,
+                opacity: i % 3 === 0 ? 1 : 0.48,
               }}
             />
           ))}
@@ -227,9 +261,10 @@ export async function renderSnippetStoryImage(
             display: "flex",
             marginTop: 64,
             fontFamily: "Anton",
-            fontSize: 72,
-            lineHeight: 1.15,
-            color: PAPER,
+            fontSize: 74,
+            lineHeight: 1.1,
+            color: STONE,
+            textTransform: "uppercase",
           }}
         >
           “{snippet.quote}”
@@ -241,7 +276,7 @@ export async function renderSnippetStoryImage(
             marginTop: "auto",
             flexDirection: "column",
             gap: 16,
-            borderTop: "2px solid #3A332B",
+            borderTop: `1px solid ${RULE}`,
             paddingTop: 28,
           }}
         >
@@ -255,11 +290,10 @@ export async function renderSnippetStoryImage(
               fontSize: 26,
               letterSpacing: 1,
               textTransform: "uppercase",
-              color: "#CFC7BB",
+              color: STONE,
             }}
           >
-            <div style={{ display: "flex" }}>{snippet.albumTitle}</div>
-            <div style={{ display: "flex", color: accent.solid }}>OlamideVerse</div>
+            <Wordmark size={44} />
           </div>
           <div
             style={{
@@ -267,7 +301,7 @@ export async function renderSnippetStoryImage(
               fontFamily: "Archivo",
               fontSize: 18,
               letterSpacing: 0.5,
-              color: "#8A8177",
+              color: MUTED,
             }}
           >
             Fan archive · Not affiliated with Olamide or YBNL Nation

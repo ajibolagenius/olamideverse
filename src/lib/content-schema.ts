@@ -12,7 +12,7 @@ const accentSchema = z.enum(ACCENT_NAMES as [AccentName, ...AccentName[]]);
 
 const momentSchema = z.object({
     year: z.string(), // display form, e.g. "2010" or "21 Mar 2011"
-    title: z.string().optional(), // Legacy's "moments so far" are title-less
+    title: z.string().optional(),
     body: z.string(),
 });
 

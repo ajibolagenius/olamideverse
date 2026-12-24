@@ -59,13 +59,13 @@ function MediaThumb({
           ? `Play ${item.title}`
           : `${item.title} — no embed available`
       }
-      className={`group flex w-full flex-col border-3 border-ink bg-white text-left shadow-paste-sm transition-all ${
+      className={`group flex w-full flex-col border border-studio-ink bg-white text-left transition-all ${
         active
-          ? "ring-3 ring-danfo bg-white shadow-paste"
-          : "hover:-translate-y-1 hover:shadow-paste"
+          ? "ring-3 ring-danfo bg-white"
+          : "hover:-translate-y-1"
       }`}
     >
-      <div className="relative aspect-video overflow-hidden border-b-3 border-ink bg-ink">
+      <div className="relative aspect-video overflow-hidden border-b border-studio-ink bg-studio-ink">
         {item.youtubeId ? (
           // eslint-disable-next-line @next/next/no-img-element -- remote YouTube thumbs; avoid next/image remotePatterns churn
           <img
@@ -88,7 +88,7 @@ function MediaThumb({
             }
           >
             <span aria-hidden className="ov-duotone-overlay" />
-            <span className="relative z-10 text-[0.65rem] font-bold tracking-[0.08em] uppercase text-paper">
+            <span className="relative z-10 text-[0.65rem] font-bold tracking-[0.08em] uppercase text-studio-paper">
               No embed
             </span>
           </div>
@@ -97,10 +97,10 @@ function MediaThumb({
         {/* Play icon badge */}
         <span
           aria-hidden
-          className={`absolute bottom-2 left-2 grid size-9 place-items-center border-2 border-ink shadow-print transition-colors ${
+          className={`absolute bottom-2 left-2 grid size-9 place-items-center border border-studio-ink shadow-print transition-colors ${
             active
-              ? "bg-ink text-danfo"
-              : "bg-danfo text-ink group-hover:bg-ink group-hover:text-danfo"
+              ? "bg-studio-ink text-danfo"
+              : "bg-studio-spot text-studio-ink group-hover:bg-studio-ink group-hover:text-danfo"
           }`}
         >
           <PlayGlyph className="size-3" />
@@ -108,14 +108,14 @@ function MediaThumb({
 
         {/* Top-Right Year & Admission Badge */}
         <div className="absolute top-2 right-2 flex items-center gap-1.5">
-          <span className="border border-ink bg-paper px-1.5 py-0.5 font-mono text-[0.62rem] font-bold tracking-[0.06em] uppercase text-ink shadow-print">
+          <span className="border border-studio-ink bg-studio-paper px-1.5 py-0.5 font-mono text-[0.62rem] font-bold tracking-[0.06em] uppercase text-studio-ink shadow-print">
             {item.year}
           </span>
         </div>
 
         {/* Top-Left Era Tag */}
         <div
-          className="absolute top-2 left-2 border border-ink px-1.5 py-0.5 font-mono text-[0.58rem] font-bold uppercase tracking-wider text-ink shadow-print"
+          className="absolute top-2 left-2 border border-studio-ink px-1.5 py-0.5 font-mono text-[0.58rem] font-bold uppercase tracking-wider text-studio-ink shadow-print"
           style={{ backgroundColor: chrome.bg, color: chrome.fg }}
         >
           CH. 0{era.order}
@@ -123,19 +123,19 @@ function MediaThumb({
       </div>
 
       {/* Lobby Card Metadata */}
-      <div className="flex flex-1 flex-col gap-1.5 p-3.5 bg-paper-dim/30">
+      <div className="flex flex-1 flex-col gap-1.5 p-3.5 bg-white/30">
         <div className="flex items-center justify-between gap-2 text-[0.62rem] font-bold tracking-[0.06em] uppercase">
-          <span className="border border-ink/30 bg-white px-1 py-0.2 text-ink-soft">
+          <span className="border border-studio-ink/30 bg-white px-1 py-0.2 text-studio-muted">
             {TYPE_LABEL[item.type]}
           </span>
-          <span className="text-ink-muted font-mono truncate">
+          <span className="text-studio-muted font-mono truncate">
             via {item.source}
           </span>
         </div>
-        <span className="font-display text-[1.1rem] leading-tight text-ink group-hover:underline group-hover:decoration-danfo group-hover:decoration-2 group-hover:underline-offset-2">
+        <span className="font-display text-[1.1rem] leading-tight text-studio-ink group-hover:underline group-hover:decoration-danfo group-hover:decoration-2 group-hover:underline-offset-2">
           {item.title}
         </span>
-        <p className="line-clamp-2 text-[0.78rem] leading-snug text-ink-soft mt-0.5">
+        <p className="line-clamp-2 text-[0.78rem] leading-snug text-studio-muted mt-0.5">
           {item.note}
         </p>
       </div>
@@ -160,22 +160,22 @@ function CinemaPlayer({
   }, [item.id]);
 
   return (
-    <div className="border-3 border-ink bg-ink text-paper shadow-paste">
+    <div className="border border-studio-ink bg-studio-ink text-studio-paper">
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         Now screening {item.title}
       </p>
 
       {/* Cinema Marquee Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-3 border-danfo bg-danfo px-4 py-2.5 text-ink">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-danfo bg-studio-spot px-4 py-2.5 text-studio-ink">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-ink motion-safe:animate-ping" />
+          <span className="h-2 w-2 rounded-full bg-studio-ink motion-safe:animate-ping" />
           <p className="font-mono text-[0.72rem] font-bold tracking-[0.12em] uppercase">
             LAGOS OUTDOOR CINEMA · PROJECTION BOOTH
           </p>
         </div>
         <div className="flex items-center gap-3">
           <span
-            className="border border-ink px-1.5 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-wider"
+            className="border border-studio-ink px-1.5 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-wider"
             style={{ backgroundColor: chrome.bg, color: chrome.fg }}
           >
             {era.title}
@@ -184,7 +184,7 @@ function CinemaPlayer({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="border-2 border-ink bg-ink px-3 py-1 font-mono text-[0.68rem] font-bold tracking-[0.08em] uppercase text-danfo hover:bg-paper hover:text-ink shadow-print transition-colors"
+            className="border border-studio-ink bg-studio-ink px-3 py-1 font-mono text-[0.68rem] font-bold tracking-[0.08em] uppercase text-danfo hover:bg-studio-paper hover:text-studio-ink shadow-print transition-colors"
           >
             Close Booth ✕
           </button>
@@ -204,28 +204,28 @@ function CinemaPlayer({
           />
         </div>
       ) : (
-        <div className="grid aspect-video place-items-center bg-paper-dim px-6 text-center text-sm text-ink-soft">
+        <div className="grid aspect-video place-items-center bg-white px-6 text-center text-sm text-studio-muted">
           Documented in the archive — no stable YouTube embed yet. Nothing is
           hosted here.
         </div>
       )}
 
       {/* Cinema Lobby Film Specs */}
-      <div className="border-t-3 border-danfo bg-paper px-4 py-5 text-ink sm:px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-ink/20 pb-3">
-          <h2 className="font-display text-2xl uppercase leading-none sm:text-3xl text-ink">
+      <div className="border-t border-danfo bg-studio-paper px-4 py-5 text-studio-ink sm:px-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-studio-ink/20 pb-3">
+          <h2 className="font-display text-2xl uppercase leading-none sm:text-3xl text-studio-ink">
             {item.title}
           </h2>
-          <div className="flex items-center gap-3 font-mono text-[0.72rem] font-bold tracking-[0.06em] uppercase text-ink-soft">
+          <div className="flex items-center gap-3 font-mono text-[0.72rem] font-bold tracking-[0.06em] uppercase text-studio-muted">
             <span>RELEASE YEAR: {item.year}</span>
             <span>·</span>
             <span>SOURCE: {item.source}</span>
           </div>
         </div>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-studio-muted">
           {item.note}
         </p>
-        <div className="mt-4 flex items-center justify-between font-mono text-[0.65rem] uppercase tracking-wider text-ink-muted">
+        <div className="mt-4 flex items-center justify-between font-mono text-[0.65rem] uppercase tracking-wider text-studio-muted">
           <span>THIRD-PARTY EMBED · YOUTUBE-NOCOOKIE</span>
           <span className="hidden sm:inline-block">Screened via YouTube · Not hosted here</span>
         </div>
@@ -282,6 +282,15 @@ export default function MediaGrid({
     });
   }, [items, eraFilter, typeFilter, deferredQuery, sort]);
 
+  // Render 24 reels at a time; any filter change starts again from the top.
+  const PAGE = 24;
+  const sig = `${eraFilter}|${typeFilter}|${sort}|${deferredQuery}`;
+  const [limit, setLimit] = useState({ sig, n: PAGE });
+  // A new filter signature resets the stored limit (adjust-state-during-render).
+  if (limit.sig !== sig) setLimit({ sig, n: PAGE });
+  const count = limit.sig === sig ? limit.n : PAGE;
+  const visible = shown.slice(0, count);
+
   const active =
     activeId == null
       ? null
@@ -308,24 +317,24 @@ export default function MediaGrid({
 
   return (
     <div>
-      <div className="mb-8 border-3 border-ink bg-white shadow-paste-sm">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b-3 border-ink bg-ink px-4 py-3 text-paper">
+      <div className="mb-8 border border-studio-ink bg-white">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-studio-ink bg-studio-ink px-4 py-3 text-studio-paper">
           <div>
             <p className="font-mono text-[0.65rem] font-bold tracking-[0.14em] uppercase text-danfo">
               BARIGA CINEMA ARCHIVE · 2010 — PRESENT
             </p>
-            <p className="font-display text-2xl uppercase leading-none sm:text-3xl text-paper">
+            <p className="font-display text-2xl uppercase leading-none sm:text-3xl text-studio-paper">
               Screening Catalog
             </p>
           </div>
-          <p className="font-mono text-[0.72rem] tracking-[0.08em] uppercase text-ink-muted">
+          <p className="font-mono text-[0.72rem] tracking-[0.08em] uppercase text-studio-muted">
             {items.length} clips documented · embeds only
           </p>
         </div>
 
         <div className="flex flex-col gap-5 px-4 py-5 sm:px-5">
           <label className="flex flex-col gap-1.5">
-            <span className="text-[0.72rem] font-bold tracking-[0.04em] uppercase text-ink-soft">
+            <span className="text-[0.72rem] font-bold tracking-[0.04em] uppercase text-studio-muted">
               Search titles, notes & sources
             </span>
             <input
@@ -333,7 +342,7 @@ export default function MediaGrid({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Wo, Motigbana, Phyno, Clarence…"
-              className="border-3 border-ink bg-paper px-3 py-2.5 text-sm outline-none focus:bg-white shadow-print"
+              className="border border-studio-ink bg-studio-paper px-3 py-2.5 text-sm outline-none focus:bg-white shadow-print"
             />
           </label>
 
@@ -360,8 +369,8 @@ export default function MediaGrid({
             ]}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-4">
-            <p className="text-[0.8rem] font-mono tracking-[0.1em] uppercase text-ink-soft">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-studio-ink pt-4">
+            <p className="text-[0.8rem] font-mono tracking-[0.1em] uppercase text-studio-muted">
               Showing {shown.length}{" "}
               {shown.length === 1 ? "clip" : "clips"}
               {query.trim() ? ` for “${query.trim()}”` : null}
@@ -372,7 +381,7 @@ export default function MediaGrid({
               <div
                 role="group"
                 aria-label="Screening view format"
-                className="flex items-center border-2 border-ink bg-white p-0.5 shadow-print"
+                className="flex items-center border border-studio-ink bg-white p-0.5 shadow-print"
               >
                 <button
                   type="button"
@@ -380,8 +389,8 @@ export default function MediaGrid({
                   onClick={() => setViewMode("wall")}
                   className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
                     viewMode === "wall"
-                      ? "bg-danfo text-ink shadow-print"
-                      : "text-ink-soft hover:text-ink"
+                      ? "bg-studio-spot text-studio-ink shadow-print"
+                      : "text-studio-muted hover:text-studio-ink"
                   }`}
                 >
                   <FilmSlate size={15} weight={OV_ICON_WEIGHT} />
@@ -393,8 +402,8 @@ export default function MediaGrid({
                   onClick={() => setViewMode("ledger")}
                   className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
                     viewMode === "ledger"
-                      ? "bg-ink text-paper shadow-print"
-                      : "text-ink-soft hover:text-ink"
+                      ? "bg-studio-ink text-studio-paper shadow-print"
+                      : "text-studio-muted hover:text-studio-ink"
                   }`}
                 >
                   <ListDashes size={15} weight={OV_ICON_WEIGHT} />
@@ -414,10 +423,10 @@ export default function MediaGrid({
                     type="button"
                     aria-pressed={sort === option}
                     onClick={() => setSort(option)}
-                    className={`border-b-3 pb-0.5 ${
+                    className={`border-b pb-0.5 ${
                       sort === option
-                        ? "border-ink text-ink"
-                        : "border-transparent text-ink-soft hover:border-danfo"
+                        ? "border-studio-ink text-studio-ink"
+                        : "border-transparent text-studio-muted hover:border-danfo"
                     }`}
                   >
                     {option} first
@@ -443,7 +452,7 @@ export default function MediaGrid({
         <EmptyState message="Nothing matches those filters — try another era or clear search." />
       ) : viewMode === "wall" ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {shown.map((item) => {
+          {visible.map((item) => {
             const era = erasBySlug.get(item.era);
             if (!era) return null;
             return (
@@ -459,38 +468,38 @@ export default function MediaGrid({
         </div>
       ) : (
         /* Broadcast Ledger Table */
-        <div className="overflow-x-auto border-3 border-ink bg-white shadow-paste-sm">
+        <div className="overflow-x-auto border border-studio-ink bg-white">
           <div className="min-w-[640px]">
-            <div className="grid grid-cols-12 border-b-2 border-ink bg-paper-dim px-4 py-2.5 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-ink-muted">
+            <div className="grid grid-cols-12 border-b-2 border-studio-ink bg-white px-4 py-2.5 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-studio-muted">
               <span className="col-span-2">Year</span>
               <span className="col-span-5">Title & Context</span>
               <span className="col-span-2">Type</span>
               <span className="col-span-2">Source</span>
               <span className="col-span-1 text-right">Action</span>
             </div>
-            <div className="divide-y border-ink/15">
-              {shown.map((item) => {
+            <div className="divide-y border-studio-ink/15">
+              {visible.map((item) => {
                 const isSelected = active?.id === item.id;
                 return (
                   <div
                     key={item.id}
                     className={`grid grid-cols-12 items-center px-4 py-3 text-sm transition-colors ${
-                      isSelected ? "bg-[#FFF9E6]" : "hover:bg-paper-dim/40"
+                      isSelected ? "bg-[#FFF9E6]" : "hover:bg-white/40"
                     }`}
                   >
-                    <span className="col-span-2 font-mono text-xs font-bold text-ink-soft">
+                    <span className="col-span-2 font-mono text-xs font-bold text-studio-muted">
                       {item.year}
                     </span>
                     <div className="col-span-5 pr-4">
-                      <span className="font-display text-base text-ink block leading-snug">
+                      <span className="font-display text-base text-studio-ink block leading-snug">
                         {item.title}
                       </span>
-                      <span className="text-xs text-ink-muted line-clamp-1">{item.note}</span>
+                      <span className="text-xs text-studio-muted line-clamp-1">{item.note}</span>
                     </div>
-                    <span className="col-span-2 text-xs font-semibold text-ink-soft">
+                    <span className="col-span-2 text-xs font-semibold text-studio-muted">
                       {TYPE_LABEL[item.type]}
                     </span>
-                    <span className="col-span-2 font-mono text-xs text-ink-muted">
+                    <span className="col-span-2 font-mono text-xs text-studio-muted">
                       {item.source}
                     </span>
                     <div className="col-span-1 text-right">
@@ -499,10 +508,10 @@ export default function MediaGrid({
                         onClick={() => selectItem(item.id)}
                         aria-pressed={isSelected}
                         aria-label={`${isSelected ? "Close screening for" : "Screen"} ${item.title}`}
-                        className={`border-2 border-ink px-2.5 py-1 text-xs font-bold uppercase tracking-wider shadow-print ${
+                        className={`border border-studio-ink px-2.5 py-1 text-xs font-bold uppercase tracking-wider shadow-print ${
                           isSelected
-                            ? "bg-ink text-danfo"
-                            : "bg-danfo text-ink hover:bg-ink hover:text-danfo"
+                            ? "bg-studio-ink text-danfo"
+                            : "bg-studio-spot text-studio-ink hover:bg-studio-ink hover:text-danfo"
                         }`}
                       >
                         {isSelected ? "Active" : "Screen"}
@@ -515,6 +524,20 @@ export default function MediaGrid({
           </div>
         </div>
       )}
+      {shown.length > count ? (
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLimit({ sig, n: count + PAGE })}
+            className="min-h-11 border-2 border-studio-ink bg-white px-6 font-mono text-xs font-bold uppercase tracking-wider transition-colors hover:bg-studio-ink hover:text-studio-paper"
+          >
+            Show {Math.min(PAGE, shown.length - count)} more
+          </button>
+          <p className="font-mono text-xs text-studio-muted">
+            {count} of {shown.length}
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

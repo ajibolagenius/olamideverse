@@ -12,8 +12,8 @@ export default function StampBoard({
   currentStreak?: number;
 }) {
   return (
-    <div className="ov-paste-up border-3 border-ink bg-white p-5 shadow-paste">
-      <div className="mb-5 flex flex-wrap items-center gap-6 border-b-2 border-ink pb-4">
+    <div className="border border-studio-ink bg-white p-5">
+      <div className="mb-5 flex flex-wrap items-center gap-6 border-b-2 border-studio-ink pb-4">
         {typeof currentStreak === "number" ? (
           <p className="ov-icon-inline text-sm">
             <Fire
@@ -23,13 +23,13 @@ export default function StampBoard({
               aria-hidden
             />
             <b className="font-display text-2xl tabular-nums">{currentStreak}</b>
-            <span className="text-ink-soft">
+            <span className="text-studio-muted">
               day{currentStreak === 1 ? "" : "s"} in a row
             </span>
           </p>
         ) : null}
-        <p className="text-xs tracking-[0.05em] uppercase text-ink-soft">
-          Best streak: <b className="text-ink">{stats.longestStreak}</b>{" "}
+        <p className="text-xs tracking-[0.05em] uppercase text-studio-muted">
+          Best streak: <b className="text-studio-ink">{stats.longestStreak}</b>{" "}
           day{stats.longestStreak === 1 ? "" : "s"}
         </p>
       </div>
@@ -44,8 +44,8 @@ export default function StampBoard({
               aria-describedby={descId}
               className={`-rotate-1 border-2 px-3 py-3 text-center transition-colors even:rotate-1 ${
                 earned
-                  ? "border-ink bg-danfo-tint shadow-paste-sm"
-                  : "border-dashed border-ink-soft text-ink-soft opacity-60"
+                  ? "border-studio-ink bg-white"
+                  : "border-dashed border-studio-ink-soft text-studio-muted opacity-60"
               }`}
             >
               <SealCheck

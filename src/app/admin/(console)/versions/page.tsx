@@ -36,8 +36,8 @@ export default async function AdminVersionsPage({
       ) : (
         <AdminTable headers={["When", "Entity", "Summary", ""]}>
           {data.map((row) => (
-            <tr key={row.id} className="hover:bg-paper">
-              <td className="px-3 py-2 text-xs text-ink-soft">
+            <tr key={row.id} className="hover:bg-studio-paper">
+              <td className="px-3 py-2 text-xs text-studio-muted">
                 {new Date(row.created_at).toLocaleString()}
               </td>
               <td className="px-3 py-2 font-mono text-xs">

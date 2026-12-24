@@ -26,7 +26,7 @@ export default function SavedList() {
         return (
           <li
             key={item.href}
-            className="flex items-center justify-between gap-3 border-3 border-ink bg-white p-4 shadow-paste-sm"
+            className="flex items-center justify-between gap-3 border border-studio-ink bg-white p-4"
           >
             <Link href={item.href} className="ov-icon-inline min-w-0 flex-1">
               <Icon className="ov-icon shrink-0" size={18} weight={OV_ICON_WEIGHT} aria-hidden />
@@ -34,7 +34,7 @@ export default function SavedList() {
                 <span className="block truncate font-display text-lg leading-tight">
                   {item.title}
                 </span>
-                <span className="block truncate text-xs tracking-[0.04em] uppercase text-ink-soft">
+                <span className="block truncate text-xs tracking-[0.04em] uppercase text-studio-muted">
                   {item.subtitle}
                 </span>
               </span>

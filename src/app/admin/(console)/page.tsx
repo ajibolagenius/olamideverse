@@ -83,9 +83,9 @@ export default async function AdminDashboardPage() {
           <Link
             key={card.label}
             href={card.href}
-            className="border-2 border-ink bg-white p-4 shadow-[4px_4px_0_#181410] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#181410]"
+            className="border border-studio-ink bg-white p-4 transition-colors hover:border-studio-spot hover:bg-studio-paper"
           >
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-ink-soft">
+            <p className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-studio-muted">
               {card.label}
             </p>
             <p className="mt-2 font-display text-4xl">{card.count}</p>
@@ -94,7 +94,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       <section className="mb-8 grid gap-4 lg:grid-cols-2">
-        <div className="border-2 border-ink bg-white p-4">
+        <div className="border border-studio-ink bg-white p-4">
           <h2 className="mb-3 font-display text-xl uppercase">Launch checklist</h2>
           <ul className="space-y-2 text-sm">
             {health.checklist.map((item) => (
@@ -109,7 +109,7 @@ export default async function AdminDashboardPage() {
             ))}
           </ul>
         </div>
-        <div className="border-2 border-ink bg-white p-4">
+        <div className="border border-studio-ink bg-white p-4">
           <h2 className="mb-3 font-display text-xl uppercase">Content health</h2>
           <ul className="space-y-2 text-sm">
             <li>
@@ -140,7 +140,7 @@ export default async function AdminDashboardPage() {
       <section>
         <h2 className="mb-3 font-display text-xl uppercase">Recent activity</h2>
         {audit.data?.length ? (
-          <ul className="divide-y divide-ink/15 border-2 border-ink bg-white">
+          <ul className="divide-y divide-ink/15 border border-studio-ink bg-white">
             {audit.data.map((row) => (
               <li
                 key={row.id}
@@ -150,14 +150,14 @@ export default async function AdminDashboardPage() {
                 <span className="font-medium">
                   {row.summary || `${row.entity_type}:${row.entity_id}`}
                 </span>
-                <span className="ml-auto text-xs text-ink-soft">
+                <span className="ml-auto text-xs text-studio-muted">
                   {new Date(row.created_at).toLocaleString()}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="border-2 border-dashed border-ink/30 bg-white px-4 py-8 text-center text-sm text-ink-soft">
+          <p className="border-2 border-dashed border-studio-ink/30 bg-white px-4 py-8 text-center text-sm text-studio-muted">
             No audit events yet.
           </p>
         )}

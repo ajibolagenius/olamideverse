@@ -34,13 +34,13 @@ export default async function AdminTakedownsPage({
       ) : (
         <AdminTable headers={["When", "Requester", "Target", "Status", "Update"]}>
           {data.map((row) => (
-            <tr key={row.id} className="align-top hover:bg-paper">
-              <td className="px-3 py-2 text-xs text-ink-soft">
+            <tr key={row.id} className="align-top hover:bg-studio-paper">
+              <td className="px-3 py-2 text-xs text-studio-muted">
                 {new Date(row.created_at).toLocaleDateString()}
               </td>
               <td className="px-3 py-2 text-sm">
                 <div className="font-semibold">{row.requester || "—"}</div>
-                <div className="text-xs text-ink-soft">{row.contact}</div>
+                <div className="text-xs text-studio-muted">{row.contact}</div>
               </td>
               <td className="px-3 py-2 text-xs">
                 {row.target_type}: {row.target_ref}
@@ -57,7 +57,7 @@ export default async function AdminTakedownsPage({
                   <select
                     name="status"
                     defaultValue={row.status}
-                    className="border border-ink px-1 py-0.5 text-xs"
+                    className="border border-studio-ink px-1 py-0.5 text-xs"
                   >
                     <option value="open">open</option>
                     <option value="actioned">actioned</option>
@@ -78,7 +78,7 @@ export default async function AdminTakedownsPage({
       )}
 
       <h2 className="mt-10 mb-3 font-display text-xl uppercase">Log request</h2>
-      <form action={saveTakedown} className="space-y-3 border-2 border-ink bg-white p-4">
+      <form action={saveTakedown} className="space-y-3 border border-studio-ink bg-white p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Requester" name="requester" />
           <Field label="Contact" name="contact" />
@@ -100,7 +100,7 @@ export default async function AdminTakedownsPage({
         <input type="hidden" name="status" value="open" />
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase"
         >
           Create
         </button>

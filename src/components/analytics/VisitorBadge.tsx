@@ -1,8 +1,6 @@
 "use client";
 
-import { Eye } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { OV_ICON_WEIGHT } from "@/lib/icons";
 
 function formatCount(n: number) {
   if (n < 1000) return String(n);
@@ -12,7 +10,7 @@ function formatCount(n: number) {
 }
 
 /**
- * Paste-up style visitor counter for the site footer.
+ * Small inline visitor count for the footer bottom line.
  * Counts unique browsers (cookie), not pageviews. Fetched client-side so
  * static pages stay static and the count stays fresh.
  */
@@ -40,19 +38,8 @@ export default function VisitorBadge() {
       : `${visitors.toLocaleString()} unique visitors`;
 
   return (
-    <div
-      className="ov-visitor-badge inline-flex shrink-0 items-center gap-2 border-3 border-danfo bg-[#221c16] px-3 py-1.5 text-paper shadow-[3px_3px_0_#F5B301]"
-      title={label}
-      aria-label={label}
-      aria-live="polite"
-    >
-      <Eye className="ov-icon text-danfo" size={16} weight={OV_ICON_WEIGHT} aria-hidden />
-      <span className="font-display text-lg leading-none tracking-wide text-danfo">
-        {visitors === null ? "—" : formatCount(visitors)}
-      </span>
-      <span className="text-[0.65rem] font-semibold tracking-[0.12em] uppercase text-ink-muted">
-        visitors
-      </span>
-    </div>
+    <span title={label} aria-label={label} aria-live="polite">
+      <b className="font-normal text-danfo">{visitors === null ? "—" : formatCount(visitors)}</b> visitors
+    </span>
   );
 }

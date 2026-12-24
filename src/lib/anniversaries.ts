@@ -114,7 +114,7 @@ export function buildAnniversaries(albums: Album[], eras: Era[]): Anniversary[] 
 /** Non-leap-year cumulative day-of-year — good enough for a "nearest" heuristic. */
 const CUMULATIVE_DAYS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 
-function dayOfYear(month: number, day: number): number {
+export function dayOfYear(month: number, day: number): number {
   return CUMULATIVE_DAYS[month - 1] + day;
 }
 
@@ -143,4 +143,24 @@ export function getOnThisDay(anniversaries: Anniversary[], today: Date): OnThisD
   }
 
   return best ? { kind: "nearest", item: best.item, distanceDays: best.distance } : { kind: "none" };
+}
+
+/**
+ * Next `n` anniversaries strictly after today (UTC calendar days, leap years
+ * counted), soonest first. `year` is the calendar year of that next occurrence.
+ * A 29 February anniversary falls on 1 March in non-leap years.
+ */
+export function getUpcoming(anniversaries: Anniversary[], today: Date, n: number) {
+  const DAY = 86_400_000;
+  const y = today.getUTCFullYear();
+  const t = Date.UTC(y, today.getUTCMonth(), today.getUTCDate());
+  return anniversaries
+    .filter((a) => !(a.month === today.getUTCMonth() + 1 && a.day === today.getUTCDate()))
+    .map((item) => {
+      let at = Date.UTC(y, item.month - 1, item.day);
+      if (at <= t) at = Date.UTC(y + 1, item.month - 1, item.day);
+      return { item, inDays: Math.round((at - t) / DAY), year: new Date(at).getUTCFullYear() };
+    })
+    .sort((a, b) => a.inDays - b.inDays)
+    .slice(0, n);
 }

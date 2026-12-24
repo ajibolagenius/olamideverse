@@ -34,7 +34,7 @@ export default async function AdminFavoritesPage() {
       ) : (
         <AdminTable headers={["Target", "Kind", "Label", "Count"]}>
           {rows.map((row) => (
-            <tr key={row.id} className="hover:bg-paper">
+            <tr key={row.id} className="hover:bg-studio-paper">
               <td className="px-3 py-2 font-mono text-xs">{row.id}</td>
               <td className="px-3 py-2 text-xs uppercase">{row.kind}</td>
               <td className="px-3 py-2 text-sm">{row.label}</td>

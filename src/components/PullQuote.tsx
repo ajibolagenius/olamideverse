@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 import { ACCENTS, type AccentName } from "@/lib/accents";
 
-/** Splits `text` on the first occurrence of `highlight`, wrapping it in the ink/danfo span. */
-function withHighlight(text: string, highlight?: string): ReactNode {
+/** Splits `text` on the first occurrence of `highlight`, marking it in the accent. */
+function withHighlight(text: string, highlight: string | undefined, color: string): ReactNode {
   if (!highlight) return text;
   const i = text.indexOf(highlight);
   if (i === -1) return text;
   return (
     <>
       {text.slice(0, i)}
-      <span className="ov-marker-double px-[0.1em] text-ink">{highlight}</span>
+      <span style={{ color }}>{highlight}</span>
       {text.slice(i + highlight.length)}
     </>
   );
@@ -21,38 +21,26 @@ export default function PullQuote({
   highlight,
   cite,
   accent = "oxide",
+  tone = "light",
 }: {
   children?: ReactNode;
   text?: string;
   highlight?: string;
   cite?: string;
   accent?: AccentName;
+  tone?: "light" | "dark";
 }) {
+  const a = ACCENTS[accent];
+  const dark = tone === "dark";
+  // Dark accents are unreadable on ink; light ones on paper — pick the legible stop.
+  const color = dark ? (a.onSolid === "#181410" ? a.solid : a.tint) : a.onSolid === "#181410" ? a.gradient[1] : a.solid;
   return (
-    <figure
-      className="my-10 border-l-5 pl-5"
-      style={{ borderColor: ACCENTS[accent].solid }}
-    >
-      <blockquote className="font-display text-display-md max-w-[26ch] leading-[1.05]">
-        {text ? withHighlight(text, highlight) : children}
+    <figure className="my-6 border-l-2 pl-5 sm:pl-8" style={{ borderColor: color }}>
+      <blockquote className="max-w-[24ch] font-display text-[clamp(2rem,5vw,3.75rem)] uppercase leading-[0.95]">
+        {text ? withHighlight(text, highlight, color) : children}
       </blockquote>
-      <svg
-        className="mt-2.5 h-2 w-28 max-w-full opacity-85"
-        style={{ color: ACCENTS[accent].solid }}
-        viewBox="0 0 200 12"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <path
-          d="M2 8C50 2 150 10 198 4"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-      </svg>
       {cite ? (
-        <figcaption className="mt-2 text-xs tracking-[0.05em] uppercase text-ink-soft">
+        <figcaption className={`mt-4 font-mono text-xs uppercase tracking-[0.14em] ${dark ? "text-studio-paper/60" : "text-studio-muted"}`}>
           {cite}
         </figcaption>
       ) : null}

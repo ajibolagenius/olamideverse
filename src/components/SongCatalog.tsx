@@ -3,6 +3,7 @@
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import FloatingCallout from "@/components/ui/FloatingCallout";
 import EmptyState from "./EmptyState";
 import FilterChips from "./FilterChips";
 import { usePlayer } from "@/components/player/PlayerDock";
@@ -30,9 +31,11 @@ const TYPE_FILTER_OPTIONS = [
 ];
 
 function statusClass(status: SongStatus): string {
-  if (status === "verified") return "border-ink bg-danfo text-ink shadow-print";
-  if (status === "documented") return "border-ink bg-white text-ink";
-  return "border-ink-soft bg-paper-dim text-ink-soft";
+  if (status === "verified") {
+    return "border-studio-ink bg-studio-spot text-studio-ink";
+  }
+  if (status === "documented") return "border-studio-ink bg-white text-studio-ink";
+  return "border-studio-ink/30 bg-studio-paper text-studio-muted";
 }
 
 /** Only the URL reader suspends; the catalogue still prerenders. */
@@ -46,11 +49,11 @@ function SongQuerySync({ onQuery }: { onQuery: (query: string) => void }) {
 function ChartPositions({ positions }: { positions: Song["chartPositions"] }) {
   if (!positions?.length) return null;
   return (
-    <ul className="mt-2 space-y-1 text-xs leading-relaxed text-ink-soft">
+    <ul className="mt-2 space-y-1 text-xs leading-relaxed text-studio-muted">
       {positions.map((entry, index) => (
         <li key={`${entry.chart}-${entry.asOf}-${index}`}>
           <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-oxide">
+            className="underline underline-offset-2 hover:text-studio-muted">
             {entry.kind === "peak" ? "Peak" : entry.kind === "debut" ? "Debut" : "Weekly position"}
             {` #${entry.position} · ${entry.chart} · ${entry.territory}`}
           </a>
@@ -72,7 +75,7 @@ export default function SongCatalog({
   const [typeFilter, setTypeFilter] = useState("all");
   const [eraFilter, setEraFilter] = useState("all");
   const [sort, setSort] = useState<"oldest" | "newest">("oldest");
-  const [viewMode, setViewMode] = useState<"dossier" | "table">("dossier");
+  const [viewMode, setViewMode] = useState<"dossier" | "table">("table");
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
 
@@ -109,6 +112,15 @@ export default function SongCatalog({
     });
   }, [songs, typeFilter, eraFilter, deferredQuery, sort]);
 
+  // Render 60 rows at a time; any filter change starts again from the top.
+  const PAGE = 60;
+  const sig = `${typeFilter}|${eraFilter}|${sort}|${deferredQuery}`;
+  const [limit, setLimit] = useState({ sig, n: PAGE });
+  // A new filter signature resets the stored limit (adjust-state-during-render).
+  if (limit.sig !== sig) setLimit({ sig, n: PAGE });
+  const count = limit.sig === sig ? limit.n : PAGE;
+  const visible = shown.slice(0, count);
+
   const activeId = player.track?.id ?? null;
 
   /**
@@ -134,7 +146,7 @@ export default function SongCatalog({
       <Suspense fallback={null}>
         <SongQuerySync onQuery={setQuery} />
       </Suspense>
-      <div className="mb-6 flex flex-col gap-5 border-b-2 border-ink/20 pb-6">
+      <div className="mb-6 flex flex-col gap-5 border-b-2 border-studio-ink/20 pb-6">
         <FilterChips
           label="Filter by type"
           value={typeFilter}
@@ -152,7 +164,7 @@ export default function SongCatalog({
         />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <label className="flex min-w-[16rem] flex-1 flex-col gap-1.5">
-            <span className="text-[0.72rem] font-bold tracking-[0.04em] uppercase text-ink-soft">
+            <span className="text-[0.72rem] font-bold tracking-[0.04em] uppercase text-studio-muted">
               Search titles & credits
             </span>
             <input
@@ -160,7 +172,7 @@ export default function SongCatalog({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Eni Duro, Konga, Otis…"
-              className="border-3 border-ink bg-white px-3 py-2 text-sm outline-none focus:bg-paper-dim shadow-print"
+              className="border border-studio-ink bg-white px-3 py-2 text-sm text-studio-ink outline-none focus:border-[var(--color-spot)] focus:bg-[#FAF8F3]"
             />
           </label>
 
@@ -171,33 +183,33 @@ export default function SongCatalog({
               data-tour="dossier-switcher"
               id="ov-dossier-switcher"
               aria-label="Catalogue view format"
-              className="flex items-center border-2 border-ink bg-white p-0.5 shadow-print"
+              className="flex items-center border border-studio-ink bg-white p-0.5"
             >
               <button
                 type="button"
                 aria-pressed={viewMode === "dossier"}
                 onClick={() => setViewMode("dossier")}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+                className={`flex min-h-10 items-center gap-1.5 px-3 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                   viewMode === "dossier"
-                    ? "bg-danfo text-ink shadow-print"
-                    : "text-ink-soft hover:text-ink"
+                    ? "bg-studio-spot text-studio-ink"
+                    : "text-studio-muted hover:text-studio-ink"
                 }`}
               >
                 <Folder size={15} weight={OV_ICON_WEIGHT} />
-                <span>Dossiers</span>
+                <span>Cards</span>
               </button>
               <button
                 type="button"
                 aria-pressed={viewMode === "table"}
                 onClick={() => setViewMode("table")}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+                className={`flex min-h-10 items-center gap-1.5 px-3 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                   viewMode === "table"
-                    ? "bg-ink text-paper shadow-print"
-                    : "text-ink-soft hover:text-ink"
+                    ? "bg-studio-ink text-studio-paper"
+                    : "text-studio-muted hover:text-studio-ink"
                 }`}
               >
                 <ListDashes size={15} weight={OV_ICON_WEIGHT} />
-                <span>Table</span>
+                <span>List</span>
               </button>
             </div>
 
@@ -205,7 +217,7 @@ export default function SongCatalog({
             <div
               role="group"
               aria-label="Sort order"
-              className="flex gap-3 text-[0.72rem] font-bold tracking-[0.04em] uppercase"
+              className="flex gap-3 font-mono text-[0.72rem] font-bold tracking-[0.06em] uppercase"
             >
               {(["oldest", "newest"] as const).map((option) => (
                 <button
@@ -213,10 +225,10 @@ export default function SongCatalog({
                   type="button"
                   aria-pressed={sort === option}
                   onClick={() => setSort(option)}
-                  className={`border-b-3 pb-0.5 ${
+                  className={`min-h-11 border-b-2 ${
                     sort === option
-                      ? "border-ink text-ink"
-                      : "border-transparent text-ink-soft hover:border-danfo"
+                      ? "border-studio-ink text-studio-ink"
+                      : "border-transparent text-studio-muted hover:border-[var(--color-spot)]"
                   }`}
                 >
                   {option} first
@@ -227,12 +239,9 @@ export default function SongCatalog({
         </div>
       </div>
 
-      <div className="mb-5 flex items-center justify-between font-mono text-[0.78rem] uppercase tracking-wider text-ink-soft">
+      <div className="mb-5 flex items-center justify-between font-mono text-[0.78rem] uppercase tracking-wider text-studio-muted">
         <span>
-          Showing {shown.length} {shown.length === 1 ? "entry" : "entries"}
-        </span>
-        <span className="hidden sm:inline-block">
-          {viewMode === "dossier" ? "Manila Dossier Folder View" : "Ledger Table View"}
+          Showing {visible.length} of {shown.length} matching {shown.length === 1 ? "entry" : "entries"}
         </span>
       </div>
 
@@ -240,9 +249,9 @@ export default function SongCatalog({
         {shown.length === 0 ? (
           <EmptyState message="Nothing matches those filters — try another era or clear search." />
         ) : viewMode === "dossier" ? (
-          /* Manila Archival Folder Dossier Grid */
+          /* Card grid */
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((song) => {
+            {visible.map((song) => {
               const era = erasBySlug.get(song.era);
               const activeRow = activeId === song.id;
               const typeLabel = SONG_TYPE_LABEL[song.type as SongType];
@@ -254,24 +263,24 @@ export default function SongCatalog({
               return (
                 <div
                   key={song.id}
-                  className={`ov-paste-up group relative flex flex-col border-3 border-ink bg-[#FAF8F2] p-4.5 transition-all ${
+                  className={`group relative flex flex-col border bg-white p-4.5 transition-all ${
                     activeRow
-                      ? "bg-white ring-3 ring-danfo shadow-paste"
-                      : "hover:-translate-y-1 hover:shadow-paste-sm"
+                      ? "border-studio-ink ring-2 ring-[var(--color-spot)]"
+                      : "border-studio-ink/22 hover:border-studio-ink"
                   }`}
                 >
-                  {/* Top Manila Folder Tab */}
-                  <div className="mb-3 flex items-center justify-between border-b-2 border-ink/20 pb-2.5">
+                  {/* Card tab */}
+                  <div className="mb-3 flex items-center justify-between border-b-2 border-studio-ink/20 pb-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[0.62rem] font-bold uppercase tracking-wider text-ink-muted">
+                      <span className="font-mono text-[0.62rem] font-bold uppercase tracking-wider text-studio-muted">
                         REC · #{song.year}-{String(seq).padStart(3, "0")}
                       </span>
-                      <span className="border border-ink/20 bg-white px-1 py-0.2 font-mono text-[0.58rem] font-bold uppercase text-ink-soft">
+                      <span className="border border-studio-ink/20 bg-white px-1 py-0.2 font-mono text-[0.58rem] font-bold uppercase text-studio-muted">
                         {typeLabel}
                       </span>
                     </div>
                     <span
-                      className="border border-ink/40 px-1.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider"
+                      className="border border-studio-ink/40 px-1.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider"
                       style={{ backgroundColor: chrome.bg, color: chrome.fg }}
                     >
                       {era?.title}
@@ -281,28 +290,28 @@ export default function SongCatalog({
                   {/* Main Song Heading & Details */}
                   <div className="flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-display text-lg uppercase tracking-tight text-ink group-hover:underline group-hover:decoration-danfo group-hover:decoration-2 group-hover:underline-offset-2">
+                      <h3 className="font-display text-lg uppercase tracking-tight text-studio-ink group-hover:underline group-hover:decoration-danfo group-hover:decoration-2 group-hover:underline-offset-2">
                         {song.title}
                       </h3>
-                      <span className="font-mono text-xs font-bold text-ink-soft shrink-0">
+                      <span className="font-mono text-xs font-bold text-studio-muted shrink-0">
                         {song.year}
                       </span>
                     </div>
 
                     {song.alsoSingle ? (
-                      <span className="mt-1 inline-block border border-danfo bg-[#FFF9E6] px-1.5 py-0.2 text-[0.6rem] font-bold uppercase tracking-wider text-ink">
+                      <span className="mt-1 inline-block border border-danfo bg-[#FFF9E6] px-1.5 py-0.2 text-[0.6rem] font-bold uppercase tracking-wider text-studio-ink">
                         Also Single Cut
                       </span>
                     ) : null}
 
                     {song.artists ? (
-                      <p className="mt-1.5 text-xs font-semibold text-ink-soft">
-                        Featuring: <span className="text-ink">{song.artists}</span>
+                      <p className="mt-1.5 text-xs font-semibold text-studio-muted">
+                        Featuring: <span className="text-studio-ink">{song.artists}</span>
                       </p>
                     ) : null}
 
                     {song.note ? (
-                      <p className="mt-2 text-xs leading-relaxed text-ink-soft line-clamp-3">
+                      <p className="mt-2 text-xs leading-relaxed text-studio-muted line-clamp-3">
                         {song.note}
                       </p>
                     ) : null}
@@ -310,20 +319,39 @@ export default function SongCatalog({
                   </div>
 
                   {/* Footer Bar: Confidence Seal & Actions */}
-                  <div className="mt-4 flex items-center justify-between border-t-2 border-ink/15 pt-3">
+                  <div className="mt-4 flex items-center justify-between border-t-2 border-studio-ink/15 pt-3">
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`border-2 px-1.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider ${statusClass(
-                          song.status,
-                        )}`}
-                      >
-                        {SONG_STATUS_LABEL[song.status]}
-                      </span>
+                      <FloatingCallout
+                        trigger={
+                          <span
+                            className={`border px-1.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-wider ${statusClass(
+                              song.status,
+                            )}`}
+                          >
+                            {SONG_STATUS_LABEL[song.status]}
+                          </span>
+                        }
+                        triggerLabel={`Explain ${SONG_STATUS_LABEL[song.status]} status for ${song.title}`}
+                        kicker={`CONFIDENCE TIER · ${SONG_STATUS_LABEL[song.status].toUpperCase()}`}
+                        title={
+                          song.status === "verified"
+                            ? "Verified Third-Party Embed"
+                            : song.status === "documented"
+                              ? "Cited Press / Store Release"
+                              : "Oral History & Fan Lore"
+                        }
+                        body={
+                          song.source
+                            ? `Source note: ${song.source}`
+                            : "Verified recordings pair a working embed ID with primary release documentation."
+                        }
+                        theme="carbon"
+                      />
 
                       {song.albumSlug ? (
                         <Link
                           href={`/albums/${song.albumSlug}`}
-                          className="text-[0.65rem] font-bold uppercase tracking-wider underline hover:text-oxide"
+                          className="font-mono text-[0.65rem] font-bold uppercase tracking-wider underline hover:text-[var(--color-spot-on-light)]"
                         >
                           View Album →
                         </Link>
@@ -335,10 +363,10 @@ export default function SongCatalog({
                         type="button"
                         onClick={() => selectSong(song.id)}
                         aria-label={`Play embed for ${song.title}`}
-                        className={`flex items-center gap-1.5 border-2 border-ink px-2.5 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+                        className={`flex items-center gap-1.5 border border-studio-ink px-2.5 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
                           activeRow
-                            ? "bg-ink text-danfo shadow-print"
-                            : "bg-danfo text-ink hover:bg-ink hover:text-danfo shadow-print"
+                            ? "bg-studio-ink text-studio-spot "
+                            : "bg-studio-spot text-studio-ink hover:bg-studio-ink hover:text-studio-spot "
                         }`}
                       >
                         <Play size={12} weight="fill" />
@@ -346,7 +374,7 @@ export default function SongCatalog({
                       </button>
                     ) : (
                       <span
-                        className="border border-dashed border-ink/30 px-2 py-0.5 font-mono text-[0.62rem] text-ink-muted uppercase"
+                        className="border border-dashed border-studio-ink/30 px-2 py-0.5 font-mono text-[0.62rem] text-studio-muted uppercase"
                         title="Archival record without active embed"
                       >
                         No Embed
@@ -359,16 +387,16 @@ export default function SongCatalog({
           </div>
         ) : (
           /* Ledger Table View */
-          <ol className="border-t-3 border-ink">
-            {shown.map((song) => {
+          <ol className="border-t border-studio-ink">
+            {visible.map((song) => {
               const era = erasBySlug.get(song.era);
               const activeRow = activeId === song.id;
               const typeLabel = SONG_TYPE_LABEL[song.type as SongType];
               return (
                 <li
                   key={song.id}
-                  className={`border-b-2 border-ink px-2 py-2.5 transition-colors sm:px-3 ${
-                    activeRow ? "bg-white" : "hover:bg-paper-dim"
+                  className={`border-b border-studio-ink/15 px-2 py-2 transition-colors sm:px-3 ${
+                    activeRow ? "bg-white" : "hover:bg-white"
                   }`}
                 >
                   <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap sm:items-center">
@@ -378,19 +406,19 @@ export default function SongCatalog({
                       aria-pressed={activeRow}
                       className="flex min-w-0 flex-1 flex-col gap-1 py-0.5 text-left sm:flex-row sm:items-baseline sm:gap-4"
                     >
-                      <span className="w-12 shrink-0 font-display text-lg text-ink-soft tabular-nums">
+                      <span className="w-12 shrink-0 font-display text-lg text-studio-muted tabular-nums">
                         {song.year}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold leading-snug">
                           {song.title}
                           {song.alsoSingle ? (
-                            <span className="ml-2 text-[0.65rem] font-bold tracking-[0.06em] uppercase text-danfo">
+                            <span className="ml-2 text-[0.65rem] font-bold tracking-[0.06em] uppercase text-studio-spot">
                               also single
                             </span>
                           ) : null}
                         </span>
-                        <span className="mt-0.5 block text-xs tracking-[0.04em] uppercase text-ink-soft">
+                        <span className="mt-0.5 block text-xs tracking-[0.04em] uppercase text-studio-muted">
                           {[
                             typeLabel,
                             song.artists,
@@ -415,7 +443,7 @@ export default function SongCatalog({
                     {song.albumSlug ? (
                       <Link
                         href={`/albums/${song.albumSlug}`}
-                        className="shrink-0 text-[0.7rem] font-bold tracking-[0.04em] uppercase underline decoration-2 underline-offset-2 hover:text-oxide"
+                        className="shrink-0 text-[0.7rem] font-bold tracking-[0.04em] uppercase underline decoration-2 underline-offset-2 hover:text-studio-muted"
                       >
                         Album
                       </Link>
@@ -426,14 +454,14 @@ export default function SongCatalog({
                         type="button"
                         onClick={() => selectSong(song.id)}
                         aria-label={`Play embed for ${song.title}`}
-                        className="grid size-8 shrink-0 place-items-center border-2 border-ink bg-danfo hover:bg-ink hover:text-danfo transition-colors shadow-print"
+                        className={`grid size-11 shrink-0 place-items-center border-2 border-studio-ink transition-colors active:scale-95 motion-reduce:transform-none ${activeRow ? "bg-studio-spot" : "bg-white hover:bg-studio-ink hover:text-studio-paper"}`}
                       >
                         <Play size={12} weight="fill" />
                       </button>
                     ) : (
                       <span
                         aria-hidden
-                        className="grid size-8 shrink-0 place-items-center border-2 border-dashed border-ink-soft text-[0.6rem] font-bold uppercase text-ink-soft"
+                        className="grid size-11 shrink-0 place-items-center border border-dashed border-studio-ink/30 text-[0.6rem] font-bold uppercase text-studio-muted"
                         title="No embed yet"
                       >
                         —
@@ -446,6 +474,20 @@ export default function SongCatalog({
             })}
           </ol>
         )}
+        {shown.length > count ? (
+          <div className="mt-8 flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLimit({ sig, n: count + PAGE })}
+              className="min-h-11 border-2 border-studio-ink bg-white px-6 font-mono text-xs font-bold uppercase tracking-wider transition-colors hover:bg-studio-ink hover:text-studio-paper"
+            >
+              Show {Math.min(PAGE, shown.length - count)} more
+            </button>
+            <p className="font-mono text-xs text-studio-muted">
+              {count} of {shown.length}
+            </p>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -25,7 +25,7 @@ export default async function AdminMediaPage() {
 
       {!data?.length ? (
         <EmptyState>
-          No media items. Run <code className="text-ink">npm run seed:cms</code>.
+          No media items. Run <code className="text-studio-ink">npm run seed:cms</code>.
         </EmptyState>
       ) : (
         <AdminTable headers={["Year", "Title", "Type", "Era", "YT", "Status", ""]}>
@@ -38,11 +38,11 @@ export default async function AdminMediaPage() {
               youtubeId?: string | null;
             };
             return (
-              <tr key={row.id} className="hover:bg-paper">
+              <tr key={row.id} className="hover:bg-studio-paper">
                 <td className="px-3 py-2">{d.year ?? "—"}</td>
                 <td className="px-3 py-2 font-semibold">{d.title ?? row.id}</td>
                 <td className="px-3 py-2">{d.type ?? "—"}</td>
-                <td className="px-3 py-2 text-ink-soft">{d.era ?? "—"}</td>
+                <td className="px-3 py-2 text-studio-muted">{d.era ?? "—"}</td>
                 <td className="px-3 py-2">{d.youtubeId ? "✓" : "—"}</td>
                 <td className="px-3 py-2">
                   <StatusBadge status={row.status} />

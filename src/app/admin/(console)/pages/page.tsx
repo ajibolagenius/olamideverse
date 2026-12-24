@@ -17,18 +17,18 @@ export default async function AdminPagesIndex() {
       />
       {!data?.length ? (
         <EmptyState>
-          No CMS pages yet. Seed with <code className="text-ink">npm run seed:cms</code>.
+          No CMS pages yet. Seed with <code className="text-studio-ink">npm run seed:cms</code>.
         </EmptyState>
       ) : (
         <AdminTable headers={["Key", "Title", "Status", "Updated", ""]}>
           {data.map((row) => (
-            <tr key={row.key} className="hover:bg-paper">
+            <tr key={row.key} className="hover:bg-studio-paper">
               <td className="px-3 py-2 font-mono text-xs">{row.key}</td>
               <td className="px-3 py-2 font-semibold">{row.title}</td>
               <td className="px-3 py-2">
                 <StatusBadge status={row.status} />
               </td>
-              <td className="px-3 py-2 text-xs text-ink-soft">
+              <td className="px-3 py-2 text-xs text-studio-muted">
                 {new Date(row.updated_at).toLocaleDateString()}
               </td>
               <td className="px-3 py-2 text-right">

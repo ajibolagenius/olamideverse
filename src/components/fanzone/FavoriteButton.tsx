@@ -80,12 +80,12 @@ export default function FavoriteButton({
         onClick={handleClick}
         disabled={pending}
         aria-pressed={favorited}
-        className={`inline-flex items-center gap-1.5 border-2 border-ink px-2.5 py-1.5 text-[0.7rem] font-bold tracking-[0.05em] uppercase transition-colors disabled:opacity-60 ${
+        className={`inline-flex items-center gap-1.5 border border-studio-ink px-2.5 py-1.5 text-[0.7rem] font-bold tracking-[0.05em] uppercase transition-colors disabled:opacity-60 ${
           favorited
-            ? "bg-danfo shadow-paste-sm"
+            ? "bg-studio-spot"
             : tone === "ink"
-              ? "bg-paper text-ink hover:bg-danfo"
-              : "bg-white hover:bg-danfo-tint"
+              ? "bg-studio-paper text-studio-ink hover:bg-studio-spot"
+              : "bg-white hover:bg-white"
         }`}
       >
         <Heart

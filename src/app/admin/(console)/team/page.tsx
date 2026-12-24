@@ -38,7 +38,7 @@ export default async function AdminTeamPage({
       ) : (
         <AdminTable headers={["Email", "Name", "Role", "Disabled", ""]}>
           {data.map((row) => (
-            <tr key={row.user_id} className="hover:bg-paper">
+            <tr key={row.user_id} className="hover:bg-studio-paper">
               <td className="px-3 py-2 font-semibold">{row.email}</td>
               <td className="px-3 py-2">{row.display_name ?? "—"}</td>
               <td className="px-3 py-2 uppercase text-xs">{row.role}</td>
@@ -50,7 +50,7 @@ export default async function AdminTeamPage({
                     <select
                       name="role"
                       defaultValue={row.role}
-                      className="border border-ink bg-paper px-2 py-1 text-xs"
+                      className="border border-studio-ink bg-studio-paper px-2 py-1 text-xs"
                     >
                       <option value="owner">owner</option>
                       <option value="editor">editor</option>
@@ -67,7 +67,7 @@ export default async function AdminTeamPage({
                     </label>
                     <button
                       type="submit"
-                      className="border border-ink bg-danfo px-2 py-1 text-[0.65rem] font-bold uppercase"
+                      className="border border-studio-ink bg-studio-spot px-2 py-1 text-[0.65rem] font-bold uppercase"
                     >
                       Update
                     </button>
@@ -86,7 +86,7 @@ export default async function AdminTeamPage({
           <h2 className="mt-10 mb-3 font-display text-xl uppercase">Invite admin</h2>
           <form
             action={inviteAdmin}
-            className="space-y-4 border-2 border-ink bg-white p-4 sm:p-6"
+            className="space-y-4 border border-studio-ink bg-white p-4 sm:p-6"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Email" name="email" type="email" required />
@@ -112,7 +112,7 @@ export default async function AdminTeamPage({
             </div>
             <button
               type="submit"
-              className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase tracking-wide"
+              className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase tracking-wide"
             >
               Create admin
             </button>

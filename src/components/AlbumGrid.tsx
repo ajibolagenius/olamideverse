@@ -37,8 +37,7 @@ export default function AlbumGrid({
 
   return (
     <div>
-      {/* View Switcher & Filter Toolbar */}
-      <div className="mb-8 flex flex-col gap-5 border-b-2 border-ink/20 pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-5 border-b border-studio-ink/20 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <FilterChips
           label="Filter by era"
           value={eraFilter}
@@ -56,16 +55,16 @@ export default function AlbumGrid({
             data-tour="crate-switcher"
             id="ov-crate-switcher"
             aria-label="View format"
-            className="flex items-center border-2 border-ink bg-white p-0.5 shadow-print"
+            className="flex items-center border border-studio-ink bg-white p-0.5"
           >
             <button
               type="button"
               aria-pressed={viewMode === "cards"}
               onClick={() => setViewMode("cards")}
-              className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`flex min-h-10 items-center gap-1.5 px-3 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                 viewMode === "cards"
-                  ? "bg-ink text-paper shadow-print"
-                  : "text-ink-soft hover:text-ink"
+                  ? "bg-studio-ink text-studio-paper"
+                  : "text-studio-muted hover:text-studio-ink"
               }`}
             >
               <SquaresFour size={15} weight={OV_ICON_WEIGHT} />
@@ -75,14 +74,14 @@ export default function AlbumGrid({
               type="button"
               aria-pressed={viewMode === "crate"}
               onClick={() => setViewMode("crate")}
-              className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`flex min-h-10 items-center gap-1.5 px-3 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                 viewMode === "crate"
-                  ? "bg-danfo text-ink shadow-print"
-                  : "text-ink-soft hover:text-ink"
+                  ? "bg-studio-spot text-studio-ink"
+                  : "text-studio-muted hover:text-studio-ink"
               }`}
             >
               <Disc size={15} weight={OV_ICON_WEIGHT} />
-              <span>Vinyl Crate</span>
+              <span>Crate</span>
             </button>
           </div>
 
@@ -90,7 +89,7 @@ export default function AlbumGrid({
           <div
             role="group"
             aria-label="Sort order"
-            className="flex gap-3 text-[0.72rem] font-bold tracking-[0.04em] uppercase"
+            className="flex gap-3 font-mono text-[0.72rem] font-bold tracking-[0.06em] uppercase"
           >
             {(["newest", "oldest"] as const).map((option) => (
               <button
@@ -98,10 +97,10 @@ export default function AlbumGrid({
                 type="button"
                 aria-pressed={sort === option}
                 onClick={() => setSort(option)}
-                className={`border-b-3 pb-0.5 ${
+                className={`min-h-11 border-b-2 ${
                   sort === option
-                    ? "border-ink text-ink"
-                    : "border-transparent text-ink-soft hover:border-danfo"
+                    ? "border-studio-ink text-studio-ink"
+                    : "border-transparent text-studio-muted hover:border-[var(--color-spot)]"
                 }`}
               >
                 {option} first
@@ -111,12 +110,9 @@ export default function AlbumGrid({
         </div>
       </div>
 
-      <div className="mb-5 flex items-center justify-between font-mono text-[0.78rem] uppercase tracking-wider text-ink-soft">
+      <div className="mb-5 font-mono text-xs uppercase tracking-wider text-studio-muted">
         <span>
           Showing {shown.length} {shown.length === 1 ? "release" : "releases"}
-        </span>
-        <span className="hidden sm:inline-block">
-          {viewMode === "crate" ? "Physical Record Sleeve Mode" : "Cardboard Cover Grid Mode"}
         </span>
       </div>
 
@@ -125,7 +121,7 @@ export default function AlbumGrid({
       ) : viewMode === "crate" ? (
         <VinylCrate albums={shown} erasBySlug={erasBySlug} />
       ) : (
-        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {shown.map((album, i) => (
             <AlbumCard
               key={album.slug}

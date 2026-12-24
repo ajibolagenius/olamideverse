@@ -38,7 +38,7 @@ export default async function AdminMediaEditPage({
       />
       <Flash saved={flash.saved} error={flash.error} />
 
-      <form action={saveMediaItem} className="space-y-4 border-2 border-ink bg-white p-4 sm:p-6">
+      <form action={saveMediaItem} className="space-y-4 border border-studio-ink bg-white p-4 sm:p-6">
         {!isNew ? <input type="hidden" name="existingId" value={id} /> : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -89,8 +89,8 @@ export default async function AdminMediaEditPage({
         <Field label="Curation note" name="note" defaultValue={String(d.note ?? "")} rows={4} />
 
         {d.youtubeId ? (
-          <div className="border-2 border-ink">
-            <p className="bg-ink px-3 py-1 text-[0.65rem] uppercase tracking-wide text-danfo">
+          <div className="border border-studio-ink">
+            <p className="bg-studio-ink px-3 py-1 text-[0.65rem] uppercase tracking-wide text-studio-spot">
               YouTube preview
             </p>
             <iframe
@@ -102,14 +102,14 @@ export default async function AdminMediaEditPage({
             />
           </div>
         ) : (
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm text-studio-muted">
             Add a YouTube ID and save to see an embed preview here.
           </p>
         )}
 
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase tracking-wide"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase tracking-wide"
         >
           Save media item
         </button>

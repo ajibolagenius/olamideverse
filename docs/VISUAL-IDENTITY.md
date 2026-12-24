@@ -77,6 +77,14 @@ Rules: nothing loops except `roll-by`; nothing moves without user scroll/intent;
 
 Wordmark/logotype · Header + disclaimer micro-bar · Era card · Album card (cover-forward, paste-up) · Poster section header · Pull-quote · Track row with embed trigger · Embed frame (styled wrapper for Spotify/YouTube so third-party players sit inside the identity) · Timeline rail · Footer · Legal banner.
 
-## 8. Next step before locking
+## 8. Studio 2027 (live standard, Dec 2026)
 
-Optional but recommended: explore 2–3 concept boards in Figma (home hero + one era poster + album card) using these tokens, pick a winner, then implement in Phase 1. Alternatively, build a single styled prototype page in the browser and calibrate there.
+The home page set the standard; every public page now follows it (prompt 37). Sections 2–7 describe the Phase 0 base and still hold for lab and admin.
+
+- **Tokens** (`src/app/globals.css`): `studio-ink #0e0d0c`, `studio-paper #f3efe7`, `studio-spot #e8a800`, `studio-muted #4a423a`, `studio-red #d9381e`. Older `carbon`/`stone`/`spot` stay for lab and admin only.
+- **Building blocks** (`src/components/studio/`): `StudioHero` (ink hero: tag, Anton title, spot line, intro, actions, aside, stat grid; `studioCta` button classes), `StudioSection` (numbered kicker + title, light or dark), `PlayButton`, `EraStack`. `PosterHero` and `PageHeader` are adapters onto `StudioHero`.
+- **Surfaces**: flat ink and paper, 1–2px rules, no paste-up shadows or tilt on public pages. Buttons are mono uppercase, min 44px tall. `.ov-site .ov-btn` restyles shared buttons inside the public shell only.
+- **Accents on ink**: an era accent with dark text-on-solid is shown as its `tint`, never as a dark solid on ink.
+- **Long lists** paginate ("Show more") instead of rendering everything.
+- **Open Graph**: one template in `src/lib/og-default.tsx` (`renderDefaultOgImage`): tag, title, spot line, ruled blurb, optional sleeve and stats, wordmark and disclaimer. Snippet cards (`og-snippet.tsx`) share the wordmark and disclaimer.
+- **Labels** are plain words (Cards, List, Quick facts), not props-department names.

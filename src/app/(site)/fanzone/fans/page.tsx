@@ -44,12 +44,12 @@ export default async function PublicFansPage() {
             message="No public profiles yet — be the first to opt in from your Fan Zone account panel."
           />
         ) : (
-          <ul className="ov-paste-up border-3 border-ink bg-white shadow-paste">
+          <ul className="border border-studio-ink bg-white">
             {fans.map((fan) => (
-              <li key={fan.handle} className="border-b-2 border-ink last:border-b-0">
+              <li key={fan.handle} className="border-b-2 border-studio-ink last:border-b-0">
                 <Link
                   href={`/fanzone/fans/${encodeURIComponent(fan.handle)}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-paper-dim"
+                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-white"
                 >
                   <span className="font-bold">{fan.handle}</span>
                   <span className="ov-btn ov-btn-ghost px-3 py-1.5 text-xs">View profile →</span>

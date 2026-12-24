@@ -6,7 +6,6 @@ import FeedbackProvider from "@/components/feedback/FeedbackProvider";
 import MotionRoot from "@/components/MotionRoot";
 import PWARegister from "@/components/PWARegister";
 import SearchShortcut from "@/components/SearchShortcut";
-import SeasonalBanner from "@/components/chrome/SeasonalBanner";
 import PhosphorProvider from "@/components/ui/PhosphorProvider";
 import { getAnalyticsId } from "@/lib/settings";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -65,7 +64,6 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <PhosphorProvider>
-          <SeasonalBanner />
           <FeedbackProvider>{children}</FeedbackProvider>
         </PhosphorProvider>
         <MotionRoot />

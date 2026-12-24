@@ -1,10 +1,12 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * The five named behaviors from docs/VISUAL-IDENTITY.md §6, driven by classes:
+ * The five named behaviors from docs/VISUAL-IDENTITY.md §6, driven by classes,
+ * plus 2027 Lenis smooth-scroll synchronization synced to ScrollTrigger:
  *
  *   .ov-ink-wipe      ink-reveal    — wiping block uncovers a headline
  *   .ov-paste-up      paste-up      — card slaps in with a settle
@@ -12,14 +14,8 @@ gsap.registerPlugin(ScrollTrigger);
  *   .ov-duotone       duotone-shift — accent overlay scrubs out on scroll
  *   .ov-pin-section   pin-scroll    — panel pins while beats scroll past
  *
- * `prefers-reduced-motion: reduce` gets the designed static end state
- * (globals.css) — no tweens, no pins.
- *
- * Timings live here (not as CSS custom properties) because GSAP tweens take
- * plain numbers/eases, not `var(...)`. The CSS-side hover/press transitions
- * (buttons, links, lift) have their own token set in globals.css/tokens.css
- * (--ov-duration-*, --ov-ease-snap) — the two sets are named independently
- * on purpose, one per runtime.
+ * `prefers-reduced-motion: reduce` disables Lenis smooth wheel damping and
+ * gives GSAP the instant static end state — no tweens, no pins.
  */
 const DURATION = {
   inkReveal: 0.9,
@@ -37,6 +33,22 @@ export function initMotion(): () => void {
   const mm = gsap.matchMedia();
 
   mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1,
+    });
+
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
     // ink-reveal
     document.querySelectorAll<HTMLElement>(".ov-ink-wipe").forEach((el) => {
       let block = el.querySelector<HTMLElement>(".ov-ink-wipe-block");
@@ -61,12 +73,12 @@ export function initMotion(): () => void {
     // paste-up
     let pasteUpIndex = 0;
     const pasteUp = (el: HTMLElement) => {
-      if (el.dataset.ovMotion) return; // already has a tween
+      if (el.dataset.ovMotion) return;
       el.dataset.ovMotion = "paste-up";
       const tilt = parseFloat(el.dataset.tilt ?? "0");
       gsap.fromTo(
         el,
-        { opacity: 0, scale: 0.97, rotation: tilt + 2.2 },
+        { opacity: 0, scale: 0.97, rotation: tilt + 1.4 },
         {
           opacity: 1,
           scale: 1,
@@ -74,10 +86,6 @@ export function initMotion(): () => void {
           duration: DURATION.pasteUpIn,
           ease: EASE.pasteUpIn,
           delay: (pasteUpIndex++ % 4) * PASTE_UP_STAGGER,
-          // Deliberately NOT clearing opacity: the `.js .ov-paste-up` rule in
-          // globals.css sets opacity 0, so dropping the inline opacity GSAP
-          // wrote hands the card straight back to that rule and it vanishes
-          // the instant it finishes animating in.
           clearProps: "scale",
           scrollTrigger: { trigger: el, start: "top 90%", once: true },
         },
@@ -118,12 +126,6 @@ export function initMotion(): () => void {
       });
     });
 
-    /**
-     * Filterable grids re-render their cards, and modals mount on demand —
-     * those nodes arrive after the pass above, so nothing would ever animate
-     * them and the `.js .ov-paste-up` rule would keep them at opacity 0
-     * permanently. Catch them as they land.
-     */
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         for (const node of record.addedNodes) {
@@ -135,9 +137,6 @@ export function initMotion(): () => void {
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // Trigger positions are measured before cover art and the subset fonts
-    // land; without a recalc, a card whose start point moved offscreen never
-    // fires and stays hidden.
     const remeasure = () => ScrollTrigger.refresh();
     window.addEventListener("load", remeasure);
     document.fonts?.ready.then(remeasure).catch(() => {});
@@ -145,14 +144,13 @@ export function initMotion(): () => void {
     return () => {
       observer.disconnect();
       window.removeEventListener("load", remeasure);
+      gsap.ticker.remove(tick);
+      lenis.destroy();
     };
   });
 
   return () => {
     mm.revert();
-    // revert() strips the inline opacity GSAP wrote, handing every card back
-    // to the CSS rule that hides it. Drop the markers so the next pass treats
-    // anything that survived the navigation as fresh and reveals it again.
     document
       .querySelectorAll<HTMLElement>("[data-ov-motion]")
       .forEach((el) => delete el.dataset.ovMotion);

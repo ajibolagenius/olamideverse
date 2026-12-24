@@ -42,7 +42,7 @@ export default async function SearchPage({
         eyebrow="Search"
         title={
           <>
-            Find <span className="text-danfo">anything</span>
+            Find <span className="text-[var(--color-spot)]">anything</span>
           </>
         }
         intro="Look up an era, an album, a song, or a snippet — matches search titles, credits, and features."

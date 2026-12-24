@@ -44,7 +44,7 @@ export default function AboutPage() {
         eyebrow="The masthead"
         title={
           <>
-            About the <span className="text-danfo">Archive</span>
+            About the <span className="text-[var(--color-spot)]">Archive</span>
           </>
         }
       />
@@ -64,7 +64,7 @@ export default function AboutPage() {
           archive with the music running through it — every track lives here
           as an embed, never hosted, because the point is context, not a
           streaming library. The{" "}
-          <Link href="/songs" className="ov-link-underline font-semibold text-ink hover:text-oxide">
+          <Link href="/songs" className="ov-link-underline font-semibold text-studio-ink hover:text-oxide">
             Songs catalogue
           </Link>{" "}
           indexes titles and credits across the run; eras and albums carry the
@@ -101,43 +101,43 @@ export default function AboutPage() {
 
         {/* Creator & Curator Profile Card */}
         <div
-          className="ov-paste-up border-3 border-ink bg-white p-6 shadow-print"
+          className="border border-studio-ink bg-white p-6 shadow-print"
           data-tilt="0.3"
           style={{ rotate: "0.3deg" }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-studio-ink pb-3">
             <div>
               <span className="font-mono text-[0.68rem] font-bold uppercase tracking-wider text-oxide">
                 CURATOR & LEAD ENGINEER
               </span>
-              <h3 className="font-display text-2xl uppercase tracking-tight text-ink">
+              <h3 className="font-display text-2xl uppercase tracking-tight text-studio-ink">
                 Ajibola Akelebe
               </h3>
             </div>
-            <span className="border border-ink bg-danfo px-2.5 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-ink shadow-paste-sm">
+            <span className="border border-studio-ink bg-studio-spot px-2.5 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-wider text-studio-ink">
               Lagos, Nigeria
             </span>
           </div>
 
           <div className="mt-4 space-y-3">
-            <p className="text-sm leading-relaxed text-ink-soft">
+            <p className="text-sm leading-relaxed text-studio-muted">
               Full-Stack Software Engineer and Visual Designer based in Lagos,
               creating for a global audience. OlamideVerse was researched,
               architected, typeset, and engineered from scratch as a living tribute
               to 16 years of Nigerian street-hop cultural heritage and Olamide&apos;s
               indelible impact on contemporary African music.
             </p>
-            <p className="font-mono text-xs text-ink/80">
+            <p className="font-mono text-xs text-studio-ink/80">
               Stack: Next.js 16 · React 19 · Tailwind v4 · GSAP Motion · Driver.js · Supabase
             </p>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3 border-t-2 border-ink/15 pt-4 font-mono text-xs font-bold uppercase">
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-t-2 border-studio-ink/15 pt-4 font-mono text-xs font-bold uppercase">
             <a
               href="https://ajibolagenius.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border-2 border-ink bg-danfo px-3 py-1.5 text-ink shadow-paste-sm transition-transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1 border border-studio-ink bg-studio-spot px-3 py-1.5 text-studio-ink transition-transform hover:-translate-y-0.5"
             >
               <span>Portfolio</span>
               <span aria-hidden="true">↗</span>
@@ -146,7 +146,7 @@ export default function AboutPage() {
               href="https://github.com/ajibolagenius"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border-2 border-ink bg-white px-3 py-1.5 text-ink shadow-paste-sm transition-transform hover:-translate-y-0.5 hover:bg-paper-dim"
+              className="inline-flex items-center gap-1 border border-studio-ink bg-white px-3 py-1.5 text-studio-ink transition-transform hover:-translate-y-0.5 hover:bg-white"
             >
               <span>GitHub</span>
               <span aria-hidden="true">↗</span>
@@ -155,7 +155,7 @@ export default function AboutPage() {
               href="https://linkedin.com/in/ajibolaakelebe"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border-2 border-ink bg-white px-3 py-1.5 text-ink shadow-paste-sm transition-transform hover:-translate-y-0.5 hover:bg-paper-dim"
+              className="inline-flex items-center gap-1 border border-studio-ink bg-white px-3 py-1.5 text-studio-ink transition-transform hover:-translate-y-0.5 hover:bg-white"
             >
               <span>LinkedIn</span>
               <span aria-hidden="true">↗</span>
@@ -164,7 +164,7 @@ export default function AboutPage() {
               href="https://twitter.com/ajibolagenius"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border-2 border-ink bg-white px-3 py-1.5 text-ink shadow-paste-sm transition-transform hover:-translate-y-0.5 hover:bg-paper-dim"
+              className="inline-flex items-center gap-1 border border-studio-ink bg-white px-3 py-1.5 text-studio-ink transition-transform hover:-translate-y-0.5 hover:bg-white"
             >
               <span>Twitter / X</span>
               <span aria-hidden="true">↗</span>
@@ -172,7 +172,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <p className="mt-6 text-sm leading-relaxed text-ink-soft">
+        <p className="mt-6 text-sm leading-relaxed text-studio-muted">
           If anything here is inaccurate, out of date, or should be removed
           at the rights holder&apos;s request, see the{" "}
           <Link href="/legal" className="ov-link-underline font-semibold text-adire hover:text-oxide">
@@ -185,7 +185,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-3xl px-5 pt-12 sm:px-8">
         <SectionLabel>Deeper in the archive</SectionLabel>
         <h2 className="font-display mb-5 text-3xl">Lineage & geography</h2>
-        <p className="mb-6 text-lg leading-relaxed text-ink-soft">
+        <p className="mb-6 text-lg leading-relaxed text-studio-muted">
           Beyond eras and albums — shareable snippet cards, a curated influence
           graph, and a real-geography impact map of places the music touched.
           Find them under More in the header, or here:
@@ -209,7 +209,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-3xl px-5 py-16 sm:px-8">
         <SectionLabel>Colophon</SectionLabel>
         <div
-          className="ov-paste-up grid gap-6 border-3 border-ink bg-white p-7 shadow-paste-sm sm:grid-cols-2"
+          className="grid gap-6 border border-studio-ink bg-white p-7 sm:grid-cols-2"
           data-tilt="-0.4"
           style={{ rotate: "-0.4deg" }}
         >
@@ -218,7 +218,7 @@ export default function AboutPage() {
               <h4 className="mb-2 text-[0.8rem] font-bold tracking-[0.06em] uppercase">
                 {c.heading}
               </h4>
-              <p className="text-[0.95rem] leading-relaxed text-ink-soft">{c.body}</p>
+              <p className="text-[0.95rem] leading-relaxed text-studio-muted">{c.body}</p>
             </div>
           ))}
         </div>

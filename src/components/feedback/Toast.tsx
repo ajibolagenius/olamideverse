@@ -24,7 +24,7 @@ export default function Toast({ toast }: { toast: ToastItem }) {
     <div
       role={assertive ? "alert" : "status"}
       aria-live={assertive ? "assertive" : "polite"}
-      className={`ov-feedback-toast pointer-events-auto flex max-w-sm items-start gap-2 border-2 px-3 py-2.5 text-sm font-semibold shadow-paste-sm ${toastClasses(toast.variant)}`}
+      className={`ov-feedback-toast pointer-events-auto flex max-w-sm items-start gap-2 border-2 px-3 py-2.5 text-sm font-semibold ${toastClasses(toast.variant)}`}
     >
       <p className="min-w-0 flex-1 leading-snug">{toast.message}</p>
       <button

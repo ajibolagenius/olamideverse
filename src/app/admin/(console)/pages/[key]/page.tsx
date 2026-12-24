@@ -29,7 +29,7 @@ export default async function AdminPageEdit({
       />
       <Flash saved={flash.saved} error={flash.error} />
 
-      <form action={savePage} className="space-y-4 border-2 border-ink bg-white p-4 sm:p-6">
+      <form action={savePage} className="space-y-4 border border-studio-ink bg-white p-4 sm:p-6">
         <input type="hidden" name="key" value={row.key} />
         <Field label="Title" name="title" defaultValue={row.title} />
         <SelectField
@@ -50,7 +50,7 @@ export default async function AdminPageEdit({
         />
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase tracking-wide"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase tracking-wide"
         >
           Save page
         </button>

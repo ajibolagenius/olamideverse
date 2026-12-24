@@ -45,13 +45,13 @@ export default async function AdminDraftsPage() {
       ) : (
         <AdminTable headers={["Kind", "Title", "Status", "Updated", ""]}>
           {rows.map((row) => (
-            <tr key={`${row.kind}-${row.id}`} className="hover:bg-paper">
+            <tr key={`${row.kind}-${row.id}`} className="hover:bg-studio-paper">
               <td className="px-3 py-2 text-xs uppercase">{row.kind}</td>
               <td className="px-3 py-2 font-semibold">{row.title}</td>
               <td className="px-3 py-2">
                 <StatusBadge status="draft" />
               </td>
-              <td className="px-3 py-2 text-xs text-ink-soft">
+              <td className="px-3 py-2 text-xs text-studio-muted">
                 {new Date(row.updated_at).toLocaleString()}
               </td>
               <td className="px-3 py-2 text-right">

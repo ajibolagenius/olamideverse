@@ -29,19 +29,19 @@ export default function FavoritesList({ initialFavorites }: { initialFavorites: 
         return (
         <div
           key={fav.id}
-          className="ov-paste-up flex items-center justify-between gap-3 border-3 border-ink bg-white px-3.5 py-3 shadow-paste-sm"
+          className="flex items-center justify-between gap-3 border border-studio-ink bg-white px-3.5 py-3"
         >
           {href ? (
             <Link href={href} className="ov-link-underline font-bold">
               {fav.label}
-              <small className="block text-xs font-normal tracking-[0.04em] uppercase text-ink-soft">
+              <small className="block text-xs font-normal tracking-[0.04em] uppercase text-studio-muted">
                 {fav.kind}
               </small>
             </Link>
           ) : (
             <span className="font-bold">
               {fav.label}
-              <small className="block text-xs font-normal tracking-[0.04em] uppercase text-ink-soft">
+              <small className="block text-xs font-normal tracking-[0.04em] uppercase text-studio-muted">
                 {fav.kind}
               </small>
             </span>
@@ -62,7 +62,7 @@ export default function FavoritesList({ initialFavorites }: { initialFavorites: 
                 );
               }
             }}
-            className="grid size-6 place-items-center border-2 border-ink bg-paper"
+            className="grid size-6 place-items-center border border-studio-ink bg-studio-paper"
           >
             <X size={14} weight={OV_ICON_WEIGHT} aria-hidden />
           </button>

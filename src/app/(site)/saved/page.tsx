@@ -21,7 +21,7 @@ export default function SavedPage() {
         eyebrow="Offline"
         title={
           <>
-            Your <span className="text-danfo">reading list</span>
+            Your <span className="text-[var(--color-spot)]">reading list</span>
           </>
         }
         intro="Saved pages open even without a connection — a device-local bookmark, no account needed. Live features like comments still need a connection."

@@ -31,7 +31,7 @@ export default async function AdminAlbumsPage() {
 
       {rows.length === 0 ? (
         <EmptyState>
-          No albums in the CMS. Run <code className="text-ink">npm run seed:cms</code>.
+          No albums in the CMS. Run <code className="text-studio-ink">npm run seed:cms</code>.
         </EmptyState>
       ) : (
         <AdminTable headers={["Year", "Title", "Era", "Type", "Status", ""]}>
@@ -43,10 +43,10 @@ export default async function AdminAlbumsPage() {
               type?: string;
             };
             return (
-              <tr key={row.slug} className="hover:bg-paper">
+              <tr key={row.slug} className="hover:bg-studio-paper">
                 <td className="px-3 py-2">{d.year ?? "—"}</td>
                 <td className="px-3 py-2 font-semibold">{d.title ?? row.slug}</td>
-                <td className="px-3 py-2 text-ink-soft">{d.era ?? "—"}</td>
+                <td className="px-3 py-2 text-studio-muted">{d.era ?? "—"}</td>
                 <td className="px-3 py-2">{d.type ?? "—"}</td>
                 <td className="px-3 py-2">
                   <StatusBadge status={row.status} />

@@ -2,7 +2,6 @@ import { CaretRight, House } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PosterHero from "@/components/PosterHero";
-import Ticker from "@/components/chrome/Ticker";
 import SectionLabel from "@/components/ui/SectionLabel";
 import { OV_ICON_WEIGHT, renderIcon, renderNavIcon } from "@/lib/icons";
 
@@ -11,12 +10,6 @@ export const metadata: Metadata = {
   description:
     "This page isn't in the archive — it may have moved, or it never existed.",
 };
-
-const TICKER = [
-  "404 — track not found",
-  "skipped, deleted, or never pressed",
-  "try the archive instead",
-];
 
 const DESTINATIONS = [
   { num: "01", href: "/", label: "Home", note: "Back to the top of the archive" },
@@ -32,32 +25,28 @@ export default function NotFound() {
         eyebrow="404 — Off the Record"
         title={
           <>
-            This page never made the <span className="text-danfo">tracklist.</span>
+            This page never made the{" "}
+            <span className="text-[var(--color-spot)]">tracklist.</span>
           </>
         }
         intro="Whatever you were looking for isn't in the archive — wrong turn, dead link, or it just never got written. Here's what actually made the cut."
       />
 
-      <Ticker items={TICKER} />
 
       <section className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
         <SectionLabel>Skip to</SectionLabel>
-        <div
-          className="ov-paste-up border-3 border-ink bg-white shadow-paste"
-          data-tilt="-0.5"
-          style={{ rotate: "-0.5deg" }}
-        >
+        <div className="border border-studio-ink bg-white">
           <ol>
             {DESTINATIONS.map((d, i) => (
               <li
                 key={d.href}
-                className={i > 0 ? "border-t-2 border-ink" : undefined}
+                className={i > 0 ? "border-t-2 border-studio-ink" : undefined}
               >
                 <Link
                   href={d.href}
-                  className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-paper-dim"
+                  className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-white"
                 >
-                  <span className="font-display w-8 flex-shrink-0 text-lg text-ink-soft">
+                  <span className="font-display w-8 flex-shrink-0 text-lg text-studio-muted">
                     {d.num}
                   </span>
                   {d.href === "/"
@@ -71,12 +60,12 @@ export default function NotFound() {
                       })}
                   <span className="flex-1">
                     <span className="block font-semibold">{d.label}</span>
-                    <small className="block text-xs tracking-[0.04em] uppercase text-ink-soft">
+                    <small className="block text-xs tracking-[0.04em] uppercase text-studio-muted">
                       {d.note}
                     </small>
                   </span>
                   <CaretRight
-                    className="ov-icon text-ink-soft"
+                    className="ov-icon text-studio-muted"
                     size={14}
                     weight={OV_ICON_WEIGHT}
                     aria-hidden
@@ -87,7 +76,7 @@ export default function NotFound() {
           </ol>
         </div>
 
-        <p className="mt-8 text-sm text-ink-soft">
+        <p className="mt-8 text-sm text-studio-muted">
           Think this is a broken link on our end? See{" "}
           <Link href="/legal" className="ov-link-underline font-semibold text-adire hover:text-oxide">
             Legal

@@ -60,17 +60,17 @@ function getDriverBaseConfig(tourId: string, overrides: Partial<Config> = {}): C
 
   return {
     animate: !prefersReducedMotion,
-    overlayColor: "rgba(24, 20, 16, 0.78)",
-    overlayOpacity: 0.78,
+    overlayColor: "rgba(14, 13, 12, 0.82)",
+    overlayOpacity: 0.82,
     popoverClass: "ov-driver-popover",
     stagePadding: 8,
     stageRadius: 0,
     showProgress: true,
-    progressText: "{{current}} of {{total}}",
-    nextBtnText: "Next →",
-    prevBtnText: "← Back",
-    doneBtnText: "Complete Act",
-    closeBtnLabel: "Exit Act",
+    progressText: "{{current}} / {{total}}",
+    nextBtnText: "Next",
+    prevBtnText: "Back",
+    doneBtnText: "Done",
+    closeBtnLabel: "Close tour",
     allowKeyboardControl: true,
     smoothScroll: !prefersReducedMotion,
     waitForElement: 1200,
@@ -80,98 +80,119 @@ function getDriverBaseConfig(tourId: string, overrides: Partial<Config> = {}): C
       saveTourProgress(tourId, activeIdx + 1, total);
     },
     onDestroyed: () => {
-      // Keep or clear based on whether user finished
+      window.dispatchEvent(new Event(ACTS_EVENT));
     },
     ...overrides,
   };
 }
 
 /**
- * Complete Archive Orientation Tour.
+ * Dedicated Landing Page Guided Tour — walks the visitor through every
+ * redesigned home section (Search shortcut, O2 countdown, Turntable audio deck,
+ * Verified Receipts, auto-cycling Discography shelf, Six Eras, and Street Lingo).
  */
-export function startArchiveOrientationTour(startIndex = 0): void {
+export function startLandingPageTour(startIndex = 0): void {
   if (typeof window === "undefined") return;
 
-  const tourId = "orientation";
+  const tourId = "landing";
   const steps: DriveStep[] = [
     {
       popover: {
         title: "Welcome to OlamideVerse",
-        description:
-          "An editorial living archive charting Olamide Adedeji's rise from Bariga street-hop to an international empire. Let's explore the archive's collections and wayfinding tools.",
+        description: "A fan archive of Olamide's career, era by era. Every song plays from Spotify or YouTube; nothing is hosted here.",
         side: "bottom",
         align: "center",
-      },
-    },
-    {
-      element: '[data-tour="brand"]',
-      popover: {
-        title: "Editorial Living Archive",
-        description:
-          "OlamideVerse is crafted like an Afro-street music magazine, not a SaaS dashboard. Every recording and video is a verified third-party embed with zero self-hosted media.",
-        side: "bottom",
-        align: "start",
-      },
-    },
-    {
-      element: '[data-tour="eras"]',
-      popover: {
-        title: "Six Eras · One Legacy",
-        description:
-          "The core career chronicle across six chapters (2010 to 2026+), from the Bariga Upstart to the International Legacy, equipped with scroll-driven Career Spine wayfinding.",
-        side: "bottom",
-        align: "center",
-      },
-    },
-    {
-      element: '[data-tour="albums"]',
-      popover: {
-        title: "Vinyl Crate & Discography",
-        description:
-          "Browse 15 full-length projects and EPs. Switch to 'Vinyl Crate' view to experience physical record sleeve browsing, ring-wear patina, and gatefold studio master logs.",
-        side: "bottom",
-        align: "center",
-      },
-    },
-    {
-      element: '[data-tour="media"]',
-      popover: {
-        title: "Bariga Outdoor Cinema",
-        description:
-          "Watch live performances, historic interviews, and music videos on the vintage Lagos Cinema Screening Wall with VHS lobby cards and showtime marquees.",
-        side: "bottom",
-        align: "center",
-      },
-    },
-    {
-      element: '[data-tour="more"]',
-      popover: {
-        title: "Cultural Collections",
-        description:
-          "Dive into the Songs Catalogue (Manila Dossiers), Street Lingo (hand-painted Danfo route signboards), Snippets (Cassette J-cards), Impact (Danfo transit map), and Influence (lineage matrix).",
-        side: "bottom",
-        align: "end",
       },
     },
     {
       element: '[data-tour="search"]',
       popover: {
-        title: "Archive Search Console",
-        description:
-          "Instant unified search across songs, lyrics, slang definitions, eras, albums, and cultural places. Shortcut: press '/' anywhere on the site.",
+        title: "Search",
+        description: "Press / anywhere to search songs, albums, eras and lingo.",
         side: "bottom",
         align: "end",
       },
     },
   ];
 
+  if (document.querySelector('[data-tour="o2-countdown"]')) {
+    steps.push({
+      element: '[data-tour="o2-countdown"]',
+      popover: {
+        title: "The O2 · 25 March 2027",
+        description: "Countdown to the London headline show.",
+        side: "bottom",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="turntable-anatomy"]')) {
+    steps.push({
+      element: '[data-tour="turntable-anatomy"]',
+      popover: {
+        title: "How it plays",
+        description: "Every song streams from a third-party source. Pull one and watch the archive fall back to the next.",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="receipts-strip"]')) {
+    steps.push({
+      element: '[data-tour="receipts-strip"]',
+      popover: {
+        title: "Receipts",
+        description: "The numbers, each one sourced.",
+        side: "bottom",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="discography-shelf"]')) {
+    steps.push({
+      element: '[data-tour="discography-shelf"]',
+      popover: {
+        title: "The shelf",
+        description: "Releases rotate on their own. Tap one to hold it and see the tracklist.",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="six-eras"]')) {
+    steps.push({
+      element: '[data-tour="six-eras"]',
+      popover: {
+        title: "Six eras",
+        description: "The career in six chapters. Scroll and they stack; hit Play for each era's signature track.",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
+  if (document.querySelector('[data-tour="sound-and-lingo"]')) {
+    steps.push({
+      element: '[data-tour="sound-and-lingo"]',
+      popover: {
+        title: "Songs and lingo",
+        description: "Key songs, and the street words they put into everyday speech.",
+        side: "top",
+        align: "center",
+      },
+    });
+  }
+
   if (document.getElementById("ov-player-dock")) {
     steps.push({
       element: "#ov-player-dock",
       popover: {
-        title: "Persistent Cassette Deck",
-        description:
-          "When you play a track, it mounts in this persistent player dock so audio playback survives page navigation across the entire archive.",
+        title: "Player",
+        description: "Whatever you play keeps going here while you browse.",
         side: "top",
         align: "end",
       },
@@ -189,6 +210,116 @@ export function startArchiveOrientationTour(startIndex = 0): void {
   );
 
   driverInstance.drive(startIndex);
+}
+
+/**
+ * Complete Archive Orientation Tour.
+ */
+export function startArchiveOrientationTour(startIndex = 0): void {
+  if (typeof window === "undefined") return;
+
+  const tourId = "orientation";
+  const steps: DriveStep[] = [
+    {
+      popover: {
+        title: "Welcome to OlamideVerse",
+        description: "A quick look at where everything lives.",
+        side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: '[data-tour="brand"]',
+      popover: {
+        title: "OlamideVerse",
+        description: "Back home from anywhere. This is a fan archive: not affiliated with Olamide or YBNL.",
+        side: "bottom",
+        align: "start",
+      },
+    },
+    {
+      element: '[data-tour="eras"]',
+      popover: {
+        title: "Eras",
+        description: "Six chapters, 2010 to now.",
+        side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: '[data-tour="albums"]',
+      popover: {
+        title: "Discography",
+        description: "Every album, mixtape and EP, with tracklists and the story behind each.",
+        side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: '[data-tour="media"]',
+      popover: {
+        title: "Media",
+        description: "Videos, live sets and interviews.",
+        side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: '[data-tour="more"]',
+      popover: {
+        title: "More",
+        description: "Snippets, street lingo, the influence graph, the impact map and the biography.",
+        side: "bottom",
+        align: "end",
+      },
+    },
+    {
+      element: '[data-tour="search"]',
+      popover: {
+        title: "Search",
+        description: "Press / anywhere on the site.",
+        side: "bottom",
+        align: "end",
+      },
+    },
+  ];
+
+  if (document.getElementById("ov-player-dock")) {
+    steps.push({
+      element: "#ov-player-dock",
+      popover: {
+        title: "Player",
+        description: "Playback keeps going while you move between pages.",
+        side: "top",
+        align: "end",
+      },
+    });
+  }
+
+  const driverInstance = driver(
+    getDriverBaseConfig(tourId, {
+      steps,
+      onDoneClick: () => {
+        clearTourProgress(tourId);
+        driverInstance.destroy();
+      },
+    }),
+  );
+
+  driverInstance.drive(startIndex);
+}
+
+export const COMPLETED_ACTS_KEY = "ov-completed-acts";
+export const ACTS_EVENT = "ov:acts-change";
+
+function markActComplete(actId: string): void {
+  try {
+    const done: string[] = JSON.parse(localStorage.getItem(COMPLETED_ACTS_KEY) ?? "[]");
+    if (!done.includes(actId)) localStorage.setItem(COMPLETED_ACTS_KEY, JSON.stringify([...done, actId]));
+  } catch {
+    // Ignore storage errors
+  }
+  window.dispatchEvent(new Event(ACTS_EVENT));
 }
 
 /**
@@ -361,6 +492,7 @@ export function startStoryAct(actId: string, startIndex = 0): void {
     getDriverBaseConfig(tourId, {
       steps,
       onDoneClick: () => {
+        markActComplete(actId);
         clearTourProgress(tourId);
         driverInstance.destroy();
       },
@@ -397,7 +529,7 @@ export function startCrateDiggingTour(): void {
 }
 
 /**
- * Targeted Songs Catalogue Manila Dossiers Tour.
+ * Targeted Songs catalogue tour.
  */
 export function startCatalogueGuide(): void {
   if (typeof window === "undefined") return;
@@ -410,7 +542,7 @@ export function startCatalogueGuide(): void {
           popover: {
             title: "Catalogue View Mode",
             description:
-              "Toggle between Manila Dossier Folders with physical tape tabs and the high-density Ledger Table. Each song reflects confidence tiers: Verified, Documented, or Lore.",
+              "Switch between Cards and the List view. Each song carries a confidence tier: Verified, Documented or Lore.",
             side: "bottom",
             align: "center",
           },
@@ -462,7 +594,7 @@ export function startInfluenceGuide(): void {
           popover: {
             title: "Lineage Graph Perspective",
             description:
-              "Toggle between the Blueprint engineering schematic and the Orbit gravitational system to explore YBNL mentorship and creative lineage across 16 years.",
+              "Pan and zoom the interactive React Flow canvas or switch to the Carbon Dynasty Matrix to explore YBNL mentorship and creative lineage across 16 years.",
             side: "bottom",
             align: "center",
           },
@@ -486,9 +618,9 @@ export function startSlangGuide(): void {
         {
           element: "#ov-slang-switcher",
           popover: {
-            title: "Street Lingo Signboards",
+            title: "Yoruba Type Specimen & Signboards",
             description:
-              "Switch between hand-painted Lagos Danfo bus signboards and the dictionary ledger. Notice the authentic Yoruba tonal underdots (Ọ, Ẹ, Ṣ) preserved on every street coinage.",
+              "Switch between Lagos Danfo bus signboards and the dictionary ledger. Every street coinage preserves authentic Yoruba tonal underdots (Ọ, Ẹ, Ṣ) via our type specimen.",
             side: "bottom",
             align: "center",
           },

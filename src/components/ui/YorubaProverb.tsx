@@ -20,7 +20,7 @@ export default function YorubaProverb({
 }: YorubaProverbProps) {
   return (
     <figure
-      className={`ov-paste-up my-8 border-3 border-ink bg-paper p-5 shadow-paste sm:p-6 ${className}`}
+      className={` my-8 border-3 border-ink bg-paper p-5 sm:p-6 ${className}`}
     >
       <div className="flex items-center gap-2 mb-3">
         <span className="ov-stamp border-danfo bg-danfo text-ink text-[0.7rem] font-bold">

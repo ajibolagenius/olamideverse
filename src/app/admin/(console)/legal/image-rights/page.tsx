@@ -23,7 +23,7 @@ export default async function AdminImageRightsPage() {
       ) : (
         <AdminTable headers={["Kind", "Path", "Credit", "License", "Alt"]}>
           {data.map((row) => (
-            <tr key={row.path} className="hover:bg-paper">
+            <tr key={row.path} className="hover:bg-studio-paper">
               <td className="px-3 py-2 text-xs uppercase">{row.kind}</td>
               <td className="max-w-[220px] truncate px-3 py-2 font-mono text-[0.65rem]">
                 {row.path}
@@ -38,7 +38,7 @@ export default async function AdminImageRightsPage() {
                   row.license || "—"
                 )}
               </td>
-              <td className="px-3 py-2 text-xs text-ink-soft">
+              <td className="px-3 py-2 text-xs text-studio-muted">
                 {row.alt || "missing"}
               </td>
             </tr>

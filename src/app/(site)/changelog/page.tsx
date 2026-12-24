@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumb from "@/components/Breadcrumb";
 import PosterHero from "@/components/PosterHero";
-import Ticker from "@/components/chrome/Ticker";
 import Pagination from "@/components/ui/Pagination";
 import SectionLabel from "@/components/ui/SectionLabel";
 import { CHANGELOG } from "@/lib/changelog";
@@ -18,12 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
     path: "/changelog",
   });
 }
-
-const TICKER = [
-  "Ship notes · not a commit dump",
-  "Archive first · Fan Zone behind flags",
-  "Curated from the last few days of work",
-];
 
 export default async function ChangelogPage({
   searchParams,
@@ -47,12 +40,11 @@ export default async function ChangelogPage({
         eyebrow="Ship notes"
         title={
           <>
-            What&apos;s <span className="text-danfo">new</span>
+            What&apos;s <span className="text-[var(--color-spot)]">new</span>
           </>
         }
         intro="A short public log of what landed on the archive recently — grouped by day, written for readers, drawn from the git trail."
       />
-      <Ticker items={TICKER} />
 
       <section className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
         <SectionLabel>Recent days</SectionLabel>
@@ -60,25 +52,23 @@ export default async function ChangelogPage({
         <ol className="mt-8 space-y-14">
           {days.map((day) => (
             <li key={day.date}>
-              <header className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b-3 border-ink pb-3">
+              <header className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-studio-ink/25 pb-3">
                 <h2 className="font-display text-3xl uppercase tracking-wide">
                   {day.label}
                 </h2>
                 <time
                   dateTime={day.date}
-                  className="font-mono text-xs tracking-[0.08em] text-ink-soft uppercase"
+                  className="font-mono text-xs tracking-[0.08em] text-studio-muted uppercase"
                 >
                   {day.date}
                 </time>
               </header>
 
-              <ul className="space-y-5">
+              <ul className="space-y-4">
                 {day.items.map((item) => (
                   <li
                     key={item.title}
-                    className="ov-paste-up border-3 border-ink bg-white p-5 shadow-paste-sm"
-                    data-tilt="-0.4"
-                    style={{ rotate: "-0.4deg" }}
+                    className="border border-studio-ink/25 bg-white p-5"
                   >
                     <h3 className="font-display text-xl leading-tight uppercase">
                       {item.href ? (
@@ -92,7 +82,7 @@ export default async function ChangelogPage({
                         item.title
                       )}
                     </h3>
-                    <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">
+                    <p className="mt-2 text-[0.95rem] leading-relaxed text-studio-muted">
                       {item.body}
                     </p>
                   </li>
@@ -104,13 +94,13 @@ export default async function ChangelogPage({
 
         <Pagination page={page} totalPages={totalPages} basePath="/changelog" />
 
-        <p className="mt-14 max-w-2xl text-sm leading-relaxed text-ink-soft">
+        <p className="mt-14 max-w-2xl text-sm leading-relaxed text-studio-muted">
           This page is editorial, not exhaustive — internal refactors and
           tooling commits are folded into the notes that matter for visitors.
           For affiliation and takedown rules, see{" "}
           <Link
             href="/legal"
-            className="ov-link-underline font-semibold text-ink hover:text-oxide"
+            className="ov-link-underline font-semibold text-studio-ink hover:text-oxide"
           >
             Legal
           </Link>

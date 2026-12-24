@@ -42,10 +42,10 @@ export default async function AdminPollsPage({
       ) : (
         <AdminTable headers={["Poll", "Scope", "Active", "Live votes", ""]}>
           {polls.map((poll) => (
-            <tr key={poll.id} className="align-top hover:bg-paper">
+            <tr key={poll.id} className="align-top hover:bg-studio-paper">
               <td className="px-3 py-2">
                 <p className="font-semibold">{poll.question}</p>
-                <p className="font-mono text-[0.65rem] text-ink-soft">{poll.id}</p>
+                <p className="font-mono text-[0.65rem] text-studio-muted">{poll.id}</p>
               </td>
               <td className="px-3 py-2 text-xs">
                 {poll.scope_type ? `${poll.scope_type}: ${poll.scope_slug}` : "Fan Zone only"}
@@ -73,7 +73,7 @@ export default async function AdminPollsPage({
       <h2 className="mt-10 mb-3 font-display text-xl uppercase">
         {polls?.length ? "Edit / add poll" : "Add poll"}
       </h2>
-      <form action={savePoll} className="space-y-4 border-2 border-ink bg-white p-4 sm:p-6">
+      <form action={savePoll} className="space-y-4 border border-studio-ink bg-white p-4 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="ID"
@@ -119,13 +119,13 @@ export default async function AdminPollsPage({
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1">
-            <span className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-ink-soft">
+            <span className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-studio-muted">
               Scope (optional — shows results on that page too)
             </span>
             <select
               name="scope_type"
               defaultValue={polls?.[0]?.scope_type ?? ""}
-              className="w-full border-2 border-ink bg-paper px-3 py-2 text-sm outline-none focus:bg-white"
+              className="w-full border border-studio-ink bg-studio-paper px-3 py-2 text-sm outline-none focus:bg-white"
             >
               <option value="">Fan Zone only</option>
               <option value="era">Era</option>
@@ -145,7 +145,7 @@ export default async function AdminPollsPage({
         </label>
         <button
           type="submit"
-          className="border-2 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase tracking-wide"
+          className="border border-studio-ink bg-studio-spot px-4 py-2 text-xs font-bold uppercase tracking-wide"
         >
           Save poll
         </button>
