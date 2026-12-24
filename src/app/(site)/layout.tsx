@@ -45,6 +45,8 @@ export default async function SiteLayout({
   const needsFanSession = flags.fanzone || flags.comments || flags.polls;
   const shell = (
     <PlayerProvider blocks={blocks}>
+      {/* display:contents — only a scope for the studio button styles (prompt 37) */}
+      <div className="ov-site contents">
       <a href="#main-content" className="ov-skip-link">
         Skip to content
       </a>
@@ -60,6 +62,7 @@ export default async function SiteLayout({
       <Suspense fallback={null}>
         <PageViewTracker />
       </Suspense>
+      </div>
     </PlayerProvider>
   );
 

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Breadcrumb from "@/components/Breadcrumb";
 import InfluenceViewSwitcher from "@/components/InfluenceViewSwitcher";
-import PosterHero from "@/components/PosterHero";
-import Ticker from "@/components/chrome/Ticker";
 import { getInfluenceGraph } from "@/lib/content";
+import StudioHero from "@/components/studio/StudioHero";
+import StudioSection from "@/components/studio/StudioSection";
 import { resolvePageMetadata } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,47 +15,35 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const TICKER = [
-  "YBNL roster · always on",
-  "Mentors & peers · the orbit",
-  "Curated, not algorithmic",
-  "Every name links back to the archive",
-];
-
 export default async function InfluencePage() {
   const graph = await getInfluenceGraph();
-
   return (
     <>
-      <Breadcrumb
-        items={[{ label: "Influence" }]}
-        previous={{ label: "Snippets", href: "/snippets" }}
-        next={{ label: "Impact", href: "/impact" }}
+      <StudioHero
+        tag="Influence"
+        kicker="Curated, not algorithmic"
+        title="The orbit."
+        spotLine="Lineage, not a feed."
+        intro="Mentors, YBNL signees, producers and peers around Olamide's career. Explore the graph, or switch to the dynasty view."
+        stats={[
+          { label: "People", value: graph.nodes.length },
+          { label: "Links", value: graph.edges.length },
+          { label: "Views", value: 2 },
+          { label: "Since", value: 2010 },
+        ]}
       />
-      <PosterHero
-        eyebrow="Lineage, not a feed"
-        title={
-          <>
-            Influence <span className="text-[var(--color-spot)]">graph</span>
-          </>
-        }
-        intro="Explore Olamide's creative orbit in the interactive React Flow canvas or switch to the Dynasty Matrix — Coded Tunes mentors, YBNL signees, producers, and international peers."
-      />
-      <Ticker items={TICKER} />
-      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+      <StudioSection index="01" kicker="The graph" title="Explore">
         <InfluenceViewSwitcher graph={graph} />
-        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-[#4A423A]">
-          This is editorial curation, not an AI similarity model. The roster is
-          always visible — filters only dim or highlight. High-confidence exits
-          carry end years; softer alumni tenures are marked without inventing
-          dates. Co-signs stay off the roster. For the places the music moved
+        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-studio-muted">
+          Editorial curation, not a similarity model. The roster is always visible; filters only dim or highlight. Firm exits carry end
+          years, softer tenures are marked without invented dates, and co-signs stay off the roster. For the places the music moved
           through, see the{" "}
-          <Link href="/impact" className="ov-link-underline font-semibold text-ink hover:text-oxide">
+          <Link href="/impact" className="font-semibold underline decoration-studio-spot decoration-2 underline-offset-4 hover:text-studio-muted">
             Impact map
           </Link>
           .
         </p>
-      </section>
+      </StudioSection>
     </>
   );
 }

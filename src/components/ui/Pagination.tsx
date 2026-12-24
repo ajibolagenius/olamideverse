@@ -17,7 +17,7 @@ export default function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t-3 border-ink pt-6"
+      className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-studio-ink pt-6"
     >
       {page > 1 ? (
         <Link
@@ -27,7 +27,7 @@ export default function Pagination({
           ← Newer
         </Link>
       ) : (
-        <span className="font-mono text-xs uppercase tracking-[0.08em] text-ink-soft/40">
+        <span className="font-mono text-xs uppercase tracking-[0.08em] text-studio-muted/40">
           ← Newer
         </span>
       )}
@@ -40,8 +40,8 @@ export default function Pagination({
               aria-current={p === page ? "page" : undefined}
               className={
                 p === page
-                  ? "flex h-8 w-8 items-center justify-center border-3 border-ink bg-danfo font-mono text-xs font-bold"
-                  : "flex h-8 w-8 items-center justify-center border-3 border-ink bg-white font-mono text-xs hover:bg-paper-dim"
+                  ? "flex h-8 w-8 items-center justify-center border border-studio-ink bg-studio-spot font-mono text-xs font-bold"
+                  : "flex h-8 w-8 items-center justify-center border border-studio-ink bg-white font-mono text-xs hover:bg-white"
               }
             >
               {p}
@@ -58,7 +58,7 @@ export default function Pagination({
           Older →
         </Link>
       ) : (
-        <span className="font-mono text-xs uppercase tracking-[0.08em] text-ink-soft/40">
+        <span className="font-mono text-xs uppercase tracking-[0.08em] text-studio-muted/40">
           Older →
         </span>
       )}

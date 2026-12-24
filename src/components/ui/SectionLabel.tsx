@@ -7,7 +7,7 @@ export default function SectionLabel({
 }) {
   return (
     <p
-      className={`mb-4 font-mono text-[0.72rem] font-bold tracking-[0.16em] uppercase text-[#4A423A] ${className}`}
+      className={`mb-4 font-mono text-[0.72rem] font-bold tracking-[0.16em] uppercase text-studio-muted ${className}`}
     >
       {children}
     </p>

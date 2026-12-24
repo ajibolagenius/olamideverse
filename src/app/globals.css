@@ -88,6 +88,12 @@
   --color-spot-ink: #181410;
   --color-spot-on-light: #8a6400;
   --color-spot-tint: #fbe29a;
+  /* Studio system (home standard, prompt 37) */
+  --color-studio-ink: #0e0d0c;
+  --color-studio-paper: #f3efe7;
+  --color-studio-spot: #e8a800;
+  --color-studio-muted: #4a423a;
+  --color-studio-red: #d9381e;
 
   --color-danfo: #f5b301;
   --color-adire: #1f2a63;
@@ -975,5 +981,45 @@ html:not([data-ov-installable]) .ov-install-btn {
 @media (prefers-reduced-motion: reduce) {
   .ov-menu-in {
     animation: none;
+  }
+}
+
+/* Studio buttons on the public site (prompt 37). Admin keeps the old .ov-btn. */
+.ov-site .ov-btn {
+  min-height: 2.75rem;
+  border-width: 2px;
+  border-color: var(--color-studio-ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+.ov-site .ov-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 3px 3px 0 var(--color-studio-ink);
+}
+.ov-site .ov-btn:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+.ov-site .ov-btn-danfo {
+  background: var(--color-studio-spot);
+  color: var(--color-studio-ink);
+}
+.ov-site .ov-btn-ink,
+.ov-site .ov-btn-danger {
+  background: var(--color-studio-ink);
+  color: var(--color-studio-paper);
+}
+.ov-site .ov-btn-ghost {
+  background: #fff;
+  color: var(--color-studio-ink);
+}
+.ov-site .ov-btn-ghost:hover {
+  background: var(--color-studio-paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ov-site .ov-btn:hover,
+  .ov-site .ov-btn:active {
+    transform: none;
   }
 }

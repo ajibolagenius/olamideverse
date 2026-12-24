@@ -142,16 +142,16 @@ export default function PlaylistPanel({ initialPlaylist }: { initialPlaylist: Pl
           message="No playlist yet — add tracks from an album's tracklist to see them here."
         />
       ) : (
-        <div className="ov-paste-up border-3 border-ink bg-white shadow-paste">
+        <div className="border border-studio-ink bg-white">
           {playlist.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3 border-b-2 border-ink px-3.5 py-2.5 last:border-b-0"
+              className="flex items-center justify-between gap-3 border-b-2 border-studio-ink px-3.5 py-2.5 last:border-b-0"
             >
               <span className="text-sm font-semibold">
                 {item.title}
                 {item.subtitle ? (
-                  <small className="block text-xs font-normal uppercase text-ink-soft">
+                  <small className="block text-xs font-normal uppercase text-studio-muted">
                     {item.subtitle}
                   </small>
                 ) : null}

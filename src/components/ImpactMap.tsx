@@ -15,7 +15,7 @@ const ImpactMapCanvas = dynamic(() => import("@/components/ImpactMapCanvas"), {
   ssr: false,
   loading: () => (
     <div
-      className="grid h-[min(58vh,520px)] w-full place-items-center bg-paper-dim text-sm tracking-[0.06em] uppercase text-ink-soft sm:h-[min(62vh,560px)]"
+      className="grid h-[min(58vh,520px)] w-full place-items-center bg-white text-sm tracking-[0.06em] uppercase text-studio-muted sm:h-[min(62vh,560px)]"
       role="status"
     >
       Loading map…
@@ -114,7 +114,7 @@ export default function ImpactMap({ places }: { places: ImpactPlace[] }) {
       <div>
         {journey.length > 0 ? (
           <nav aria-label="Street geography journey" className="mb-5">
-            <p className="mb-2 text-[0.72rem] font-bold tracking-[0.08em] uppercase text-ink-soft">
+            <p className="mb-2 text-[0.72rem] font-bold tracking-[0.08em] uppercase text-studio-muted">
               Bariga to the world — walk the route
             </p>
             <ol className="flex flex-wrap gap-2">
@@ -130,10 +130,10 @@ export default function ImpactMap({ places }: { places: ImpactPlace[] }) {
                         setKind("all");
                         setActiveId(stop.id);
                       }}
-                      className={`border-2 border-ink px-3 py-1.5 text-[0.72rem] font-bold tracking-[0.06em] uppercase transition-transform active:scale-95 ${
+                      className={`border border-studio-ink px-3 py-1.5 text-[0.72rem] font-bold tracking-[0.06em] uppercase transition-transform active:scale-95 ${
                         current
-                          ? "bg-danfo text-ink shadow-paste-sm"
-                          : "bg-white text-ink hover:bg-danfo-tint"
+                          ? "bg-studio-spot text-studio-ink"
+                          : "bg-white text-studio-ink hover:bg-white"
                       }`}
                     >
                       {i + 1}. {stop.label}
@@ -169,7 +169,7 @@ export default function ImpactMap({ places }: { places: ImpactPlace[] }) {
 
         <div
           ref={mapShellRef}
-          className="ov-paste-up overflow-hidden border-3 border-ink bg-paper shadow-paste"
+          className="overflow-hidden border border-studio-ink bg-studio-paper"
           data-tilt="0.5"
           style={{ rotate: "0.5deg" }}
         >
@@ -182,14 +182,14 @@ export default function ImpactMap({ places }: { places: ImpactPlace[] }) {
             />
           ) : (
             <div
-              className="grid h-[min(58vh,520px)] w-full place-items-center bg-paper-dim text-sm tracking-[0.06em] uppercase text-ink-soft sm:h-[min(62vh,560px)]"
+              className="grid h-[min(58vh,520px)] w-full place-items-center bg-white text-sm tracking-[0.06em] uppercase text-studio-muted sm:h-[min(62vh,560px)]"
               role="status"
             >
               Map loads when you scroll here…
             </div>
           )}
         </div>
-        <p className="mt-2 text-[0.7rem] tracking-[0.04em] uppercase text-ink-soft">
+        <p className="mt-2 text-[0.7rem] tracking-[0.04em] uppercase text-studio-muted">
           Real geography · pinch / scroll to zoom · pins are editorial, not a
           live tour feed
         </p>
@@ -198,27 +198,27 @@ export default function ImpactMap({ places }: { places: ImpactPlace[] }) {
       <aside className="flex flex-col gap-4">
         {active ? (
           <div
-            className="border-3 border-ink bg-white p-6 shadow-paste-sm"
+            className="border border-studio-ink bg-white p-6"
             aria-live="polite"
           >
             <p
-              className="mb-3 inline-block px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase text-paper"
+              className="mb-3 inline-block px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.08em] uppercase text-studio-paper"
               style={{ background: KIND_COLOR[active.kind] }}
             >
               {IMPACT_KIND_LABEL[active.kind]}
               {active.year ? ` · ${active.year}` : ""}
             </p>
             <h2 className="font-display mb-1 text-3xl">{active.name}</h2>
-            <p className="mb-1 text-sm tracking-[0.04em] uppercase text-ink-soft">
+            <p className="mb-1 text-sm tracking-[0.04em] uppercase text-studio-muted">
               {active.city}
               {active.region !== active.city ? ` · ${active.region}` : ""}
             </p>
-            <p className="mb-4 text-[0.7rem] tracking-[0.04em] uppercase text-ink-soft">
+            <p className="mb-4 text-[0.7rem] tracking-[0.04em] uppercase text-studio-muted">
               {Math.abs(active.lat).toFixed(4)}°{active.lat >= 0 ? "N" : "S"}
               {" · "}
               {Math.abs(active.lng).toFixed(4)}°{active.lng >= 0 ? "E" : "W"}
             </p>
-            <p className="mb-5 text-[0.98rem] leading-relaxed text-ink-soft">
+            <p className="mb-5 text-[0.98rem] leading-relaxed text-studio-muted">
               {active.blurb}
             </p>
             <div className="flex flex-wrap gap-3 text-sm font-semibold">
@@ -249,27 +249,27 @@ export default function ImpactMap({ places }: { places: ImpactPlace[] }) {
           </div>
         ) : null}
 
-        <ol className="border-t-2 border-ink">
+        <ol className="border-t-2 border-studio-ink">
           {filtered.map((place) => {
             const selected = active?.id === place.id;
             return (
-              <li key={place.id} className="border-b-2 border-ink">
+              <li key={place.id} className="border-b-2 border-studio-ink">
                 <button
                   type="button"
                   onClick={() => setActiveId(place.id)}
                   aria-pressed={selected}
                   className={`flex w-full items-center gap-3 px-2 py-3 text-left transition-colors ${
-                    selected ? "bg-white" : "hover:bg-paper-dim"
+                    selected ? "bg-white" : "hover:bg-white"
                   }`}
                 >
                   <span
-                    className="size-2.5 flex-shrink-0 border border-ink"
+                    className="size-2.5 flex-shrink-0 border border-studio-ink"
                     style={{ background: KIND_COLOR[place.kind] }}
                     aria-hidden
                   />
                   <span className="flex-1">
                     <span className="block font-semibold">{place.name}</span>
-                    <span className="text-xs tracking-[0.04em] uppercase text-ink-soft">
+                    <span className="text-xs tracking-[0.04em] uppercase text-studio-muted">
                       {IMPACT_KIND_LABEL[place.kind]}
                       {place.year ? ` · ${place.year}` : ""}
                     </span>

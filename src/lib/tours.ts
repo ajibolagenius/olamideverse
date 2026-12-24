@@ -529,7 +529,7 @@ export function startCrateDiggingTour(): void {
 }
 
 /**
- * Targeted Songs Catalogue Manila Dossiers Tour.
+ * Targeted Songs catalogue tour.
  */
 export function startCatalogueGuide(): void {
   if (typeof window === "undefined") return;
@@ -542,7 +542,7 @@ export function startCatalogueGuide(): void {
           popover: {
             title: "Catalogue View Mode",
             description:
-              "Toggle between Manila Dossier Folders with physical tape tabs and the high-density Ledger Table. Each song reflects confidence tiers: Verified, Documented, or Lore.",
+              "Switch between Cards and the List view. Each song carries a confidence tier: Verified, Documented or Lore.",
             side: "bottom",
             align: "center",
           },

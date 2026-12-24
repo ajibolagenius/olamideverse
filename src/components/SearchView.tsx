@@ -68,7 +68,7 @@ export default function SearchView({
   return (
     <div>
       <label className="flex flex-col gap-1.5">
-        <span className="text-[0.72rem] font-bold tracking-[0.04em] uppercase text-ink-soft">
+        <span className="text-[0.72rem] font-bold tracking-[0.04em] uppercase text-studio-muted">
           Search the archive
         </span>
         <input
@@ -76,7 +76,7 @@ export default function SearchView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Eni Duro, YBNL, Davido, First of All…"
-          className="border-3 border-ink bg-white px-4 py-3 text-base outline-none focus:bg-paper-dim"
+          className="border border-studio-ink bg-white px-4 py-3 text-base outline-none focus:bg-white"
         />
       </label>
 
@@ -99,7 +99,7 @@ export default function SearchView({
               const TypeIcon = TYPE_ICON[group.type];
               return (
                 <div key={group.type}>
-                  <p className="ov-icon-inline mb-3 text-[0.72rem] font-bold tracking-[0.1em] uppercase text-ink-soft">
+                  <p className="ov-icon-inline mb-3 text-[0.72rem] font-bold tracking-[0.1em] uppercase text-studio-muted">
                     <TypeIcon className="ov-icon" size={14} weight={OV_ICON_WEIGHT} aria-hidden />
                     {TYPE_LABEL[group.type]}
                   </p>
@@ -108,12 +108,12 @@ export default function SearchView({
                       <li key={`${doc.type}-${doc.id}`}>
                         <Link
                           href={doc.href}
-                          className="ov-lift block border-3 border-ink bg-white p-4 shadow-paste-sm"
+                          className="ov-lift block border border-studio-ink bg-white p-4"
                         >
                           <span className="block font-display text-lg leading-tight">
                             {doc.title}
                           </span>
-                          <span className="mt-1 block text-xs tracking-[0.04em] uppercase text-ink-soft">
+                          <span className="mt-1 block text-xs tracking-[0.04em] uppercase text-studio-muted">
                             {doc.subtitle}
                           </span>
                         </Link>

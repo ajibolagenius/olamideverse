@@ -30,13 +30,13 @@ function CassetteCard({
 
   return (
     <article
-      className="flex flex-col justify-between border border-[#0E0D0C] bg-white"
+      className="flex flex-col justify-between border border-studio-ink bg-white"
     >
 
       <div>
         {/* Cassette Spine Bar */}
         <div
-          className="flex items-center justify-between border-b-2 border-ink px-4 py-2 text-[0.68rem] font-mono font-bold uppercase tracking-wider text-ink"
+          className="flex items-center justify-between border-b-2 border-studio-ink px-4 py-2 text-[0.68rem] font-mono font-bold uppercase tracking-wider text-studio-ink"
           style={{ backgroundColor: palette.solid, color: palette.onSolid }}
         >
           <div className="flex items-center gap-1.5">
@@ -47,64 +47,64 @@ function CassetteCard({
         </div>
 
         {/* Cassette Shell Window & Spools Graphic */}
-        <div className="border-b-2 border-ink bg-[#1F1B18] p-3 text-paper">
+        <div className="border-b-2 border-studio-ink bg-[#1F1B18] p-3 text-studio-paper">
           <div className="mx-auto flex max-w-[280px] items-center justify-between rounded-sm border border-paper/30 bg-[#12100E] px-4 py-2.5 shadow-inner">
             {/* Left Spool */}
             <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-paper/40 bg-white/10">
-              <Disc weight={OV_ICON_WEIGHT} className="h-6 w-6 text-paper/80" />
+              <Disc weight={OV_ICON_WEIGHT} className="h-6 w-6 text-studio-paper/80" />
             </div>
 
             {/* Magnetic Tape Ribbon Window */}
             <div className="flex flex-1 flex-col items-center px-3">
               <div className="h-4 w-full rounded-xs border border-paper/30 bg-[#2A2420] relative overflow-hidden flex items-center justify-center">
-                <span className="font-mono text-[0.55rem] font-bold tracking-widest text-paper/60 uppercase">
+                <span className="font-mono text-[0.55rem] font-bold tracking-widest text-studio-paper/60 uppercase">
                   TAPE 15 IPS
                 </span>
               </div>
-              <span className="mt-1 font-mono text-[0.55rem] tracking-wider text-paper/50">
+              <span className="mt-1 font-mono text-[0.55rem] tracking-wider text-studio-paper/50">
                 0 · 50 · 100
               </span>
             </div>
 
             {/* Right Spool */}
             <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-paper/40 bg-white/10">
-              <Disc weight={OV_ICON_WEIGHT} className="h-6 w-6 text-paper/80" />
+              <Disc weight={OV_ICON_WEIGHT} className="h-6 w-6 text-studio-paper/80" />
             </div>
           </div>
         </div>
 
         {/* J-Card Paper Liner Notes */}
         <div className="p-5 sm:p-6">
-          <div className="flex items-baseline justify-between gap-2 border-b border-ink/15 pb-2">
+          <div className="flex items-baseline justify-between gap-2 border-b border-studio-ink/15 pb-2">
             <span className="font-mono text-[0.68rem] font-bold uppercase tracking-widest text-oxide">
               YBNL ARCHIVAL VOICE-NOTE
             </span>
-            <span className="font-mono text-xs font-bold text-ink-soft">
+            <span className="font-mono text-xs font-bold text-studio-muted">
               {snippet.year}
             </span>
           </div>
 
-          <h3 className="font-display mt-3 text-2xl uppercase tracking-tight text-ink">
+          <h3 className="font-display mt-3 text-2xl uppercase tracking-tight text-studio-ink">
             {snippet.track}
           </h3>
 
-          <blockquote className="mt-3 border-l-3 pl-3 text-[1.1rem] font-display uppercase leading-snug text-ink" style={{ borderColor: palette.solid }}>
+          <blockquote className="mt-3 border-l-3 pl-3 text-[1.1rem] font-display uppercase leading-snug text-studio-ink" style={{ borderColor: palette.solid }}>
             “{snippet.quote}”
           </blockquote>
 
-          <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+          <p className="mt-3 text-xs leading-relaxed text-studio-muted">
             {snippet.note}
           </p>
         </div>
       </div>
 
       {/* Cassette Package Footer */}
-      <div className="mt-auto border-t-2 border-ink bg-paper-dim p-4">
+      <div className="mt-auto border-t-2 border-studio-ink bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[0.72rem] font-mono font-bold uppercase text-ink-soft">
+          <div className="text-[0.72rem] font-mono font-bold uppercase text-studio-muted">
             <Link
               href={`/albums/${snippet.albumSlug}`}
-              className="text-ink underline decoration-danfo underline-offset-2 hover:text-oxide"
+              className="text-studio-ink underline decoration-danfo underline-offset-2 hover:text-oxide"
             >
               {snippet.albumTitle}
             </Link>
@@ -119,7 +119,7 @@ function CassetteCard({
             />
             <Link
               href={href}
-              className="inline-flex items-center gap-1 border-2 border-ink bg-white px-2 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-ink shadow-paste-sm transition-colors hover:bg-danfo"
+              className="inline-flex items-center gap-1 border border-studio-ink bg-white px-2 py-1 text-[0.68rem] font-bold uppercase tracking-wider text-studio-ink transition-colors hover:bg-studio-spot"
             >
               <span>Deck</span>
               <ArrowRight weight="bold" className="h-3 w-3" />
@@ -175,9 +175,9 @@ export default function SnippetGrid({
   return (
     <div className="space-y-8">
       {/* View Switcher & Search Bar */}
-      <div className="flex flex-col gap-5 border-2 border-ink bg-white p-5 shadow-print">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-ink pb-4">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+      <div className="flex flex-col gap-5 border border-studio-ink bg-white p-5 shadow-print">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-studio-ink pb-4">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-studio-muted">
             BROADCAST PRESENTATION
           </span>
 
@@ -187,7 +187,7 @@ export default function SnippetGrid({
             id="ov-snippets-switcher"
             data-tour="snippets-switcher"
             aria-label="Snippet presentation view"
-            className="flex items-center gap-2 border border-ink bg-paper-dim p-1 shadow-paste-sm"
+            className="flex items-center gap-2 border border-studio-ink bg-white p-1"
           >
             <button
               type="button"
@@ -195,8 +195,8 @@ export default function SnippetGrid({
               onClick={() => setView("cassettes")}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
                 view === "cassettes"
-                  ? "bg-danfo text-ink shadow-paste-sm"
-                  : "text-ink-soft hover:bg-white hover:text-ink"
+                  ? "bg-studio-spot text-studio-ink"
+                  : "text-studio-muted hover:bg-white hover:text-studio-ink"
               }`}
             >
               <CassetteTape weight={OV_ICON_WEIGHT} className="h-4 w-4" />
@@ -208,8 +208,8 @@ export default function SnippetGrid({
               onClick={() => setView("cards")}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
                 view === "cards"
-                  ? "bg-danfo text-ink shadow-paste-sm"
-                  : "text-ink-soft hover:bg-white hover:text-ink"
+                  ? "bg-studio-spot text-studio-ink"
+                  : "text-studio-muted hover:bg-white hover:text-studio-ink"
               }`}
             >
               <Waveform weight={OV_ICON_WEIGHT} className="h-4 w-4" />
@@ -226,21 +226,21 @@ export default function SnippetGrid({
             value={eraFilter}
             onChange={setEraFilter}
           />
-          <label className="shrink-0 text-[0.72rem] font-bold tracking-[0.08em] uppercase text-ink-soft">
+          <label className="shrink-0 text-[0.72rem] font-bold tracking-[0.08em] uppercase text-studio-muted">
             <span className="mr-2.5">Find a quote</span>
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Eni Duro, Bobo, Rock…"
-              className="w-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-semibold normal-case tracking-normal text-ink placeholder:text-ink-soft/70 lg:w-64"
+              className="w-full border border-studio-ink bg-white px-3 py-1.5 text-sm font-semibold normal-case tracking-normal text-studio-ink placeholder:text-studio-muted/70 lg:w-64"
             />
           </label>
         </div>
       </div>
 
       {/* Results Count & Subtitle */}
-      <div className="flex items-center justify-between text-[0.8rem] font-mono font-bold tracking-wider uppercase text-ink-soft">
+      <div className="flex items-center justify-between text-[0.8rem] font-mono font-bold tracking-wider uppercase text-studio-muted">
         <span>
           {filtered.length} {filtered.length === 1 ? "snippet" : "snippets"} available for broadcast
         </span>

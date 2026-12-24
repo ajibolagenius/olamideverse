@@ -97,33 +97,33 @@ export default function Tracklist({
   return (
     <div className="grid gap-11 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
       <div>
-        <ol className="border-t border-[#0E0D0C]/20">
+        <ol className="border-t border-studio-ink/20">
           {tracks.map((track) => {
             const active = nowPlaying?.num === track.num;
             return (
               <li
                 key={track.num}
-                className={`flex items-center gap-3 border-b border-[#0E0D0C]/15 px-2 py-2.5 transition-colors ${
-                  active ? "bg-white" : "hover:bg-[#E4DDD0]/50"
+                className={`flex items-center gap-3 border-b border-studio-ink/15 px-2 py-2.5 transition-colors ${
+                  active ? "bg-white" : "hover:bg-white/60"
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => playTrack(track)}
                   aria-pressed={active}
-                  className="flex flex-1 items-center gap-4 py-1 text-left"
+                  className="flex min-h-11 flex-1 items-center gap-4 text-left"
                 >
                   <span
                     className={`font-display w-7 text-lg tabular-nums ${
-                      active ? "text-[var(--color-spot-on-light)]" : "text-[#4A423A]"
+                      active ? "text-[var(--color-spot-on-light)]" : "text-studio-muted"
                     }`}
                   >
                     {String(track.num).padStart(2, "0")}
                   </span>
                   <span className="flex-1">
-                    <span className="block font-semibold text-[#0E0D0C]">{track.title}</span>
+                    <span className="block font-semibold text-studio-ink">{track.title}</span>
                     {track.note ? (
-                      <small className="block font-mono text-[0.68rem] tracking-[0.06em] uppercase text-[#4A423A]">
+                      <small className="block font-mono text-[0.68rem] tracking-[0.06em] uppercase text-studio-muted">
                         {track.note}
                       </small>
                     ) : null}
@@ -144,19 +144,23 @@ export default function Tracklist({
                       ? `Play ${track.title}`
                       : `${track.title} — player not available yet`
                   }
-                  className={`grid size-8 flex-shrink-0 place-items-center border border-[#0E0D0C] transition-colors ${
+                  className={`grid size-11 flex-shrink-0 place-items-center border-2 border-studio-ink transition-colors active:scale-95 motion-reduce:transform-none ${
                     active
-                      ? "bg-[#0E0D0C] text-[var(--color-spot)]"
-                      : "bg-[var(--color-spot)] text-[var(--color-spot-ink)] hover:bg-[#0E0D0C] hover:text-[var(--color-spot)]"
+                      ? "bg-studio-spot text-studio-ink"
+                      : "bg-white text-studio-ink hover:bg-studio-ink hover:text-studio-paper"
                   }`}
                 >
-                  <svg
-                    viewBox="0 0 16 16"
-                    className="size-2.5 fill-current"
-                    aria-hidden
-                  >
-                    <path d="M3 1l11 7-11 7z" />
-                  </svg>
+                  {active ? (
+                    <span className="ov-eq" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : (
+                    <svg viewBox="0 0 16 16" className="size-3 fill-current" aria-hidden>
+                      <path d="M3 1l11 7-11 7z" />
+                    </svg>
+                  )}
                 </button>
               </li>
             );
@@ -182,7 +186,7 @@ export default function Tracklist({
                 removed={albumBlocked}
               />
             ) : (
-              <div className="border-2 border-dashed border-ink-soft p-6 text-center text-sm text-ink-soft">
+              <div className="border border-dashed border-studio-ink/40 p-6 text-center font-mono text-xs uppercase tracking-wider text-studio-muted">
                 {nowPlaying
                   ? `"${nowPlaying.title}" is playing in the dock — it keeps going as you read on.`
                   : "Select a track to load its player."}
@@ -195,7 +199,7 @@ export default function Tracklist({
       {keyBars.length > 0 || credits ? (
         <aside className="flex flex-col gap-5 lg:sticky lg:top-28">
           {keyBars.length > 0 ? (
-            <p className="-mb-1.5 text-[0.8rem] tracking-[0.14em] uppercase text-ink-soft">
+            <p className="-mb-1.5 font-mono text-xs uppercase tracking-[0.18em] text-studio-muted">
               Key bars
             </p>
           ) : null}
@@ -204,32 +208,30 @@ export default function Tracklist({
             return (
               <div
                 key={kb.title}
-                className={`border-l-6 pl-4 transition-colors ${
-                  playing
-                    ? "border-danfo bg-danfo-tint/40 py-2"
-                    : "border-oxide"
+                className={`border-l-2 pl-4 transition-colors ${
+                  playing ? "border-studio-spot bg-white py-2" : "border-studio-ink/30"
                 }`}
               >
                 <h3 className="mb-1.5 flex flex-wrap items-baseline gap-2 text-sm font-bold tracking-[0.04em] uppercase">
                   {kb.title}
                   {playing ? (
-                    <span className="text-[0.65rem] font-bold tracking-[0.1em] text-oxide">
+                    <span className="font-mono text-[0.65rem] font-bold tracking-[0.1em] text-[var(--color-spot-on-light)]">
                       Now playing
                     </span>
                   ) : null}
                 </h3>
-                <p className="text-[0.95rem] leading-relaxed text-ink-soft">
+                <p className="text-[0.95rem] leading-relaxed text-studio-muted">
                   {kb.body}
                 </p>
               </div>
             );
           })}
           {credits ? (
-            <div className="ov-paste-up border-3 border-ink bg-white p-[18px] shadow-paste-sm">
-              <h3 className="mb-2.5 text-xs font-bold tracking-[0.06em] uppercase">
+            <div className="border border-studio-ink bg-white p-5">
+              <h3 className="mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.14em]">
                 Credits
               </h3>
-              <p className="text-[0.9rem] leading-relaxed text-ink-soft">
+              <p className="text-[0.9rem] leading-relaxed text-studio-muted">
                 {credits}
               </p>
             </div>

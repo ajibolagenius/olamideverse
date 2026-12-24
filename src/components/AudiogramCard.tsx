@@ -25,14 +25,14 @@ export default function AudiogramCard({
 
   return (
     <article
-      className={`flex flex-col border border-[#0E0D0C] bg-[#0E0D0C] text-[#F3EFE7] ${
+      className={`flex flex-col border border-studio-ink bg-studio-ink text-studio-paper ${
         featured ? "sm:min-h-[440px]" : ""
       }`}
     >
 
       {/* Cassette Spine & Broadcast Header Bar */}
       <div
-        className="flex items-center justify-between gap-3 border-b-3 border-ink px-4 py-2.5"
+        className="flex items-center justify-between gap-3 border-b border-studio-ink px-4 py-2.5"
         style={{ background: palette.solid, color: palette.onSolid }}
       >
         <div className="flex items-center gap-2">
@@ -75,16 +75,16 @@ export default function AudiogramCard({
         </blockquote>
 
         {/* Contextual Note */}
-        <p className="text-xs font-mono leading-relaxed text-ink-muted">
+        <p className="text-xs font-mono leading-relaxed text-studio-muted">
           {snippet.note}
         </p>
 
         {/* Card Footer with Provenance & Actions */}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-paper/20 pt-4">
-          <div className="text-[0.72rem] font-mono tracking-wider uppercase text-ink-muted">
+          <div className="text-[0.72rem] font-mono tracking-wider uppercase text-studio-muted">
             <Link
               href={`/albums/${snippet.albumSlug}`}
-              className="font-bold text-paper underline decoration-danfo underline-offset-2 hover:text-danfo"
+              className="font-bold text-studio-paper underline decoration-danfo underline-offset-2 hover:text-danfo"
             >
               {snippet.albumTitle}
             </Link>
@@ -101,7 +101,7 @@ export default function AudiogramCard({
             />
             <Link
               href={href}
-              className="inline-flex items-center gap-1 border-2 border-paper px-2.5 py-1 text-[0.68rem] font-bold tracking-wider uppercase text-paper transition-colors hover:bg-paper hover:text-ink"
+              className="inline-flex items-center gap-1 border-2 border-paper px-2.5 py-1 text-[0.68rem] font-bold tracking-wider uppercase text-studio-paper transition-colors hover:bg-studio-paper hover:text-studio-ink"
             >
               <span>Deck</span>
               <ArrowRight weight="bold" className="h-3 w-3" />

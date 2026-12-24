@@ -12,8 +12,10 @@ import Prose from "@/components/Prose";
 import RelatedAlbums from "@/components/RelatedAlbums";
 import SaveOfflineButton from "@/components/SaveOfflineButton";
 import Tracklist from "@/components/Tracklist";
-import SectionLabel from "@/components/ui/SectionLabel";
-import { accentChrome } from "@/lib/accents";
+import PlayButton from "@/components/studio/PlayButton";
+import StudioHero, { studioCta } from "@/components/studio/StudioHero";
+import StudioSection from "@/components/studio/StudioSection";
+import { ACCENTS, accentChrome } from "@/lib/accents";
 import { relatedByCollaborator } from "@/lib/collaborators";
 import {
   ALBUM_TYPE_LABEL,
@@ -30,6 +32,7 @@ import {
   getFeatureFlags,
 } from "@/lib/settings";
 import { resolvePageMetadata } from "@/lib/site";
+import { getStudioMonographProps } from "@/lib/studio-monograph";
 
 export async function generateStaticParams() {
   return (await getAlbums()).map((album) => ({ slug: album.slug }));
@@ -66,12 +69,14 @@ export default async function AlbumPage({
   const chromeAccent =
     era.accent === "ink" ? "danfo" : era.accent;
   const { bg: badgeBg, fg: badgeFg } = accentChrome(chromeAccent);
-  const [flags, blocks, albums, snippets] = await Promise.all([
+  const [flags, blocks, albums, snippets, studio] = await Promise.all([
     getFeatureFlags(),
     getBlockedEmbeds(),
     getAlbums(),
     getSnippetsByAlbum(album.slug),
+    getStudioMonographProps(),
   ]);
+  const cue = studio.albums.find((a) => a.slug === album.slug)?.cue ?? null;
   const comments = flags.comments
     ? await getComments(`album-${album.slug}`)
     : [];
@@ -124,100 +129,76 @@ export default async function AlbumPage({
         }
       />
 
-      <section className="mx-auto grid max-w-6xl items-start gap-11 px-5 pt-9 pb-5 sm:px-8 lg:grid-cols-[min(340px,100%)_1fr]">
-        <div>
-          {/* Physical Gatefold Sleeve Chassis */}
-          <div className="ov-paste-up relative w-full border border-[#0E0D0C] bg-white">
-            {/* Top Monograph Sleeve Strip */}
-            <div className="flex items-center justify-between border-b border-[#0E0D0C]/15 bg-[#0E0D0C] px-3 py-1.5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#F3EFE7]">
-              <span>GATEFOLD PRESSING</span>
-              <span className="text-[var(--color-spot)]">{album.year}</span>
-            </div>
-
-            <CoverArt
-              title={album.title}
-              slug={album.slug}
-              accent={era.accent}
-              className="aspect-square"
-              priority
-            />
-
-            {/* Bottom Sleeve Tab */}
-            <div className="flex items-center justify-between border-t border-[#0E0D0C]/15 bg-[#F3EFE7] px-3 py-2 font-mono text-[0.65rem] text-[#4A423A]">
-              <span>CAT. NO. {album.year}-0{era.order}</span>
-              <span className="font-bold text-[#0E0D0C] uppercase">{ALBUM_TYPE_LABEL[album.type]}</span>
-            </div>
-          </div>
-          <p className="mt-2.5 text-[0.7rem] tracking-[0.06em] uppercase text-ink-soft">
-            Cover art
-            {cover?.sourceUrl ? (
-              <>
-                {" · "}
-                <a
-                  href={cover.sourceUrl}
-                  className="underline hover:text-oxide"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  via Deezer
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </>
-            ) : null}
-            {" · "}
-            <Link href="/legal" className="underline hover:text-oxide">
-              Legal
+      <StudioHero
+        tag={`Era ${String(era.order).padStart(2, "0")} · ${era.title}`}
+        kicker={ALBUM_TYPE_LABEL[album.type]}
+        title={album.title}
+        spotLine={album.year}
+        spot={badgeBg}
+        spotInk={badgeFg}
+        spotText={ACCENTS[chromeAccent].onSolid === "#181410" ? ACCENTS[chromeAccent].solid : ACCENTS[chromeAccent].tint}
+        actions={
+          <>
+            <PlayButton cue={cue} tone="dark" label={cue ? `Play ${cue.title}` : undefined} />
+            <a href="#tracklist" className={studioCta.secondary}>
+              Tracklist ↓
+            </a>
+            <Link href={`/eras/${era.slug}`} className={studioCta.secondary}>
+              The era →
             </Link>
-          </p>
-        </div>
-        <div>
-          <Link
-            href={`/eras/${era.slug}`}
-            className="mb-4 inline-block border border-[#0E0D0C] px-3 py-1.5 font-mono text-[0.68rem] font-bold tracking-[0.1em] uppercase"
-            style={{ background: badgeBg, color: badgeFg }}
-          >
-            Part of Era {String(era.order).padStart(2, "0")} — {era.title} →
-          </Link>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <h1 className="ov-ink-wipe font-display text-display-lg">{album.title}</h1>
-            {flags.fanzone ? (
-              <FavoriteButton
-                id={`album:${album.slug}`}
-                label={album.title}
-                kind="album"
-                href={`/albums/${album.slug}`}
-              />
-            ) : null}
             <SaveOfflineButton
               href={`/albums/${album.slug}`}
               title={album.title}
               subtitle={`${ALBUM_TYPE_LABEL[album.type]} · ${album.year}`}
               kind="album"
+              tone="ink"
             />
-          </div>
-          {metaFacts.length > 0 ? (
-            <div className="mb-6 border-y border-[#0E0D0C]/25 bg-white py-4 px-4 text-sm text-[#4A423A]">
-              <div className="mb-2.5 font-mono text-[0.64rem] font-bold uppercase tracking-[0.14em] text-[#4A423A]">
-                STUDIO MASTER RECORDING LOG · SPECIFICATION
+            {flags.fanzone ? (
+              <FavoriteButton id={`album:${album.slug}`} label={album.title} kind="album" href={`/albums/${album.slug}`} tone="ink" />
+            ) : null}
+          </>
+        }
+        aside={
+          <div className="mx-auto w-full max-w-md">
+            <div className="relative flex items-center">
+              <div className="relative z-10 w-[70%] border border-studio-paper/25">
+                <CoverArt title={album.title} slug={album.slug} accent={era.accent} className="aspect-square" priority />
               </div>
-              <div className="flex flex-wrap gap-7">
-                {metaFacts.map((fact) => (
-                  <span key={fact.label}>
-                    <b className="block font-mono text-[0.65rem] tracking-[0.12em] uppercase text-[#0E0D0C]">
-                      {fact.label}
-                    </b>
-                    {fact.value}
-                  </span>
-                ))}
-              </div>
+              <span
+                aria-hidden
+                className="-ml-[28%] aspect-square w-[58%] rounded-full border border-studio-paper/15"
+                style={{ background: "repeating-radial-gradient(circle, #1a1816 0 2px, #0e0d0c 2px 5px)" }}
+              />
             </div>
-          ) : null}
-          <Prose source={album.body} accent={era.accent} />
-        </div>
-      </section>
+            <p className="mt-3 font-mono text-[0.65rem] uppercase tracking-wider text-studio-paper/50">
+              Cover art
+              {cover?.sourceUrl ? (
+                <>
+                  {" · "}
+                  <a href={cover.sourceUrl} className="underline hover:text-studio-paper" target="_blank" rel="noopener noreferrer">
+                    via Deezer<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </>
+              ) : null}
+              {" · "}
+              <Link href="/legal" className="underline hover:text-studio-paper">
+                Legal
+              </Link>
+            </p>
+          </div>
+        }
+        stats={metaFacts.map((f) => ({ label: f.label, value: <span className="text-xl sm:text-2xl">{f.value}</span> }))}
+      />
 
-      <section className="mx-auto max-w-6xl px-5 pt-8 pb-16 sm:px-8">
-        <SectionLabel>Tracklist</SectionLabel>
+      {album.body ? (
+        <StudioSection index="01" kicker="The story" title="Where it landed">
+          <div className="max-w-[68ch]">
+            <Prose source={album.body} accent={era.accent} />
+          </div>
+        </StudioSection>
+      ) : null}
+
+      <StudioSection id="tracklist" index="02" kicker="Tracklist" title={`${album.tracklist.length || "No"} tracks`}>
         {album.tracklist.length > 0 ? (
           <Tracklist
             tracks={album.tracklist}
@@ -233,7 +214,7 @@ export default async function AlbumPage({
         ) : (
           <EmptyState message="Tracklist coming with the content pass — check back as the archive grows." />
         )}
-      </section>
+      </StudioSection>
 
       <RelatedAlbums
         sameEra={sameEraAlbums}
@@ -243,15 +224,15 @@ export default async function AlbumPage({
       />
 
       {snippets.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-          <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-[0.8rem] tracking-[0.14em] uppercase text-ink-soft">
-              Share a snippet
-            </p>
-            <Link href="/snippets" className="ov-btn ov-btn-ghost px-3 py-1.5 text-xs">
+        <StudioSection
+          kicker="Share a snippet"
+          title="Bars from this record"
+          action={
+            <Link href="/snippets" className={studioCta.light}>
               All snippets →
             </Link>
-          </div>
+          }
+        >
           <div className="grid gap-8 md:grid-cols-2">
             {snippets.map((snippet) => (
               <AudiogramCard
@@ -261,12 +242,11 @@ export default async function AlbumPage({
               />
             ))}
           </div>
-        </section>
+        </StudioSection>
       ) : null}
 
       {polls.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-          <SectionLabel>The fans decided</SectionLabel>
+        <StudioSection kicker="The fans decided" title="Polls">
           <div className="grid gap-5 sm:grid-cols-2">
             {polls.map((poll, i) => (
               <PollCard
@@ -277,18 +257,17 @@ export default async function AlbumPage({
               />
             ))}
           </div>
-        </section>
+        </StudioSection>
       ) : null}
 
       {flags.comments ? (
-        <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-          <SectionLabel>Talk about it</SectionLabel>
+        <StudioSection kicker="Talk about it" title="Comments">
           <CommentBox
             threadId={`album-${album.slug}`}
             threadLabel={album.title}
             initialComments={comments}
           />
-        </section>
+        </StudioSection>
       ) : null}
     </>
   );

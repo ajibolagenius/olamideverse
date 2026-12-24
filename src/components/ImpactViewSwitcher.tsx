@@ -16,8 +16,8 @@ export default function ImpactViewSwitcher({ places }: ImpactViewSwitcherProps) 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0E0D0C]/20 pb-4">
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#4A423A]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-studio-ink/20 pb-4">
+        <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-studio-muted">
           MAP PERSPECTIVE
         </span>
         <div
@@ -25,7 +25,7 @@ export default function ImpactViewSwitcher({ places }: ImpactViewSwitcherProps) 
           data-tour="transit-switcher"
           id="ov-transit-switcher"
           aria-label="Impact map view"
-          className="flex items-center border border-[#0E0D0C] bg-white p-0.5"
+          className="flex items-center border border-studio-ink bg-white p-0.5"
         >
           <button
             type="button"
@@ -33,8 +33,8 @@ export default function ImpactViewSwitcher({ places }: ImpactViewSwitcherProps) 
             onClick={() => setView("transit")}
             className={`flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
               view === "transit"
-                ? "bg-[var(--color-spot)] text-[var(--color-spot-ink)]"
-                : "text-[#4A423A] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                ? "bg-studio-spot text-studio-ink"
+                : "text-studio-muted hover:bg-studio-paper hover:text-studio-ink"
             }`}
           >
             <Bus weight={OV_ICON_WEIGHT} className="h-4 w-4" />
@@ -46,8 +46,8 @@ export default function ImpactViewSwitcher({ places }: ImpactViewSwitcherProps) 
             onClick={() => setView("map")}
             className={`flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
               view === "map"
-                ? "bg-[#0E0D0C] text-[#F3EFE7]"
-                : "text-[#4A423A] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                ? "bg-studio-ink text-studio-paper"
+                : "text-studio-muted hover:bg-studio-paper hover:text-studio-ink"
             }`}
           >
             <GlobeHemisphereWest weight={OV_ICON_WEIGHT} className="h-4 w-4" />

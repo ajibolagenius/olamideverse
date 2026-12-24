@@ -15,7 +15,8 @@ import {
 } from "@phosphor-icons/react";
 import { OV_ICON_WEIGHT } from "@/lib/icons";
 import { Pause, Play } from "@phosphor-icons/react";
-import { usePlayer, type PlayerTrack } from "@/components/player/PlayerDock";
+import type { PlayerTrack } from "@/components/player/PlayerDock";
+import PlayButton from "@/components/studio/PlayButton";
 import {
   EraRackFigure,
   SOURCES,
@@ -252,53 +253,6 @@ function classifyEdge(edge: StudioDiagramEdge): Exclude<EdgeFilter, "all"> {
   return "peers";
 }
 
-/** One-tap listen: opens the shared PlayerDock with an embed. No cue, no button. */
-function PlayButton({
-  cue,
-  tone,
-  label,
-  onPlay,
-  className = "",
-}: {
-  cue: PlayerTrack | null;
-  tone: "dark" | "light";
-  label?: string;
-  onPlay?: () => void;
-  className?: string;
-}) {
-  const { track, play } = usePlayer();
-  if (!cue) return null;
-  const playing = track?.id === cue.id;
-  const base =
-    tone === "dark"
-      ? "border-[#F3EFE7]/40 text-[#F3EFE7] hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
-      : "border-[#0E0D0C] bg-white text-[#0E0D0C] hover:bg-[#0E0D0C] hover:text-[#F3EFE7]";
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        play(cue);
-        onPlay?.();
-      }}
-      aria-pressed={playing}
-      aria-label={playing ? `Playing ${cue.title}` : `Play ${cue.title}`}
-      className={`inline-flex min-h-11 max-w-full items-center gap-2 border-2 px-3 font-mono text-xs font-bold uppercase tracking-wider transition-[background-color,color,transform] active:scale-[0.97] motion-reduce:transform-none ${
-        playing ? "border-[#0E0D0C] bg-[#E8A800] text-[#0E0D0C]" : base
-      } ${className}`}
-    >
-      {playing ? (
-        <span className="ov-eq" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      ) : (
-        <Play weight="fill" className="h-3.5 w-3.5 shrink-0" />
-      )}
-      <span className="truncate">{playing ? "Playing" : (label ?? `Play ${cue.title}`)}</span>
-    </button>
-  );
-}
 
 export default function StudioMonograph({
   variant = "lab",
@@ -370,14 +324,14 @@ export default function StudioMonograph({
   const spotFill = accentMode === "danfo" ? "#E8A800" : "#D9381E";
   const spotBgClass =
     accentMode === "danfo"
-      ? "bg-[#E8A800] text-[#0E0D0C]"
-      : "bg-[#D9381E] text-[#F3EFE7]";
+      ? "bg-studio-spot text-studio-ink"
+      : "bg-studio-red text-studio-paper";
   const spotBarClass =
-    accentMode === "danfo" ? "bg-[#E8A800]" : "bg-[#D9381E]";
+    accentMode === "danfo" ? "bg-studio-spot" : "bg-studio-red";
   const spotBorderClass =
-    accentMode === "danfo" ? "border-[#E8A800]" : "border-[#D9381E]";
+    accentMode === "danfo" ? "border-studio-spot" : "border-studio-red";
   const spotTextOnDarkClass =
-    accentMode === "danfo" ? "text-[#E8A800]" : "text-[#FF6B52]";
+    accentMode === "danfo" ? "text-studio-spot" : "text-[#FF6B52]";
 
   const heroEra =
     eras.find((e) => e.slug === heroEraSlug) ?? eras[eras.length - 1];
@@ -603,23 +557,23 @@ export default function StudioMonograph({
   return (
     <div
       ref={rootRef}
-      className="min-h-screen bg-[#0E0D0C] text-[#F3EFE7] selection:bg-[#E8A800] selection:text-[#0E0D0C]"
+      className="min-h-screen bg-studio-ink text-studio-paper selection:bg-studio-spot selection:text-studio-ink"
     >
       {/* ------------------------------------------------------------------ */}
       {/* ARCHITECTURAL TOP RAIL + LIVE SPOT ACCENT SWITCHER                 */}
       {/* ------------------------------------------------------------------ */}
       {!isHome && (
-      <div className="border-b border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-3 sm:px-8">
+      <div className="border-b border-studio-paper/20 bg-studio-ink px-4 py-3 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-[0.14em]">
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/lab"
-              className="inline-flex items-center gap-1.5 border border-[#F3EFE7]/30 px-2.5 py-1 text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
+              className="inline-flex items-center gap-1.5 border border-studio-paper/30 px-2.5 py-1 text-studio-paper transition-colors hover:border-studio-spot hover:bg-studio-spot hover:text-studio-ink"
             >
               <ArrowLeft weight={OV_ICON_WEIGHT} className="h-3 w-3" />
               <span>Lab</span>
             </Link>
-            <span className="text-[#F3EFE7]/80">
+            <span className="text-studio-paper/80">
               PROTOTYPE 09 · STUDIO MONOGRAPH &amp; ANATOMY (07 + 08)
             </span>
           </div>
@@ -635,7 +589,7 @@ export default function StudioMonograph({
                 <a
                   key={nav.href}
                   href={nav.href}
-                  className="text-[#F3EFE7]/70 transition-colors hover:text-[#F3EFE7]"
+                  className="text-studio-paper/70 transition-colors hover:text-studio-paper"
                 >
                   {nav.label}
                 </a>
@@ -650,8 +604,8 @@ export default function StudioMonograph({
                 aria-pressed={accentMode === "danfo"}
                 className={`border px-2 py-1 text-[0.65rem] font-bold uppercase transition-colors ${
                   accentMode === "danfo"
-                    ? "border-[#E8A800] bg-[#E8A800] text-[#0E0D0C]"
-                    : "border-[#F3EFE7]/30 text-[#F3EFE7]/80 hover:border-[#F3EFE7]"
+                    ? "border-studio-spot bg-studio-spot text-studio-ink"
+                    : "border-studio-paper/30 text-studio-paper/80 hover:border-studio-paper"
                 }`}
               >
                 Danfo
@@ -662,15 +616,15 @@ export default function StudioMonograph({
                 aria-pressed={accentMode === "oxide"}
                 className={`border px-2 py-1 text-[0.65rem] font-bold uppercase transition-colors ${
                   accentMode === "oxide"
-                    ? "border-[#D9381E] bg-[#D9381E] text-[#F3EFE7]"
-                    : "border-[#F3EFE7]/30 text-[#F3EFE7]/80 hover:border-[#F3EFE7]"
+                    ? "border-studio-red bg-studio-red text-studio-paper"
+                    : "border-studio-paper/30 text-studio-paper/80 hover:border-studio-paper"
                 }`}
               >
                 Oxide
               </button>
             </div>
 
-            <span className={`border-l border-[#F3EFE7]/20 pl-3 ${spotTextOnDarkClass}`}>
+            <span className={`border-l border-studio-paper/20 pl-3 ${spotTextOnDarkClass}`}>
               O2 · {daysLeft} {hoursLeft} {minsLeft}
             </span>
           </div>
@@ -681,7 +635,7 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       {/* ACT I: PULL-OUT VINYL SLEEVE HERO + TELEMETRY STRIP (08 + 07)     */}
       {/* ------------------------------------------------------------------ */}
-      <section className="flex min-h-[75svh] flex-col border-b border-[#F3EFE7]/20 px-4 pt-8 pb-0 sm:px-8 lg:pt-10">
+      <section className="flex min-h-[75svh] flex-col border-b border-studio-paper/20 px-4 pt-8 pb-0 sm:px-8 lg:pt-10">
         <div className="mx-auto flex w-full max-w-7xl flex-1 items-center pb-10 lg:pb-14">
           <div className="grid w-full gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
@@ -692,14 +646,14 @@ export default function StudioMonograph({
                 <span className={`px-2 py-0.5 font-bold ${spotBgClass}`}>
                   {isHome ? "THE ARCHIVE" : "2027 FLAGSHIP STUDY"}
                 </span>
-                <span className="text-[#F3EFE7]/65">
+                <span className="text-studio-paper/65">
                   ERA BY ERA, RECORD BY RECORD
                 </span>
               </div>
 
               <h1
                 data-s27-hero
-                className="mt-5 font-display text-[clamp(4rem,13vw,10rem)] uppercase leading-[0.86] tracking-tight text-[#F3EFE7]"
+                className="mt-5 font-display text-[clamp(4rem,13vw,10rem)] uppercase leading-[0.86] tracking-tight text-studio-paper"
               >
                 OLAMIDÉ
                 <span className={`mt-2 block text-[clamp(2rem,6vw,4.5rem)] leading-[0.9] ${spotTextOnDarkClass}`}>
@@ -709,7 +663,7 @@ export default function StudioMonograph({
 
               <p
                 data-s27-hero
-                className={`mt-5 max-w-xl border-l-2 pl-4 text-base leading-relaxed text-[#F3EFE7]/80 sm:text-lg ${spotBorderClass}`}
+                className={`mt-5 max-w-xl border-l-2 pl-4 text-base leading-relaxed text-studio-paper/80 sm:text-lg ${spotBorderClass}`}
               >
                 How Olamide Adedeji took Yoruba street rap from Coded Tunes sessions in
                 Bariga to {stats.totalAlbums} releases, the YBNL dynasty, and headline
@@ -719,14 +673,14 @@ export default function StudioMonograph({
               <div data-s27-hero className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   href="/eras"
-                  className={`inline-flex min-h-11 items-center gap-2 border-2 border-[#0E0D0C] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0_#F3EFE7] transition-transform hover:-translate-y-0.5 active:translate-y-0 ${spotBgClass}`}
+                  className={`inline-flex min-h-11 items-center gap-2 border-2 border-studio-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0_#F3EFE7] transition-transform hover:-translate-y-0.5 active:translate-y-0 ${spotBgClass}`}
                 >
                   <span>Read the {stats.totalEras} eras</span>
                   <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
                 </Link>
                 <Link
                   href="/albums"
-                  className="inline-flex min-h-11 items-center gap-2 border border-[#F3EFE7]/40 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] transition-colors hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                  className="inline-flex min-h-11 items-center gap-2 border border-studio-paper/40 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-studio-paper transition-colors hover:border-studio-paper hover:bg-studio-paper hover:text-studio-ink"
                 >
                   <span>Browse {stats.totalAlbums} releases</span>
                   <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -735,11 +689,11 @@ export default function StudioMonograph({
 
               {/* 6-Era Pressing Selector Rail */}
               <div data-s27-hero className="mt-8">
-                <div className="mb-2 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#F3EFE7]/55">
+                <div className="mb-2 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-studio-paper/55">
                   Pick an era
                 </div>
                 <div
-                  className="grid grid-cols-3 border-t border-l border-[#F3EFE7]/25 sm:grid-cols-6"
+                  className="grid grid-cols-3 border-t border-l border-studio-paper/25 sm:grid-cols-6"
                   role="group"
                   aria-label="Pick an era"
                 >
@@ -751,10 +705,10 @@ export default function StudioMonograph({
                         type="button"
                         onClick={() => setHeroEraSlug(era.slug)}
                         aria-pressed={active}
-                        className={`min-h-11 border-r border-b border-[#F3EFE7]/25 px-3 py-3 text-left font-mono transition-colors ${
+                        className={`min-h-11 border-r border-b border-studio-paper/25 px-3 py-3 text-left font-mono transition-colors ${
                           active
                             ? spotBgClass
-                            : "bg-[#0E0D0C] text-[#F3EFE7] hover:bg-[#F3EFE7]/10"
+                            : "bg-studio-ink text-studio-paper hover:bg-studio-paper/10"
                         }`}
                       >
                         <span className="block text-[0.6rem] opacity-75">
@@ -773,9 +727,9 @@ export default function StudioMonograph({
             {/* Right Interactive Pull-Out Vinyl Sleeve */}
             <div data-s27-hero className="lg:col-span-5">
               {heroEra && (
-                <div className="border border-[#F3EFE7]/25 bg-[#161412] p-5 sm:p-6">
+                <div className="border border-studio-paper/25 bg-[#161412] p-5 sm:p-6">
                   <div className="relative mx-auto flex max-w-[350px] items-center">
-                    <div className="relative z-10 aspect-square w-[70%] shrink-0 overflow-hidden border border-[#F3EFE7]/30 bg-[#0E0D0C]">
+                    <div className="relative z-10 aspect-square w-[70%] shrink-0 overflow-hidden border border-studio-paper/30 bg-studio-ink">
                       {heroEra.flagshipCover && (
                         <Image
                           src={heroEra.flagshipCover}
@@ -821,25 +775,25 @@ export default function StudioMonograph({
                     </div>
                   </div>
 
-                  <div className="mt-5 border-t border-[#F3EFE7]/20 pt-4">
+                  <div className="mt-5 border-t border-studio-paper/20 pt-4">
                     <div className="flex items-baseline justify-between gap-2">
                       <div>
                         <span className={`font-mono text-[0.65rem] uppercase tracking-widest ${spotTextOnDarkClass}`}>
                           ERA 0{heroEra.order} · {heroEra.title}
                         </span>
-                        <h2 className="mt-1 font-display text-2xl uppercase leading-none text-[#F3EFE7]">
+                        <h2 className="mt-1 font-display text-2xl uppercase leading-none text-studio-paper">
                           {heroEra.flagshipAlbumTitle} ({heroEra.flagshipYear})
                         </h2>
                       </div>
                       <Link
                         href={`/albums/${heroEra.flagshipAlbumSlug}`}
-                        className="inline-flex shrink-0 items-center gap-1 border border-[#F3EFE7]/30 px-2.5 py-1 font-mono text-[0.68rem] uppercase text-[#F3EFE7] transition-colors hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                        className="inline-flex shrink-0 items-center gap-1 border border-studio-paper/30 px-2.5 py-1 font-mono text-[0.68rem] uppercase text-studio-paper transition-colors hover:border-studio-paper hover:bg-studio-paper hover:text-studio-ink"
                       >
                         <span>Sleeve</span>
                         <ArrowUpRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
                       </Link>
                     </div>
-                    <p className="mt-2 font-mono text-[0.7rem] text-[#F3EFE7]/65">
+                    <p className="mt-2 font-mono text-[0.7rem] text-studio-paper/65">
                       {heroEra.albumsCount} releases · {heroEra.trackCount} album tracks ·{" "}
                       {heroEra.momentsCount} documented beats
                     </p>
@@ -852,7 +806,7 @@ export default function StudioMonograph({
         </div>
 
         {/* Hairline 4-Column Archive Telemetry Strip (from Prototype 07) */}
-        <dl className="mx-auto grid w-full max-w-7xl grid-cols-2 border-t border-[#F3EFE7]/20 sm:grid-cols-4">
+        <dl className="mx-auto grid w-full max-w-7xl grid-cols-2 border-t border-studio-paper/20 sm:grid-cols-4">
           {[
             { label: "Eras", value: String(stats.totalEras).padStart(2, "0") },
             {
@@ -870,12 +824,12 @@ export default function StudioMonograph({
           ].map((metric, idx) => (
             <div
               key={metric.label}
-              className={`border-[#F3EFE7]/20 px-4 py-4 sm:px-5 ${idx % 2 ? "border-l" : ""} ${idx >= 2 ? "border-t sm:border-t-0" : ""} ${idx === 2 ? "sm:border-l" : ""}`}
+              className={`border-studio-paper/20 px-4 py-4 sm:px-5 ${idx % 2 ? "border-l" : ""} ${idx >= 2 ? "border-t sm:border-t-0" : ""} ${idx === 2 ? "sm:border-l" : ""}`}
             >
-              <dt className="font-mono text-[0.62rem] uppercase tracking-widest text-[#F3EFE7]/55">
+              <dt className="font-mono text-[0.62rem] uppercase tracking-widest text-studio-paper/55">
                 {metric.label}
               </dt>
-              <dd className="mt-1 font-display text-lg uppercase tracking-wide text-[#F3EFE7] sm:text-xl">
+              <dd className="mt-1 font-display text-lg uppercase tracking-wide text-studio-paper sm:text-xl">
                 {metric.value}
               </dd>
             </div>
@@ -889,12 +843,12 @@ export default function StudioMonograph({
       <section
         ref={shelfSectionRef}
         id="s27-shelf"
-        className="bg-[#F3EFE7] px-4 py-16 text-[#0E0D0C] sm:px-8 lg:py-24"
+        className="bg-studio-paper px-4 py-16 text-studio-ink sm:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#0E0D0C] pb-5">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-studio-ink pb-5">
             <div>
-              <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+              <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-studio-ink/70">
                 DISCOGRAPHY · {albums.length} RELEASES
               </span>
               <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-6xl">
@@ -902,14 +856,14 @@ export default function StudioMonograph({
               </h2>
             </div>
             <div className="flex items-center gap-3">
-              <p className="hidden font-mono text-xs uppercase tracking-wider text-[#0E0D0C]/70 sm:block">
+              <p className="hidden font-mono text-xs uppercase tracking-wider text-studio-ink/70 sm:block">
                 {shelfPaused ? "Paused" : "Turning every few seconds"}
               </p>
               <button
                 type="button"
                 onClick={() => setShelfPaused((v) => !v)}
                 aria-pressed={shelfPaused}
-                className="inline-flex min-h-11 items-center gap-2 border-2 border-[#0E0D0C] bg-white px-3 py-1.5 font-mono text-xs font-bold uppercase shadow-[3px_3px_0_#0E0D0C] transition-transform active:translate-x-[1px] active:translate-y-[1px]"
+                className="inline-flex min-h-11 items-center gap-2 border-2 border-studio-ink bg-white px-3 py-1.5 font-mono text-xs font-bold uppercase shadow-[3px_3px_0_#0E0D0C] transition-transform active:translate-x-[1px] active:translate-y-[1px]"
               >
                 {shelfPaused ? (
                   <Play weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -931,7 +885,7 @@ export default function StudioMonograph({
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShelfFocus(false);
             }}
-            className="mt-8 hidden h-[420px] border-t border-b border-l border-[#0E0D0C] lg:flex"
+            className="mt-8 hidden h-[420px] border-t border-b border-l border-studio-ink lg:flex"
           >
             {albums.map((album) => {
               const isOpen = album.slug === activeSpineSlug;
@@ -939,7 +893,7 @@ export default function StudioMonograph({
                 return (
                   <div
                     key={album.slug}
-                    className="ov-shelf-open flex flex-[6] flex-col justify-between border-r border-[#0E0D0C] bg-[#0E0D0C] p-6 text-[#F3EFE7]"
+                    className="ov-shelf-open flex flex-[6] flex-col justify-between border-r border-studio-ink bg-studio-ink p-6 text-studio-paper"
                   >
                     <div className={`flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest ${spotTextOnDarkClass}`}>
                       <span>{album.catalogCode}</span>
@@ -949,7 +903,7 @@ export default function StudioMonograph({
                     </div>
 
                     <div className="my-auto grid grid-cols-12 items-center gap-6 py-4">
-                      <div className="relative col-span-6 aspect-square overflow-hidden border border-[#F3EFE7]/25">
+                      <div className="relative col-span-6 aspect-square overflow-hidden border border-studio-paper/25">
                         {album.cover && (
                           <Image
                             src={album.cover}
@@ -961,18 +915,18 @@ export default function StudioMonograph({
                         )}
                       </div>
                       <div className="col-span-6 space-y-3">
-                        <h3 className="font-display text-4xl uppercase leading-[0.92] text-[#F3EFE7]">
+                        <h3 className="font-display text-4xl uppercase leading-[0.92] text-studio-paper">
                           {album.title}
                         </h3>
-                        <p className="font-mono text-xs uppercase text-[#F3EFE7]/70">
+                        <p className="font-mono text-xs uppercase text-studio-paper/70">
                           Era: {album.era.replace(/-/g, " ")}
                         </p>
-                        <p className="font-mono text-xs uppercase text-[#F3EFE7]/70">
+                        <p className="font-mono text-xs uppercase text-studio-paper/70">
                           {album.trackCount} Numbered Tracks
                         </p>
                         <Link
                           href={`/albums/${album.slug}`}
-                          className={`mt-2 inline-flex items-center gap-1.5 border border-transparent px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-colors hover:bg-[#F3EFE7] hover:text-[#0E0D0C] ${spotBgClass}`}
+                          className={`mt-2 inline-flex items-center gap-1.5 border border-transparent px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition-colors hover:bg-studio-paper hover:text-studio-ink ${spotBgClass}`}
                         >
                           <span>See album</span>
                           <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -983,7 +937,7 @@ export default function StudioMonograph({
                       </div>
                     </div>
 
-                    <div className="border-t border-[#F3EFE7]/15 pt-3 font-mono text-[0.65rem] uppercase tracking-widest text-[#F3EFE7]/55">
+                    <div className="border-t border-studio-paper/15 pt-3 font-mono text-[0.65rem] uppercase tracking-widest text-studio-paper/55">
                       OlamideVerse Discography · Embeds Only
                     </div>
                   </div>
@@ -996,7 +950,7 @@ export default function StudioMonograph({
                   type="button"
                   onClick={() => setActiveSpineSlug(album.slug)}
                   aria-label={`Open ${album.title} (${album.year}) `}
-                  className="flex flex-[0.75] flex-col items-center justify-between border-r border-[#0E0D0C] bg-[#F3EFE7] py-4 text-[#0E0D0C] transition-colors hover:bg-[#E8A800]"
+                  className="flex flex-[0.75] flex-col items-center justify-between border-r border-studio-ink bg-studio-paper py-4 text-studio-ink transition-colors hover:bg-studio-spot"
                 >
                   <span className="font-mono text-[0.62rem] font-bold">
                     {album.catalogCode}
@@ -1033,11 +987,11 @@ export default function StudioMonograph({
                   <article
                     key={album.slug}
                     data-slug={album.slug}
-                    className={`w-[72%] shrink-0 snap-center border-2 border-[#0E0D0C] bg-white transition-shadow sm:w-[44%] ${
+                    className={`w-[72%] shrink-0 snap-center border-2 border-studio-ink bg-white transition-shadow sm:w-[44%] ${
                       isOpen ? "shadow-[5px_5px_0_#0E0D0C]" : ""
                     }`}
                   >
-                    <div className="relative aspect-square border-b-2 border-[#0E0D0C] bg-[#0E0D0C]">
+                    <div className="relative aspect-square border-b-2 border-studio-ink bg-studio-ink">
                       {album.cover && (
                         <Image
                           src={album.cover}
@@ -1058,12 +1012,12 @@ export default function StudioMonograph({
                         </h3>
                         <span className="shrink-0 font-mono text-xs">{album.year}</span>
                       </div>
-                      <p className="font-mono text-[0.65rem] uppercase text-[#0E0D0C]/65">
+                      <p className="font-mono text-[0.65rem] uppercase text-studio-ink/65">
                         {album.type} · {album.trackCount} tracks
                       </p>
                       <Link
                         href={`/albums/${album.slug}`}
-                        className={`mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 border-2 border-[#0E0D0C] px-3 font-mono text-xs font-bold uppercase ${spotBgClass}`}
+                        className={`mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 border-2 border-studio-ink px-3 font-mono text-xs font-bold uppercase ${spotBgClass}`}
                       >
                         <span>See album</span>
                         <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
@@ -1083,7 +1037,7 @@ export default function StudioMonograph({
               {albums.map((album) => (
                 <span
                   key={album.slug}
-                  className={`h-1.5 transition-all ${album.slug === activeSpineSlug ? `w-5 ${spotBarClass}` : "w-1.5 bg-[#0E0D0C]/25"}`}
+                  className={`h-1.5 transition-all ${album.slug === activeSpineSlug ? `w-5 ${spotBarClass}` : "w-1.5 bg-studio-ink/25"}`}
                 />
               ))}
             </div>
@@ -1097,7 +1051,7 @@ export default function StudioMonograph({
       <section
         id="s27-anatomy"
         data-tour="turntable-anatomy"
-        className="border-y border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 sm:px-8 lg:py-24"
+        className="border-y border-studio-paper/20 bg-studio-ink px-4 py-16 sm:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -1106,7 +1060,7 @@ export default function StudioMonograph({
                 <Cpu weight={OV_ICON_WEIGHT} className="h-4 w-4" />
                 <span>{isHome ? "HOW THE ARCHIVE WORKS" : "HOW THE ARCHIVE WORKS"}</span>
               </span>
-              <h2 className="mt-2 font-display text-4xl uppercase leading-none text-[#F3EFE7] sm:text-5xl">
+              <h2 className="mt-2 font-display text-4xl uppercase leading-none text-studio-paper sm:text-5xl">
                 {currentUnitMeta.title}
               </h2>
             </div>
@@ -1124,7 +1078,7 @@ export default function StudioMonograph({
                     className={`min-h-10 border px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
                       selected
                         ? `${spotBgClass} border-transparent`
-                        : "border-[#F3EFE7]/30 bg-transparent text-[#F3EFE7] hover:border-[#F3EFE7]"
+                        : "border-studio-paper/30 bg-transparent text-studio-paper hover:border-studio-paper"
                     }`}
                   >
                     {tab.code}
@@ -1134,21 +1088,21 @@ export default function StudioMonograph({
             </div>
           </div>
 
-          <div className="grid border border-[#0E0D0C] bg-white text-[#0E0D0C] lg:grid-cols-12">
+          <div className="grid border border-studio-ink bg-white text-studio-ink lg:grid-cols-12">
             {/* Left SVG Instrument Stage */}
             <div
-              className="flex flex-col justify-between border-b border-[#0E0D0C] bg-white p-5 lg:col-span-7 lg:border-r lg:border-b-0"
+              className="flex flex-col justify-between border-b border-studio-ink bg-white p-5 lg:col-span-7 lg:border-r lg:border-b-0"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0E0D0C]/15 pb-3">
-                <span className="font-mono text-[0.68rem] uppercase tracking-wider text-[#4A423A]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-studio-ink/15 pb-3">
+                <span className="font-mono text-[0.68rem] uppercase tracking-wider text-studio-muted">
                   {currentUnitMeta.subtitle}
                 </span>
                 <button
                   type="button"
                   onClick={() => setExploded((v) => !v)}
                   aria-pressed={exploded}
-                  className={`inline-flex min-h-10 items-center gap-1.5 border border-[#0E0D0C] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider ${
-                    exploded ? "bg-[#0E0D0C] text-[#F3EFE7]" : "bg-[#F3EFE7] text-[#0E0D0C]"
+                  className={`inline-flex min-h-10 items-center gap-1.5 border border-studio-ink px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider ${
+                    exploded ? "bg-studio-ink text-studio-paper" : "bg-studio-paper text-studio-ink"
                   }`}
                 >
                   <ArrowsOutSimple weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -1195,8 +1149,8 @@ export default function StudioMonograph({
 
               {/* Unit Controls */}
               {activeUnit === "relay" && (
-                <div className="border-t border-[#0E0D0C]/15 pt-4">
-                  <p className="mb-2 font-mono text-[0.65rem] uppercase tracking-wider text-[#4A423A]">
+                <div className="border-t border-studio-ink/15 pt-4">
+                  <p className="mb-2 font-mono text-[0.65rem] uppercase tracking-wider text-studio-muted">
                     Demo only · tap a source to take it down
                   </p>
                   <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -1208,8 +1162,8 @@ export default function StudioMonograph({
                           type="button"
                           onClick={() => toggleSource(src.id)}
                           aria-pressed={down}
-                          className={`inline-flex min-h-11 items-center justify-center gap-1.5 border border-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase ${
-                            down ? "bg-[#0E0D0C] text-[#F3EFE7] line-through" : "bg-[#F3EFE7] text-[#0E0D0C]"
+                          className={`inline-flex min-h-11 items-center justify-center gap-1.5 border border-studio-ink px-3 py-1.5 font-mono text-xs font-bold uppercase ${
+                            down ? "bg-studio-ink text-studio-paper line-through" : "bg-studio-paper text-studio-ink"
                           }`}
                         >
                           {down && <ShieldWarning weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />}
@@ -1221,7 +1175,7 @@ export default function StudioMonograph({
                       type="button"
                       onClick={() => setRemovedSources(new Set())}
                       disabled={removedSources.size === 0}
-                      className="col-span-2 min-h-11 border border-dashed border-[#0E0D0C]/50 px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#0E0D0C] disabled:opacity-40"
+                      className="col-span-2 min-h-11 border border-dashed border-studio-ink/50 px-3 py-1.5 font-mono text-xs font-bold uppercase text-studio-ink disabled:opacity-40"
                     >
                       Reset
                     </button>
@@ -1230,7 +1184,7 @@ export default function StudioMonograph({
               )}
 
               {activeUnit === "rack" && (
-                <div className="flex flex-wrap gap-1.5 border-t border-[#0E0D0C]/15 pt-4">
+                <div className="flex flex-wrap gap-1.5 border-t border-studio-ink/15 pt-4">
                   {eras.map((era) => {
                     const isSelected = era.slug === selectedRackEraSlug;
                     return (
@@ -1239,8 +1193,8 @@ export default function StudioMonograph({
                         type="button"
                         onClick={() => setSelectedRackEraSlug(era.slug)}
                         aria-pressed={isSelected}
-                        className={`min-h-10 border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase ${
-                          isSelected ? spotBgClass : "bg-[#F3EFE7] text-[#0E0D0C]"
+                        className={`min-h-10 border border-studio-ink px-2.5 py-1 font-mono text-xs font-bold uppercase ${
+                          isSelected ? spotBgClass : "bg-studio-paper text-studio-ink"
                         }`}
                       >
                         0{era.order} · {era.title}
@@ -1251,7 +1205,7 @@ export default function StudioMonograph({
               )}
 
               {activeUnit === "filter" && (
-                <div className="flex flex-wrap gap-2 border-t border-[#0E0D0C]/15 pt-4">
+                <div className="flex flex-wrap gap-2 border-t border-studio-ink/15 pt-4">
                   {(["all", "verified", "documented", "lore"] as const).map((tier) => {
                     const isSelected = selectedTier === tier;
                     return (
@@ -1260,8 +1214,8 @@ export default function StudioMonograph({
                         type="button"
                         onClick={() => setSelectedTier(tier)}
                         aria-pressed={isSelected}
-                        className={`min-h-10 border border-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase ${
-                          isSelected ? spotBgClass : "bg-[#F3EFE7] text-[#0E0D0C]"
+                        className={`min-h-10 border border-studio-ink px-3 py-1.5 font-mono text-xs font-bold uppercase ${
+                          isSelected ? spotBgClass : "bg-studio-paper text-studio-ink"
                         }`}
                       >
                         {tier === "all" ? "All Tiers" : tier}
@@ -1273,51 +1227,51 @@ export default function StudioMonograph({
             </div>
 
             {/* Right Live Readout */}
-            <div className="flex flex-col justify-between bg-[#F3EFE7] p-6 lg:col-span-5">
+            <div className="flex flex-col justify-between bg-studio-paper p-6 lg:col-span-5">
               {activeUnit === "relay" && (
                 <div aria-live="polite" className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#0E0D0C]/20 pb-3">
+                  <div className="flex items-center justify-between border-b border-studio-ink/20 pb-3">
                     <span className={`px-2 py-0.5 font-mono text-xs font-bold uppercase ${spotBgClass}`}>
                       {relayStatusMeta.badge}
                     </span>
-                    <span className="font-mono text-xs uppercase text-[#4A423A]">
+                    <span className="font-mono text-xs uppercase text-studio-muted">
                       Embeds only
                     </span>
                   </div>
-                  <h3 className="font-display text-2xl uppercase text-[#0E0D0C]">
+                  <h3 className="font-display text-2xl uppercase text-studio-ink">
                     In this demo: {relayStatusMeta.activeProvider}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#0E0D0C]">
+                  <p className="text-sm leading-relaxed text-studio-ink">
                     {relayStatusMeta.output}
                   </p>
-                  <dl className="grid grid-cols-2 gap-2 border-t border-[#0E0D0C]/20 pt-4 font-mono text-xs">
-                    <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Playable songs</dt>
-                      <dd className="mt-1 font-bold text-[#0E0D0C]">
+                  <dl className="grid grid-cols-2 gap-2 border-t border-studio-ink/20 pt-4 font-mono text-xs">
+                    <div className="border border-studio-ink/25 bg-white p-3">
+                      <dt className="text-[0.65rem] uppercase text-studio-muted">Playable songs</dt>
+                      <dd className="mt-1 font-bold text-studio-ink">
                         {embedMetrics.playableCount} / {embedMetrics.totalSongs}
                       </dd>
                     </div>
-                    <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Has a backup</dt>
-                      <dd className="mt-1 font-bold text-[#0E0D0C]">
+                    <div className="border border-studio-ink/25 bg-white p-3">
+                      <dt className="text-[0.65rem] uppercase text-studio-muted">Has a backup</dt>
+                      <dd className="mt-1 font-bold text-studio-ink">
                         {embedMetrics.multiProviderCount} songs
                       </dd>
                     </div>
-                    <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">SP / AM / YT / AK</dt>
-                      <dd className="mt-1 font-bold text-[#0E0D0C]">
+                    <div className="border border-studio-ink/25 bg-white p-3">
+                      <dt className="text-[0.65rem] uppercase text-studio-muted">SP / AM / YT / AK</dt>
+                      <dd className="mt-1 font-bold text-studio-ink">
                         {embedMetrics.spotifyCount} / {embedMetrics.appleMusicCount} / {embedMetrics.youtubeCount} / {embedMetrics.audiomackCount}
                       </dd>
                     </div>
-                    <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Audio stored here</dt>
-                      <dd className="mt-1 font-bold text-[#0E0D0C]">None, embeds only</dd>
+                    <div className="border border-studio-ink/25 bg-white p-3">
+                      <dt className="text-[0.65rem] uppercase text-studio-muted">Audio stored here</dt>
+                      <dd className="mt-1 font-bold text-studio-ink">None, embeds only</dd>
                     </div>
                   </dl>
                   <div className="pt-2">
                     <Link
                       href="/songs"
-                      className="inline-flex items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-white hover:text-[#0E0D0C]"
+                      className="inline-flex items-center gap-1.5 border border-studio-ink bg-studio-ink px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-studio-paper hover:bg-white hover:text-studio-ink"
                     >
                       <span>Go to songs</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -1328,43 +1282,43 @@ export default function StudioMonograph({
 
               {activeUnit === "rack" && activeRackEra && (
                 <div aria-live="polite" className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#0E0D0C]/20 pb-3">
+                  <div className="flex items-center justify-between border-b border-studio-ink/20 pb-3">
                     <span className={`px-2 py-0.5 font-mono text-xs font-bold uppercase ${spotBgClass}`}>
                       CARTRIDGE 0{activeRackEra.order}
                     </span>
-                    <span className="font-mono text-xs uppercase text-[#4A423A]">
+                    <span className="font-mono text-xs uppercase text-studio-muted">
                       {activeRackEra.years}
                     </span>
                   </div>
-                  <h3 className="font-display text-3xl uppercase text-[#0E0D0C]">
+                  <h3 className="font-display text-3xl uppercase text-studio-ink">
                     {activeRackEra.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#0E0D0C]">
+                  <p className="text-sm leading-relaxed text-studio-ink">
                     {activeRackEra.thesis}
                   </p>
                   <div className="grid grid-cols-3 gap-2 font-mono text-xs">
-                    <div className="border border-[#0E0D0C]/25 bg-white p-2.5">
-                      <div className="text-[0.62rem] uppercase text-[#4A423A]">Releases</div>
+                    <div className="border border-studio-ink/25 bg-white p-2.5">
+                      <div className="text-[0.62rem] uppercase text-studio-muted">Releases</div>
                       <div className="mt-1 font-bold">{activeRackEra.albumsCount}</div>
                     </div>
-                    <div className="border border-[#0E0D0C]/25 bg-white p-2.5">
-                      <div className="text-[0.62rem] uppercase text-[#4A423A]">Album Tracks</div>
+                    <div className="border border-studio-ink/25 bg-white p-2.5">
+                      <div className="text-[0.62rem] uppercase text-studio-muted">Album Tracks</div>
                       <div className="mt-1 font-bold">{activeRackEra.trackCount}</div>
                     </div>
-                    <div className="border border-[#0E0D0C]/25 bg-white p-2.5">
-                      <div className="text-[0.62rem] uppercase text-[#4A423A]">Beats</div>
+                    <div className="border border-studio-ink/25 bg-white p-2.5">
+                      <div className="text-[0.62rem] uppercase text-studio-muted">Beats</div>
                       <div className="mt-1 font-bold">{activeRackEra.momentsCount}</div>
                     </div>
                   </div>
-                  <div className="border-t border-[#0E0D0C]/20 pt-3">
-                    <div className="font-mono text-[0.65rem] uppercase tracking-wider text-[#4A423A]">
+                  <div className="border-t border-studio-ink/20 pt-3">
+                    <div className="font-mono text-[0.65rem] uppercase tracking-wider text-studio-muted">
                       Releases inside Cartridge 0{activeRackEra.order}
                     </div>
                     <ul className="mt-2 flex flex-wrap gap-1.5">
                       {activeRackEra.albumTitles.map((title) => (
                         <li
                           key={title}
-                          className="border border-[#0E0D0C]/30 bg-white px-2 py-1 font-mono text-[0.7rem] text-[#0E0D0C]"
+                          className="border border-studio-ink/30 bg-white px-2 py-1 font-mono text-[0.7rem] text-studio-ink"
                         >
                           {title}
                         </li>
@@ -1374,7 +1328,7 @@ export default function StudioMonograph({
                   <div className="pt-2">
                     <Link
                       href={`/eras/${activeRackEra.slug}`}
-                      className="inline-flex items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-white hover:text-[#0E0D0C]"
+                      className="inline-flex items-center gap-1.5 border border-studio-ink bg-studio-ink px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-studio-paper hover:bg-white hover:text-studio-ink"
                     >
                       <span>Open {activeRackEra.title}</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -1385,13 +1339,13 @@ export default function StudioMonograph({
 
               {activeUnit === "filter" && (
                 <div aria-live="polite" className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#0E0D0C]/20 pb-3">
+                  <div className="flex items-center justify-between border-b border-studio-ink/20 pb-3">
                     <span className={`px-2 py-0.5 font-mono text-xs font-bold uppercase ${spotBgClass}`}>
                       {selectedTier === "all"
                         ? "ALL"
                         : TIER_RULES[selectedTier].title}
                     </span>
-                    <span className="font-mono text-xs uppercase text-[#4A423A]">
+                    <span className="font-mono text-xs uppercase text-studio-muted">
                       {activeTierData
                         ? `${activeTierData.count} cuts (${activeTierData.pct}%)`
                         : `${embedMetrics.totalSongs} total cuts`}
@@ -1401,14 +1355,14 @@ export default function StudioMonograph({
                   {selectedTier === "all" ? (
                     <div className="space-y-2">
                       {(["verified", "documented", "lore"] as const).map((tierKey) => (
-                        <div key={tierKey} className="border border-[#0E0D0C]/25 bg-white p-3">
+                        <div key={tierKey} className="border border-studio-ink/25 bg-white p-3">
                           <div className="flex items-center justify-between font-mono text-xs font-bold uppercase">
                             <span>{TIER_RULES[tierKey].title}</span>
                             <span>
                               {verificationTiers[tierKey].count} ({verificationTiers[tierKey].pct}%)
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-[#4A423A]">
+                          <p className="mt-1 text-xs text-studio-muted">
                             {TIER_RULES[tierKey].rule}
                           </p>
                         </div>
@@ -1416,27 +1370,27 @@ export default function StudioMonograph({
                     </div>
                   ) : (
                     <>
-                      <p className="text-sm leading-relaxed text-[#0E0D0C]">
+                      <p className="text-sm leading-relaxed text-studio-ink">
                         {TIER_RULES[selectedTier].rule}
                       </p>
-                      <p className="border-l-4 border-[#0E0D0C] pl-3 font-mono text-xs text-[#4A423A]">
+                      <p className="border-l-4 border-studio-ink pl-3 font-mono text-xs text-studio-muted">
                         {TIER_RULES[selectedTier].action}
                       </p>
-                      <div className="border-t border-[#0E0D0C]/20 pt-3">
-                        <div className="font-mono text-[0.65rem] uppercase tracking-wider text-[#4A423A]">
+                      <div className="border-t border-studio-ink/20 pt-3">
+                        <div className="font-mono text-[0.65rem] uppercase tracking-wider text-studio-muted">
                           Real Catalogue Samples ({selectedTier})
                         </div>
                         <ul className="mt-2 space-y-1.5">
                           {activeTierData?.samples.map((song) => (
                             <li
                               key={song.id}
-                              className="flex items-center justify-between border border-[#0E0D0C]/25 bg-white px-3 py-2 text-xs"
+                              className="flex items-center justify-between border border-studio-ink/25 bg-white px-3 py-2 text-xs"
                             >
-                              <span className="font-bold text-[#0E0D0C]">
+                              <span className="font-bold text-studio-ink">
                                 {song.title}
                                 {song.artists ? ` · ${song.artists}` : ""}
                               </span>
-                              <span className="font-mono text-[0.68rem] text-[#4A423A]">
+                              <span className="font-mono text-[0.68rem] text-studio-muted">
                                 {song.year} · {song.type}
                               </span>
                             </li>
@@ -1449,7 +1403,7 @@ export default function StudioMonograph({
                   <div className="pt-2">
                     <Link
                       href="/songs"
-                      className="inline-flex items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-white hover:text-[#0E0D0C]"
+                      className="inline-flex items-center gap-1.5 border border-studio-ink bg-studio-ink px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-studio-paper hover:bg-white hover:text-studio-ink"
                     >
                       <span>Explore All {embedMetrics.totalSongs} Songs</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -1465,10 +1419,10 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       {/* ACT IV: STEPPED ARC + SCROLL-SYNCED 6-ERA MONOGRAPH (07 + 08)      */}
       {/* ------------------------------------------------------------------ */}
-      <section id="s27-eras" data-tour="six-eras" className="bg-[#F3EFE7] px-4 py-14 text-[#0E0D0C] sm:px-8">
+      <section id="s27-eras" data-tour="six-eras" className="bg-studio-paper px-4 py-14 text-studio-ink sm:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="border-b border-[#0E0D0C] pb-4">
-            <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+          <div className="border-b border-studio-ink pb-4">
+            <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-studio-ink/70">
               THE ERAS
             </span>
             <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-5xl">
@@ -1487,14 +1441,14 @@ export default function StudioMonograph({
                   key={era.slug}
                   href={`#s27-era-${era.slug}`}
                   aria-current={active ? "step" : undefined}
-                  className={`group flex min-h-[176px] w-[62%] shrink-0 snap-start flex-col justify-between border-2 border-[#0E0D0C] transition-[transform,box-shadow,background-color] duration-300 sm:w-[38%] lg:w-auto ${rise[idx] ?? ""} ${
+                  className={`group flex min-h-[176px] w-[62%] shrink-0 snap-start flex-col justify-between border-2 border-studio-ink transition-[transform,box-shadow,background-color] duration-300 sm:w-[38%] lg:w-auto ${rise[idx] ?? ""} ${
                     active
-                      ? "-translate-y-1 bg-[#0E0D0C] text-[#F3EFE7] shadow-[6px_6px_0_#E8A800]"
-                      : "bg-white text-[#0E0D0C] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#0E0D0C] focus-visible:shadow-[4px_4px_0_#0E0D0C]"
+                      ? "-translate-y-1 bg-studio-ink text-studio-paper shadow-[6px_6px_0_#E8A800]"
+                      : "bg-white text-studio-ink hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#0E0D0C] focus-visible:shadow-[4px_4px_0_#0E0D0C]"
                   }`}
                 >
                   <div>
-                    <div className={`h-2 w-full ${active ? spotBarClass : "bg-[#0E0D0C]/15"}`} />
+                    <div className={`h-2 w-full ${active ? spotBarClass : "bg-studio-ink/15"}`} />
                     <div className="flex items-center justify-between px-3 pt-2.5 font-mono text-[0.65rem] opacity-75">
                       <span>0{era.order}</span>
                       <span>{era.albumsCount} rel · {era.trackCount} trk</span>
@@ -1503,9 +1457,9 @@ export default function StudioMonograph({
                   <div className="p-3">
                     <div className="font-mono text-[0.62rem] uppercase opacity-75">{era.years}</div>
                     <div className="mt-1 font-display text-xl uppercase leading-tight">{era.title}</div>
-                    <div className={`mt-3 h-1.5 w-full ${active ? "bg-[#F3EFE7]/20" : "bg-[#0E0D0C]/10"}`} aria-hidden="true">
+                    <div className={`mt-3 h-1.5 w-full ${active ? "bg-studio-paper/20" : "bg-studio-ink/10"}`} aria-hidden="true">
                       <div
-                        className={`h-full ${active ? spotBarClass : "bg-[#0E0D0C]/60"}`}
+                        className={`h-full ${active ? spotBarClass : "bg-studio-ink/60"}`}
                         style={{ width: `${Math.max(6, Math.round((era.trackCount / maxTracks) * 100))}%` }}
                       />
                     </div>
@@ -1517,7 +1471,7 @@ export default function StudioMonograph({
         </div>
       </section>
 
-      <section className="border-y border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 text-[#F3EFE7] sm:px-8 lg:py-24">
+      <section className="border-y border-studio-paper/20 bg-studio-ink px-4 py-16 text-studio-paper sm:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
@@ -1526,17 +1480,17 @@ export default function StudioMonograph({
                   ERA BY ERA
                 </span>
                 <div className="mt-3 flex items-baseline gap-4">
-                  <span className="font-display text-7xl leading-none text-[#F3EFE7] sm:text-8xl">
+                  <span className="font-display text-7xl leading-none text-studio-paper sm:text-8xl">
                     0{scrollEra?.order ?? 1}
                   </span>
-                  <span className="font-mono text-xs uppercase text-[#F3EFE7]/55">
+                  <span className="font-mono text-xs uppercase text-studio-paper/55">
                     / 0{eras.length} · {scrollEra?.years}
                   </span>
                 </div>
-                <h3 className="mt-2 font-display text-4xl uppercase leading-none text-[#F3EFE7]">
+                <h3 className="mt-2 font-display text-4xl uppercase leading-none text-studio-paper">
                   {scrollEra?.title}
                 </h3>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#F3EFE7]/75">
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-studio-paper/75">
                   {scrollEra?.thesis}
                 </p>
 
@@ -1550,7 +1504,7 @@ export default function StudioMonograph({
                         className={`border px-2.5 py-1 font-mono text-[0.68rem] uppercase transition-colors ${
                           active
                             ? `${spotBgClass} border-transparent font-bold`
-                            : "border-[#F3EFE7]/25 text-[#F3EFE7]/75 hover:border-[#F3EFE7]"
+                            : "border-studio-paper/25 text-studio-paper/75 hover:border-studio-paper"
                         }`}
                       >
                         0{era.order} · {era.title}
@@ -1584,13 +1538,13 @@ export default function StudioMonograph({
                       "--stack-top-m": `${STACK_TOP_SM + idx * STACK_STEP_SM}rem`,
                     } as React.CSSProperties
                   }
-                  className="sticky top-[var(--stack-top-m)] origin-top border-2 border-[#F3EFE7]/25 bg-[#151311] p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.45)] sm:p-8 lg:top-[var(--stack-top)]"
+                  className="sticky top-[var(--stack-top-m)] origin-top border-2 border-studio-paper/25 bg-[#151311] p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.45)] sm:p-8 lg:top-[var(--stack-top)]"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F3EFE7]/15 pb-3 font-mono text-[0.68rem] uppercase tracking-widest">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-studio-paper/15 pb-3 font-mono text-[0.68rem] uppercase tracking-widest">
                     <span className={spotTextOnDarkClass}>
                       CHAPTER 0{era.order} · {era.years}
                     </span>
-                    <span className="text-[#F3EFE7]/60">
+                    <span className="text-studio-paper/60">
                       {era.albumsCount} releases · {era.trackCount} tracks
                     </span>
                   </div>
@@ -1599,7 +1553,7 @@ export default function StudioMonograph({
                       stays shorter than the screen and can stack like desktop. */}
                   <div className="mt-4 grid grid-cols-12 items-start gap-4 sm:mt-5 sm:gap-5">
                     {era.flagshipCover && (
-                      <div className="relative col-span-4 aspect-square overflow-hidden border border-[#F3EFE7]/20">
+                      <div className="relative col-span-4 aspect-square overflow-hidden border border-studio-paper/20">
                         <Image
                           src={era.flagshipCover}
                           alt={`${era.flagshipAlbumTitle} cover art`}
@@ -1610,19 +1564,19 @@ export default function StudioMonograph({
                       </div>
                     )}
                     <div className={era.flagshipCover ? "col-span-8" : "col-span-12"}>
-                      <h4 className="font-display text-2xl uppercase leading-none text-[#F3EFE7] sm:text-3xl">
+                      <h4 className="font-display text-2xl uppercase leading-none text-studio-paper sm:text-3xl">
                         {era.title}
                       </h4>
-                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#F3EFE7]/80 sm:mt-3 sm:line-clamp-none">
+                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-studio-paper/80 sm:mt-3 sm:line-clamp-none">
                         {era.firstMomentBody}
                       </p>
-                      <blockquote className={`mt-4 hidden border-l-2 sm:block pl-3 text-xs italic text-[#F3EFE7]/65 ${spotBorderClass}`}>
+                      <blockquote className={`mt-4 hidden border-l-2 sm:block pl-3 text-xs italic text-studio-paper/65 ${spotBorderClass}`}>
                         &ldquo;{era.pullQuote}&rdquo;
                       </blockquote>
                       {era.albumTitles.length > 0 && (
                         <ul className="mt-4 hidden flex-wrap gap-1.5 sm:flex" aria-label={`Releases in ${era.title}`}>
                           {era.albumTitles.map((t) => (
-                            <li key={t} className="border border-[#F3EFE7]/25 px-2 py-0.5 font-mono text-[0.62rem] uppercase text-[#F3EFE7]/80">
+                            <li key={t} className="border border-studio-paper/25 px-2 py-0.5 font-mono text-[0.62rem] uppercase text-studio-paper/80">
                               {t}
                             </li>
                           ))}
@@ -1632,7 +1586,7 @@ export default function StudioMonograph({
                         <PlayButton cue={era.cue} tone="dark" />
                         <Link
                           href={`/eras/${era.slug}`}
-                          className="inline-flex min-h-11 items-center gap-1.5 border border-[#F3EFE7]/35 px-3.5 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#F3EFE7] transition-colors hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                          className="inline-flex min-h-11 items-center gap-1.5 border border-studio-paper/35 px-3.5 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-studio-paper transition-colors hover:border-studio-paper hover:bg-studio-paper hover:text-studio-ink"
                         >
                           <span>Read {era.title}</span>
                           <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
@@ -1653,14 +1607,14 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       <section
         id="s27-dynasty"
-        className="bg-[#F3EFE7] px-4 py-16 text-[#0E0D0C] sm:px-8 lg:py-24"
+        className="bg-studio-paper px-4 py-16 text-studio-ink sm:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-7xl space-y-16">
           {/* Part A: Orthogonal Dynasty Schematic (from 07) */}
           <div>
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#0E0D0C] pb-5">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-studio-ink pb-5">
               <div>
-                <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+                <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-studio-ink/70">
                   THE YBNL FAMILY TREE
                 </span>
                 <h2 className="mt-1 font-display text-4xl uppercase leading-none sm:text-5xl">
@@ -1682,10 +1636,10 @@ export default function StudioMonograph({
                     type="button"
                     onClick={() => setEdgeFilter(f.id)}
                     aria-pressed={edgeFilter === f.id}
-                    className={`min-h-11 border border-[#0E0D0C] px-2.5 py-1 font-mono text-[0.7rem] font-bold uppercase ${
+                    className={`min-h-11 border border-studio-ink px-2.5 py-1 font-mono text-[0.7rem] font-bold uppercase ${
                       edgeFilter === f.id
-                        ? "bg-[#0E0D0C] text-[#F3EFE7]"
-                        : "bg-white text-[#0E0D0C] hover:bg-[#E9E2D3]"
+                        ? "bg-studio-ink text-studio-paper"
+                        : "bg-white text-studio-ink hover:bg-[#E9E2D3]"
                     }`}
                   >
                     {f.label}
@@ -1696,7 +1650,7 @@ export default function StudioMonograph({
 
             {/* Compact tree: four short columns of name chips. The full graph
                 lives on /influence and /impact. */}
-            <div className="mt-6 grid grid-cols-2 border-t-2 border-l-2 border-[#0E0D0C] bg-white md:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 border-t-2 border-l-2 border-studio-ink bg-white md:grid-cols-4">
               {([
                 [1, "Roots"],
                 [2, "Olamide"],
@@ -1712,8 +1666,8 @@ export default function StudioMonograph({
                   .filter((n) => DIAGRAM_COORDS[n.id]?.col === col)
                   .sort((x, y) => (DIAGRAM_COORDS[x.id]?.y ?? 0) - (DIAGRAM_COORDS[y.id]?.y ?? 0));
                 return (
-                  <div key={col} className="border-r-2 border-b-2 border-[#0E0D0C] p-3">
-                    <div className="mb-2 flex items-center justify-between font-mono text-[0.62rem] font-bold uppercase tracking-widest text-[#4A423A]">
+                  <div key={col} className="border-r-2 border-b-2 border-studio-ink p-3">
+                    <div className="mb-2 flex items-center justify-between font-mono text-[0.62rem] font-bold uppercase tracking-widest text-studio-muted">
                       <span>0{col} · {heading}</span>
                       <span>{nodes.length}</span>
                     </div>
@@ -1729,8 +1683,8 @@ export default function StudioMonograph({
                               aria-pressed={isSelected}
                               className={`flex min-h-11 w-full items-center justify-between gap-2 border px-2.5 py-1.5 text-left transition-[opacity,background-color,box-shadow] ${
                                 isSelected
-                                  ? `${spotBgClass} border-[#0E0D0C] shadow-[3px_3px_0_#0E0D0C]`
-                                  : "border-[#0E0D0C]/30 bg-[#F3EFE7] text-[#0E0D0C] hover:border-[#0E0D0C]"
+                                  ? `${spotBgClass} border-studio-ink shadow-[3px_3px_0_#0E0D0C]`
+                                  : "border-studio-ink/30 bg-studio-paper text-studio-ink hover:border-studio-ink"
                               } ${dim && !isSelected ? "opacity-35" : ""}`}
                             >
                               <span className="truncate text-xs font-bold">{node.name}</span>
@@ -1749,7 +1703,7 @@ export default function StudioMonograph({
             {selectedDiagramNode && (
               <div
                 aria-live="polite"
-                className="mt-4 grid gap-4 border border-[#0E0D0C] bg-white p-5 lg:grid-cols-12"
+                className="mt-4 grid gap-4 border border-studio-ink bg-white p-5 lg:grid-cols-12"
               >
                 <div className="lg:col-span-6">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1757,7 +1711,7 @@ export default function StudioMonograph({
                       {selectedDiagramNode.role}
                     </span>
                     {selectedDiagramNode.signedYear && (
-                      <span className="border border-[#0E0D0C]/30 bg-[#F3EFE7] px-2 py-0.5 font-mono text-[0.68rem] uppercase text-[#0E0D0C]">
+                      <span className="border border-studio-ink/30 bg-studio-paper px-2 py-0.5 font-mono text-[0.68rem] uppercase text-studio-ink">
                         YBNL {selectedDiagramNode.signedYear}
                         {selectedDiagramNode.departedYear
                           ? `–${selectedDiagramNode.departedYear}`
@@ -1767,23 +1721,23 @@ export default function StudioMonograph({
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-2 font-display text-2xl uppercase text-[#0E0D0C]">
+                  <h3 className="mt-2 font-display text-2xl uppercase text-studio-ink">
                     {selectedDiagramNode.name}
                   </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#0E0D0C]">
+                  <p className="mt-1 text-sm leading-relaxed text-studio-ink">
                     {selectedDiagramNode.blurb}
                   </p>
                 </div>
 
-                <div className="border-t border-[#0E0D0C]/20 pt-4 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-                  <div className="font-mono text-[0.68rem] font-bold uppercase tracking-widest text-[#4A423A]">
+                <div className="border-t border-studio-ink/20 pt-4 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+                  <div className="font-mono text-[0.68rem] font-bold uppercase tracking-widest text-studio-muted">
                     Connections ({connectedEdgesForSelected.length})
                   </div>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {connectedEdgesForSelected.map((edge, i) => (
                       <li
                         key={`${edge.from}-${edge.to}-${edge.label}`}
-                        className={`${i >= 6 && !showAllEdges ? "hidden lg:block" : ""} border border-[#0E0D0C]/30 bg-[#F3EFE7] px-2.5 py-1 font-mono text-[0.7rem] text-[#0E0D0C]`}
+                        className={`${i >= 6 && !showAllEdges ? "hidden lg:block" : ""} border border-studio-ink/30 bg-studio-paper px-2.5 py-1 font-mono text-[0.7rem] text-studio-ink`}
                       >
                         {nodeNameMap.get(edge.from) ?? edge.from} <span className="opacity-60">{edge.label}</span>{" "}
                         {nodeNameMap.get(edge.to) ?? edge.to}
@@ -1803,14 +1757,14 @@ export default function StudioMonograph({
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Link
                       href="/influence"
-                      className="inline-flex min-h-11 items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                      className="inline-flex min-h-11 items-center gap-1.5 border border-studio-ink bg-studio-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-studio-paper hover:bg-studio-paper hover:text-studio-ink"
                     >
                       <span>Full influence map</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
                     </Link>
                     <Link
                       href="/impact"
-                      className="inline-flex min-h-11 items-center gap-1.5 border border-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0E0D0C] hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                      className="inline-flex min-h-11 items-center gap-1.5 border border-studio-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-studio-ink hover:bg-studio-ink hover:text-studio-paper"
                     >
                       <span>Impact map</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -1822,11 +1776,11 @@ export default function StudioMonograph({
           </div>
 
           {/* Part B: Sound & Living Yoruba Broadsheet (from 08) */}
-          <div data-tour="sound-and-lingo" className="grid gap-8 border-t border-[#0E0D0C] pt-12 lg:grid-cols-2 lg:items-stretch">
-            <div className="flex flex-col border-2 border-[#0E0D0C] bg-white p-5 shadow-[6px_6px_0_#0E0D0C] sm:p-6">
-              <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
+          <div data-tour="sound-and-lingo" className="grid gap-8 border-t border-studio-ink pt-12 lg:grid-cols-2 lg:items-stretch">
+            <div className="flex flex-col border-2 border-studio-ink bg-white p-5 shadow-[6px_6px_0_#0E0D0C] sm:p-6">
+              <div className="flex items-baseline justify-between border-b border-studio-ink pb-4">
                 <div>
-                  <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+                  <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-studio-ink/70">
                     NEW AND RECENT
                   </span>
                   <h3 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
@@ -1835,13 +1789,13 @@ export default function StudioMonograph({
                 </div>
                 <Link
                   href="/songs"
-                  className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase underline underline-offset-4 hover:text-[#D9381E]"
+                  className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase underline underline-offset-4 hover:text-studio-red"
                 >
                   All songs →
                 </Link>
               </div>
 
-              <ol className="mt-2 flex-1 divide-y divide-[#0E0D0C]/15">
+              <ol className="mt-2 flex-1 divide-y divide-studio-ink/15">
                 {latestSongs.map((song, idx) => (
                   <li
                     key={song.id}
@@ -1859,7 +1813,7 @@ export default function StudioMonograph({
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="hidden border border-[#0E0D0C]/30 px-1.5 py-0.5 font-mono text-[0.6rem] uppercase sm:inline">
+                      <span className="hidden border border-studio-ink/30 px-1.5 py-0.5 font-mono text-[0.6rem] uppercase sm:inline">
                         {song.type}
                       </span>
                       <span className="font-mono text-xs font-bold">{song.year}</span>
@@ -1868,7 +1822,7 @@ export default function StudioMonograph({
                 ))}
               </ol>
 
-              <div className="mt-5 flex items-center justify-between font-mono text-xs text-[#0E0D0C]/75">
+              <div className="mt-5 flex items-center justify-between font-mono text-xs text-studio-ink/75">
                 <span>
                   {stats.verifiedSongs}/{stats.totalSongs} verified ({verifiedPct}%)
                 </span>
@@ -1876,10 +1830,10 @@ export default function StudioMonograph({
               </div>
             </div>
 
-            <div className="flex flex-col border-2 border-[#0E0D0C] bg-white p-5 shadow-[6px_6px_0_#0E0D0C] sm:p-6">
-              <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
+            <div className="flex flex-col border-2 border-studio-ink bg-white p-5 shadow-[6px_6px_0_#0E0D0C] sm:p-6">
+              <div className="flex items-baseline justify-between border-b border-studio-ink pb-4">
                 <div>
-                  <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
+                  <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-studio-ink/70">
                     YORÙBÁ STREET SLANG
                   </span>
                   <h3 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
@@ -1891,7 +1845,7 @@ export default function StudioMonograph({
                     type="button"
                     onClick={() => stepSlang(-1)}
                     aria-label="Previous Yoruba term"
-                    className="min-h-11 min-w-11 border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                    className="min-h-11 min-w-11 border border-studio-ink px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-studio-ink hover:text-studio-paper"
                   >
                     Prev
                   </button>
@@ -1899,7 +1853,7 @@ export default function StudioMonograph({
                     type="button"
                     onClick={() => stepSlang(1)}
                     aria-label="Next Yoruba term"
-                    className="min-h-11 min-w-11 border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                    className="min-h-11 min-w-11 border border-studio-ink px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-studio-ink hover:text-studio-paper"
                   >
                     Next
                   </button>
@@ -1919,9 +1873,9 @@ export default function StudioMonograph({
                     if (start == null || end == null || Math.abs(end - start) < 40) return;
                     stepSlang(end < start ? 1 : -1);
                   }}
-                  className="mt-5 flex-1 touch-pan-y border border-[#0E0D0C] bg-[#F3EFE7] p-5 sm:p-6"
+                  className="mt-5 flex-1 touch-pan-y border border-studio-ink bg-studio-paper p-5 sm:p-6"
                 >
-                  <div className="flex items-center justify-between font-mono text-[0.68rem] uppercase text-[#0E0D0C]/65">
+                  <div className="flex items-center justify-between font-mono text-[0.68rem] uppercase text-studio-ink/65">
                     <span>
                       TERM {String(slangIndex + 1).padStart(2, "0")} /{" "}
                       {String(slang.length).padStart(2, "0")}
@@ -1932,17 +1886,17 @@ export default function StudioMonograph({
                     </span>
                   </div>
 
-                  <p className="mt-6 font-display text-[clamp(2.5rem,6vw,4.5rem)] uppercase leading-none text-[#0E0D0C]">
+                  <p className="mt-6 font-display text-[clamp(2.5rem,6vw,4.5rem)] uppercase leading-none text-studio-ink">
                     {currentSlang.term}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap gap-3 border-y border-[#0E0D0C]/15 py-2.5 font-mono text-xs">
+                  <div className="mt-4 flex flex-wrap gap-3 border-y border-studio-ink/15 py-2.5 font-mono text-xs">
                     <span>/{currentSlang.phonetic}/</span>
                     <span className="opacity-45">·</span>
                     <span>Literal: &ldquo;{currentSlang.literal}&rdquo;</span>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-[#0E0D0C]/85">
+                  <p className="mt-4 text-sm leading-relaxed text-studio-ink/85">
                     {currentSlang.meaning}
                   </p>
                   <PlayButton
@@ -1955,7 +1909,7 @@ export default function StudioMonograph({
                   <div className="mt-5 flex justify-end">
                     <Link
                       href="/slang"
-                      className={`inline-flex items-center gap-1.5 border border-[#0E0D0C] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider ${spotBgClass}`}
+                      className={`inline-flex items-center gap-1.5 border border-studio-ink px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider ${spotBgClass}`}
                     >
                       <span>All slang</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
@@ -1973,60 +1927,60 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       <section
         data-tour="o2-countdown"
-        className="border-t border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 text-[#F3EFE7] sm:px-8 lg:py-24"
+        className="border-t border-studio-paper/20 bg-studio-ink px-4 py-16 text-studio-paper sm:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-7xl">
           {/* Route: Bariga → The O2 as one dashed rule between two endpoints */}
-          <div className="flex items-center gap-3 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-[#F3EFE7]/70 sm:text-xs">
+          <div className="flex items-center gap-3 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-studio-paper/70 sm:text-xs">
             <span className="flex items-center gap-2">
               <span className={`h-2.5 w-2.5 ${spotBarClass}`} aria-hidden="true" />
               Bariga, Lagos
             </span>
-            <span className="relative flex-1 border-b-2 border-dashed border-[#F3EFE7]/30" aria-hidden="true">
-              <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#0E0D0C] px-2 ${spotTextOnDarkClass}`}>
+            <span className="relative flex-1 border-b-2 border-dashed border-studio-paper/30" aria-hidden="true">
+              <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 bg-studio-ink px-2 ${spotTextOnDarkClass}`}>
                 5,003 km
               </span>
             </span>
             <span className="flex items-center gap-2">
               The O2, London
-              <span className="h-2.5 w-2.5 border-2 border-[#F3EFE7]" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 border-2 border-studio-paper" aria-hidden="true" />
             </span>
           </div>
 
-          <div className="mt-10 grid gap-10 border-y border-[#F3EFE7]/20 py-10 lg:grid-cols-12 lg:items-end">
+          <div className="mt-10 grid gap-10 border-y border-studio-paper/20 py-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <span className={`font-mono text-xs uppercase tracking-[0.2em] ${spotTextOnDarkClass}`}>
                 Next big night · Olamide live at The O2
               </span>
-              <div className="mt-2 font-display text-[clamp(3.5rem,13vw,8rem)] leading-[0.86] text-[#F3EFE7]">
+              <div className="mt-2 font-display text-[clamp(3.5rem,13vw,8rem)] leading-[0.86] text-studio-paper">
                 25 · 03 · 2027
               </div>
             </div>
             <div className="lg:col-span-5">
-              <dl className="grid grid-cols-3 border-2 border-[#F3EFE7]/80" aria-label="Countdown to The O2 show">
+              <dl className="grid grid-cols-3 border-2 border-studio-paper/80" aria-label="Countdown to The O2 show">
                 {[
                   { label: "Days", value: daysLeft },
                   { label: "Hours", value: hoursLeft },
                   { label: "Min", value: minsLeft },
                 ].map((unit, i) => (
-                  <div key={unit.label} className={`px-3 py-3 ${i ? "border-l-2 border-[#F3EFE7]/80" : ""}`}>
+                  <div key={unit.label} className={`px-3 py-3 ${i ? "border-l-2 border-studio-paper/80" : ""}`}>
                     <dd className={`font-display text-4xl leading-none tabular-nums sm:text-5xl ${spotTextOnDarkClass}`}>
                       {unit.value?.replace(/[^0-9-]/g, "")}
                     </dd>
-                    <dt className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-[#F3EFE7]/60">
+                    <dt className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-studio-paper/60">
                       {unit.label}
                     </dt>
                   </div>
                 ))}
               </dl>
-              <p className="mt-4 text-sm leading-relaxed text-[#F3EFE7]/75">
+              <p className="mt-4 text-sm leading-relaxed text-studio-paper/75">
                 From Coded Tunes sessions in Bariga to a London arena headline, backed by{" "}
                 {stats.influenceNodes} artists and {stats.influenceEdges} documented connections.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 <Link
                   href="/impact"
-                  className={`inline-flex min-h-11 items-center gap-2 border-2 border-[#0E0D0C] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0_#F3EFE7] transition-transform hover:-translate-y-0.5 ${spotBgClass}`}
+                  className={`inline-flex min-h-11 items-center gap-2 border-2 border-studio-ink px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0_#F3EFE7] transition-transform hover:-translate-y-0.5 ${spotBgClass}`}
                 >
                   <span>Route map</span>
                   <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
@@ -2040,7 +1994,7 @@ export default function StudioMonograph({
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="inline-flex min-h-11 items-center border border-[#F3EFE7]/30 px-3 font-mono text-[0.7rem] uppercase text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
+                    className="inline-flex min-h-11 items-center border border-studio-paper/30 px-3 font-mono text-[0.7rem] uppercase text-studio-paper transition-colors hover:border-studio-spot hover:bg-studio-spot hover:text-studio-ink"
                   >
                     {link.label}
                   </Link>

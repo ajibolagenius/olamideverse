@@ -163,7 +163,7 @@ export default function CommentBox({
           onClick={() =>
             setReplyingTo(replyingTo === comment.id ? null : comment.id)
           }
-          className="ov-icon-inline text-xs font-bold uppercase text-ink-soft hover:text-danfo"
+          className="ov-icon-inline text-xs font-bold uppercase text-studio-muted hover:text-danfo"
         >
           <ArrowBendUpLeft className="ov-icon" size={12} weight={OV_ICON_WEIGHT} aria-hidden />
           Reply
@@ -173,7 +173,7 @@ export default function CommentBox({
         <button
           type="button"
           onClick={() => remove(comment.id)}
-          className="ov-icon-inline text-xs font-bold uppercase text-ink-soft hover:text-oxide"
+          className="ov-icon-inline text-xs font-bold uppercase text-studio-muted hover:text-oxide"
         >
           <Trash className="ov-icon" size={12} weight={OV_ICON_WEIGHT} aria-hidden />
           Delete
@@ -183,7 +183,7 @@ export default function CommentBox({
           type="button"
           onClick={() => report(comment.id)}
           disabled={reported[comment.id]}
-          className="ov-icon-inline text-xs font-bold uppercase text-ink-soft hover:text-oxide disabled:opacity-50"
+          className="ov-icon-inline text-xs font-bold uppercase text-studio-muted hover:text-oxide disabled:opacity-50"
         >
           <Flag className="ov-icon" size={12} weight={OV_ICON_WEIGHT} aria-hidden />
           {reported[comment.id] ? "Reported" : "Report"}
@@ -193,10 +193,10 @@ export default function CommentBox({
   );
 
   return (
-    <div className="ov-paste-up border-3 border-ink bg-white shadow-paste">
-      <div className="flex items-center justify-between border-b-3 border-ink bg-ink px-5 py-2.5 text-paper">
+    <div className="border border-studio-ink bg-white">
+      <div className="flex items-center justify-between border-b border-studio-ink bg-studio-ink px-5 py-2.5 text-studio-paper">
         <h3 className="font-display text-lg">{threadLabel}</h3>
-        <span className="text-xs tracking-[0.05em] uppercase text-ink-muted">
+        <span className="text-xs tracking-[0.05em] uppercase text-studio-muted">
           {countAll(comments)} {countAll(comments) === 1 ? "comment" : "comments"}
         </span>
       </div>
@@ -219,7 +219,7 @@ export default function CommentBox({
               aria-label={`Comment on ${threadLabel} as ${fanState.fan.handle}`}
               placeholder={`Comment as ${fanState.fan.handle}…`}
               maxLength={2000}
-              className="flex-1 border-2 border-ink px-3 py-2 text-sm"
+              className="flex-1 border border-studio-ink px-3 py-2 text-sm"
             />
             <button
               type="button"
@@ -238,22 +238,22 @@ export default function CommentBox({
         )}
 
         {comments.length === 0 ? (
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm text-studio-muted">
             No comments yet — be the first to say something.
           </p>
         ) : (
           <ul className="flex flex-col gap-4">
             {comments.map((comment) => (
-              <li key={comment.id} className="border-t-2 border-ink pt-3 first:border-t-0 first:pt-0">
+              <li key={comment.id} className="border-t-2 border-studio-ink pt-3 first:border-t-0 first:pt-0">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-sm font-bold">{comment.fan?.handle ?? "A fan"}</span>
-                  <span className="text-xs text-ink-soft">{timeAgo(comment.created_at)}</span>
+                  <span className="text-xs text-studio-muted">{timeAgo(comment.created_at)}</span>
                 </div>
                 <p className="mt-1 text-sm leading-relaxed">{comment.body}</p>
                 {renderActions(comment, true)}
 
                 {replyingTo === comment.id ? (
-                  <div className="mt-3 ml-4 flex gap-2 border-l-2 border-ink/20 pl-4">
+                  <div className="mt-3 ml-4 flex gap-2 border-l-2 border-studio-ink/20 pl-4">
                     <input
                       value={replyDraft}
                       onChange={(e) => setReplyDraft(e.target.value)}
@@ -263,7 +263,7 @@ export default function CommentBox({
                       aria-label={`Reply to ${comment.fan?.handle ?? "a fan"}`}
                       placeholder={`Reply as ${fanState.fan?.handle ?? ""}…`}
                       maxLength={2000}
-                      className="flex-1 border-2 border-ink px-3 py-1.5 text-sm"
+                      className="flex-1 border border-studio-ink px-3 py-1.5 text-sm"
                     />
                     <button
                       type="button"
@@ -277,14 +277,14 @@ export default function CommentBox({
                 ) : null}
 
                 {comment.replies.length > 0 ? (
-                  <ul className="mt-3 ml-4 flex flex-col gap-3 border-l-2 border-ink/20 pl-4">
+                  <ul className="mt-3 ml-4 flex flex-col gap-3 border-l-2 border-studio-ink/20 pl-4">
                     {comment.replies.map((reply) => (
                       <li key={reply.id}>
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="text-sm font-bold">
                             {reply.fan?.handle ?? "A fan"}
                           </span>
-                          <span className="text-xs text-ink-soft">
+                          <span className="text-xs text-studio-muted">
                             {timeAgo(reply.created_at)}
                           </span>
                         </div>

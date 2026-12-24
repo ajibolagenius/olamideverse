@@ -29,9 +29,9 @@ export default function DanfoTransitMap({ places }: DanfoTransitMapProps) {
   return (
     <div className="space-y-8">
       {/* Transit Line Filters & Station Board Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-2 border-ink bg-white p-4 shadow-print">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-studio-ink bg-white p-4 shadow-print">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-danfo text-ink shadow-paste-sm">
+          <div className="flex h-10 w-10 items-center justify-center border border-studio-ink bg-studio-spot text-studio-ink">
             <Bus weight={OV_ICON_WEIGHT} className="h-5 w-5" />
           </div>
           <div>
@@ -39,18 +39,18 @@ export default function DanfoTransitMap({ places }: DanfoTransitMapProps) {
               <span className="font-display text-lg uppercase tracking-wide">
                 Danfo Route Schematic
               </span>
-              <span className="border border-ink bg-ink px-1.5 py-0.2 text-[0.65rem] font-bold uppercase text-paper">
+              <span className="border border-studio-ink bg-studio-ink px-1.5 py-0.2 text-[0.65rem] font-bold uppercase text-studio-paper">
                 STREET CORRIDOR
               </span>
             </div>
-            <p className="text-xs text-ink-soft">
+            <p className="text-xs text-studio-muted">
               Bariga Origin → Surulere & Mainland → Global Stages
             </p>
           </div>
         </div>
 
         {/* Route Selector Tabs */}
-        <div className="flex items-center gap-1.5 border border-ink bg-paper p-1">
+        <div className="flex items-center gap-1.5 border border-studio-ink bg-studio-paper p-1">
           {(
             [
               { id: "all", label: "All Locations" },
@@ -64,8 +64,8 @@ export default function DanfoTransitMap({ places }: DanfoTransitMapProps) {
               onClick={() => setSelectedLine(line.id)}
               className={`px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
                 selectedLine === line.id
-                  ? "bg-ink text-danfo shadow-paste-sm"
-                  : "text-ink-soft hover:text-ink"
+                  ? "bg-studio-ink text-danfo"
+                  : "text-studio-muted hover:text-studio-ink"
               }`}
             >
               {line.label}
@@ -77,16 +77,16 @@ export default function DanfoTransitMap({ places }: DanfoTransitMapProps) {
       {/* Main Grid: Vector Route Schematic + Conductor Ticket Punch */}
       <div className="grid gap-8 lg:grid-cols-12 items-start">
         {/* Left: Vector Transit Schematic Board */}
-        <div className="lg:col-span-7 border-2 border-ink bg-white p-6 shadow-print">
-          <div className="flex items-center justify-between border-b-2 border-ink pb-3 mb-6">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-ink">
+        <div className="lg:col-span-7 border border-studio-ink bg-white p-6 shadow-print">
+          <div className="flex items-center justify-between border-b-2 border-studio-ink pb-3 mb-6">
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-studio-ink">
               ROUTE SCHEMATIC · BARIGA TO THE WORLD
             </span>
-            <span className="font-mono text-[0.65rem] text-ink-muted">CULTURAL GEOGRAPHY</span>
+            <span className="font-mono text-[0.65rem] text-studio-muted">CULTURAL GEOGRAPHY</span>
           </div>
 
           {/* Stylized SVG Subway/Transit Map Graphic */}
-          <div className="relative aspect-16/10 w-full overflow-hidden border border-ink/20 bg-paper/50 p-4">
+          <div className="relative aspect-16/10 w-full overflow-hidden border border-studio-ink/20 bg-studio-paper/50 p-4">
             <svg
               viewBox="0 0 800 500"
               className="h-full w-full select-none"
@@ -173,11 +173,11 @@ export default function DanfoTransitMap({ places }: DanfoTransitMapProps) {
 
           {/* Station Departure Board */}
           <div className="mt-6">
-            <div className="flex items-center justify-between border-b border-ink/20 pb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-ink">
+            <div className="flex items-center justify-between border-b border-studio-ink/20 pb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-studio-ink">
                 Archive Locations ({filteredPlaces.length} Landmarks)
               </span>
-              <span className="text-[0.65rem] font-mono text-ink-muted">SELECT LANDMARK</span>
+              <span className="text-[0.65rem] font-mono text-studio-muted">SELECT LANDMARK</span>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2 max-h-60 overflow-y-auto pr-1">
               {filteredPlaces.map((place) => {
@@ -189,13 +189,13 @@ export default function DanfoTransitMap({ places }: DanfoTransitMapProps) {
                     onClick={() => setSelectedPlaceId(place.id)}
                     className={`flex items-start justify-between border p-2 text-left transition-all ${
                       isSelected
-                        ? "border-ink bg-danfo text-ink shadow-paste-sm"
-                        : "border-ink/20 bg-paper hover:border-ink hover:bg-white"
+                        ? "border-studio-ink bg-studio-spot text-studio-ink"
+                        : "border-studio-ink/20 bg-studio-paper hover:border-studio-ink hover:bg-white"
                     }`}
                   >
                     <div>
                       <div className="font-display text-xs uppercase">{place.name}</div>
-                      <div className="text-[0.68rem] text-ink-soft">
+                      <div className="text-[0.68rem] text-studio-muted">
                         {place.city} · {place.kind}
                       </div>
                     </div>
@@ -212,74 +212,74 @@ export default function DanfoTransitMap({ places }: DanfoTransitMapProps) {
         {/* Right: The Conductor Ticket Punch Card */}
         <div className="lg:col-span-5">
           {selectedPlace && (
-            <div className="relative border-2 border-ink bg-white p-6 shadow-paste">
+            <div className="relative border border-studio-ink bg-white p-6">
               {/* Notched Ticket Cutouts */}
               <div
-                className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border-r-2 border-ink bg-paper"
+                className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border-r-2 border-studio-ink bg-studio-paper"
                 aria-hidden="true"
               />
               <div
-                className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border-l-2 border-ink bg-paper"
+                className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border-l-2 border-studio-ink bg-studio-paper"
                 aria-hidden="true"
               />
 
               {/* Ticket Header */}
-              <div className="border-b-2 border-dashed border-ink/30 pb-4 text-center">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest text-ink">
+              <div className="border-b-2 border-dashed border-studio-ink/30 pb-4 text-center">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest text-studio-ink">
                   <Ticket weight={OV_ICON_WEIGHT} className="h-4 w-4 text-oxide" />
                   <span>YBNL GEOGRAPHIC ARCHIVE</span>
                 </div>
                 <h3 className="mt-2 font-display text-2xl uppercase tracking-wide">
                   {selectedPlace.name}
                 </h3>
-                <p className="font-mono text-xs uppercase text-ink-soft">
+                <p className="font-mono text-xs uppercase text-studio-muted">
                   ZONE: {selectedPlace.region} · {selectedPlace.city}
                 </p>
               </div>
 
               {/* Ticket Punch Data */}
               <div className="py-5 space-y-4">
-                <div className="flex justify-between items-baseline border-b border-ink/10 pb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <div className="flex justify-between items-baseline border-b border-studio-ink/10 pb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-studio-muted">
                     Landmark Category
                   </span>
-                  <span className="border border-ink bg-paper px-2 py-0.5 text-xs font-bold uppercase">
+                  <span className="border border-studio-ink bg-studio-paper px-2 py-0.5 text-xs font-bold uppercase">
                     {selectedPlace.kind}
                   </span>
                 </div>
 
                 {selectedPlace.year && (
-                  <div className="flex justify-between items-baseline border-b border-ink/10 pb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                  <div className="flex justify-between items-baseline border-b border-studio-ink/10 pb-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-studio-muted">
                       Historical Milestone Year
                     </span>
                     <span className="font-mono text-sm font-bold">{selectedPlace.year}</span>
                   </div>
                 )}
 
-                <div className="flex justify-between items-baseline border-b border-ink/10 pb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <div className="flex justify-between items-baseline border-b border-studio-ink/10 pb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-studio-muted">
                     Coordinates (WGS84)
                   </span>
-                  <span className="font-mono text-xs tabular-nums text-ink">
+                  <span className="font-mono text-xs tabular-nums text-studio-ink">
                     {selectedPlace.lat.toFixed(4)}°N, {selectedPlace.lng.toFixed(4)}°E
                   </span>
                 </div>
 
                 <div className="pt-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted block mb-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-studio-muted block mb-1">
                     Curatorial Notes
                   </span>
-                  <p className="text-xs leading-relaxed text-ink-soft bg-paper p-3 border border-ink/20">
+                  <p className="text-xs leading-relaxed text-studio-muted bg-studio-paper p-3 border border-studio-ink/20">
                     {selectedPlace.blurb}
                   </p>
                 </div>
               </div>
 
               {/* Conductor Punch Stamp Bottom Bar */}
-              <div className="border-t-2 border-dashed border-ink/30 pt-4 flex items-center justify-between font-mono text-[0.65rem] uppercase text-ink-soft">
+              <div className="border-t-2 border-dashed border-studio-ink/30 pt-4 flex items-center justify-between font-mono text-[0.65rem] uppercase text-studio-muted">
                 <span>RECORD: CULTURAL GEOGRAPHY</span>
-                <span className="border border-ink bg-danfo px-1.5 py-0.5 font-bold text-ink">
+                <span className="border border-studio-ink bg-studio-spot px-1.5 py-0.5 font-bold text-studio-ink">
                   ARCHIVE NOTE
                 </span>
               </div>

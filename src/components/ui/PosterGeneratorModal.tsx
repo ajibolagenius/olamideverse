@@ -86,7 +86,7 @@ export default function PosterGeneratorModal({
                   aria-pressed={selected}
                   onClick={() => setPalette(option.accent)}
                   className={`flex-1 border-2 py-2 text-[0.72rem] font-bold tracking-[0.08em] uppercase transition-transform ${
-                    selected ? "border-ink shadow-paste-sm" : "border-ink/40 opacity-70"
+                    selected ? "border-ink" : "border-ink/40 opacity-70"
                   }`}
                   style={{ background: swatch.solid, color: swatch.onSolid }}
                 >
@@ -137,7 +137,7 @@ export default function PosterGeneratorModal({
             Preview
           </p>
           <div
-            className="ov-tape relative border-4 border-ink p-8 text-center shadow-paste"
+            className="ov-tape relative border-4 border-ink p-8 text-center"
             style={{ background: ground.solid, color: ground.onSolid }}
           >
             <span className="ov-stamp border-current text-[0.65rem]">

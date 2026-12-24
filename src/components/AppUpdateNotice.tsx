@@ -59,11 +59,11 @@ export default function AppUpdateNotice() {
       onClose={() => setUpdateReady(false)}
       title="New version available"
     >
-      <p className="text-sm leading-relaxed text-ink-soft">
+      <p className="text-sm leading-relaxed text-studio-muted">
         The archive just shipped an update. See what changed on the{" "}
         <Link
           href="/changelog"
-          className="ov-link-underline font-semibold text-ink hover:text-oxide"
+          className="ov-link-underline font-semibold text-studio-ink hover:text-oxide"
         >
           changelog
         </Link>

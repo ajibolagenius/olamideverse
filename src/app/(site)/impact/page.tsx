@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Breadcrumb from "@/components/Breadcrumb";
 import ImpactViewSwitcher from "@/components/ImpactViewSwitcher";
-import PosterHero from "@/components/PosterHero";
-import Ticker from "@/components/chrome/Ticker";
 import { getImpactPlaces } from "@/lib/content";
+import StudioHero from "@/components/studio/StudioHero";
+import StudioSection from "@/components/studio/StudioSection";
 import { resolvePageMetadata } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,46 +15,33 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const TICKER = [
-  "Bariga · Lagos · the road",
-  "Origins, stages, diaspora",
-  "Editorial pins, not a live tracker",
-];
-
 export default async function ImpactPage() {
   const places = await getImpactPlaces();
-
   return (
     <>
-      <Breadcrumb
-        items={[{ label: "Impact" }]}
-        previous={{ label: "Influence", href: "/influence" }}
-        next={{ label: "Snippets", href: "/snippets" }}
+      <StudioHero
+        tag="Impact"
+        kicker="Bariga to the diaspora"
+        title="The route."
+        spotLine="Where it landed."
+        intro="From Bariga corners to OLIC stages to diaspora bills: a curated geography of the career, not a complete tour history."
+        stats={[
+          { label: "Places", value: places.length },
+          { label: "Kinds", value: new Set(places.map((p) => p.kind)).size },
+          { label: "Origin", value: "Bariga" },
+          { label: "Next", value: "The O2" },
+        ]}
       />
-      <PosterHero
-        eyebrow="Where the archive touches ground"
-        title={
-          <>
-            Impact <span className="text-[var(--color-spot)]">map</span>
-          </>
-        }
-        intro="From Bariga corners to OLIC stages to diaspora bills — a stylized map of places that matter to the story. Not a complete tour history; a curated geography of the career."
-      />
-      <Ticker items={TICKER} />
-      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+      <StudioSection index="01" kicker="The map" title="Explore">
         <ImpactViewSwitcher places={places} />
-        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-ink-soft">
+        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-studio-muted">
           For the people around the music, open the{" "}
-          <Link
-            href="/influence"
-            className="ov-link-underline font-semibold text-ink hover:text-oxide"
-          >
+          <Link href="/influence" className="font-semibold underline decoration-studio-spot decoration-2 underline-offset-4 hover:text-studio-muted">
             Influence graph
           </Link>
-          . Facts here are working archive notes — refine them as the content pass
-          verifies dates and venues.
+          . Places here are working archive notes, refined as dates and venues are verified.
         </p>
-      </section>
+      </StudioSection>
     </>
   );
 }

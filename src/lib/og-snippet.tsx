@@ -11,13 +11,29 @@ const CARBON = "#0E0D0C";
 const STONE = "#F3EFE7";
 const RULE = "#2B2723";
 const MUTED = "#B8AFA2";
+const SPOT = "#E8A800";
+
+/** On ink, dark accents read as their tint (same rule as the pages). */
+function onInk(name: AccentName) {
+  const a = ACCENTS[name];
+  return a.onSolid === "#181410" ? { solid: a.solid, onSolid: a.onSolid } : { solid: a.tint, onSolid: CARBON };
+}
+
+function Wordmark({ size }: { size: number }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", fontFamily: "Anton", fontSize: size, color: STONE }}>
+      OLAMIDE
+      <div style={{ display: "flex", marginLeft: 6, padding: "0 8px", background: SPOT, color: CARBON }}>VERSE</div>
+    </div>
+  );
+}
 
 export async function renderSnippetOgImage(
   snippet: Snippet,
   accentName: AccentName,
 ) {
   const { anton, archivo } = await loadOgFonts();
-  const accent = ACCENTS[accentName];
+  const accent = onInk(accentName);
   const bars = waveformBars(snippet.waveformSeed, 42);
 
   return new ImageResponse(
@@ -30,7 +46,6 @@ export async function renderSnippetOgImage(
           flexDirection: "column",
           background: CARBON,
           padding: 56,
-          borderTop: `8px solid ${accent.solid}`,
         }}
       >
         <div
@@ -125,11 +140,9 @@ export async function renderSnippetOgImage(
             color: MUTED,
           }}
         >
+          <Wordmark size={30} />
           <div style={{ display: "flex" }}>
-            {snippet.albumTitle} · Fan archive · Not affiliated
-          </div>
-          <div style={{ display: "flex", color: accent.solid }}>
-            OLAMIDEVERSE · OV-2027
+            {snippet.albumTitle} · Not affiliated with Olamide or YBNL Nation
           </div>
         </div>
       </div>
@@ -152,7 +165,7 @@ export async function renderSnippetStoryImage(
   accentName: AccentName,
 ) {
   const { anton, archivo } = await loadOgFonts();
-  const accent = ACCENTS[accentName];
+  const accent = onInk(accentName);
   const bars = waveformBars(snippet.waveformSeed, 24);
 
   return new ImageResponse(
@@ -165,7 +178,6 @@ export async function renderSnippetStoryImage(
           flexDirection: "column",
           background: CARBON,
           padding: 72,
-          borderTop: `10px solid ${accent.solid}`,
         }}
       >
         <div
@@ -203,7 +215,7 @@ export async function renderSnippetStoryImage(
               color: MUTED,
             }}
           >
-            OV-2027
+            {snippet.albumTitle}
           </div>
         </div>
 
@@ -281,8 +293,7 @@ export async function renderSnippetStoryImage(
               color: STONE,
             }}
           >
-            <div style={{ display: "flex" }}>{snippet.albumTitle}</div>
-            <div style={{ display: "flex", color: accent.solid }}>OlamideVerse</div>
+            <Wordmark size={44} />
           </div>
           <div
             style={{

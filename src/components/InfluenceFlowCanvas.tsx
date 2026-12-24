@@ -39,23 +39,23 @@ function MonographNode({ data }: NodeProps<Node<MonographNodeData>>) {
     <div
       className={`min-w-[164px] max-w-[196px] border px-3 py-2.5 text-left transition-all ${
         selected
-          ? "border-[var(--color-spot)] bg-[#0E0D0C] text-[#F3EFE7] shadow-[0_0_0_2px_var(--color-spot)]"
+          ? "border-[var(--color-spot)] bg-studio-ink text-studio-paper shadow-[0_0_0_2px_var(--color-spot)]"
           : isCenter
-            ? "border-[var(--color-spot)] bg-[#161412] text-[#F3EFE7]"
-            : "border-[#0E0D0C]/45 bg-[#F3EFE7] text-[#0E0D0C]"
+            ? "border-[var(--color-spot)] bg-[#161412] text-studio-paper"
+            : "border-studio-ink/45 bg-studio-paper text-studio-ink"
       } ${dimmed ? "opacity-30" : "opacity-100"}`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!h-2 !w-2 !rounded-none !border !border-[#0E0D0C] !bg-[var(--color-spot)]"
+        className="!h-2 !w-2 !rounded-none !border !border-studio-ink !bg-studio-spot"
       />
       <div className="flex items-center justify-between gap-2 font-mono text-[0.58rem] uppercase tracking-[0.12em]">
         <span
           className={
             selected || isCenter
               ? "text-[var(--color-spot)]"
-              : "text-[#4A423A]"
+              : "text-studio-muted"
           }
         >
           {node.role}
@@ -65,7 +65,7 @@ function MonographNode({ data }: NodeProps<Node<MonographNodeData>>) {
             className={`border px-1 py-0.2 font-bold ${
               selected || isCenter
                 ? "border-[var(--color-spot)]/60 text-[var(--color-spot)]"
-                : "border-[#0E0D0C]/30 bg-white text-[#0E0D0C]"
+                : "border-studio-ink/30 bg-white text-studio-ink"
             }`}
           >
             &rsquo;{String(node.signedYear).slice(2)}
@@ -78,7 +78,7 @@ function MonographNode({ data }: NodeProps<Node<MonographNodeData>>) {
       <Handle
         type="source"
         position={Position.Right}
-        className="!h-2 !w-2 !rounded-none !border !border-[#0E0D0C] !bg-[var(--color-spot)]"
+        className="!h-2 !w-2 !rounded-none !border !border-studio-ink !bg-studio-spot"
       />
     </div>
   );
@@ -172,7 +172,7 @@ export default function InfluenceFlowCanvas({
   return (
     <div className="space-y-6">
       {/* Control Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-[#0E0D0C] bg-[#0E0D0C] p-4 text-[#F3EFE7]">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-studio-ink bg-studio-ink p-4 text-studio-paper">
         <div>
           <span className="font-mono text-[0.65rem] font-bold uppercase tracking-[0.15em] text-[var(--color-spot)]">
             INTERACTIVE REACT FLOW CANVAS
@@ -202,8 +202,8 @@ export default function InfluenceFlowCanvas({
               onClick={() => setFilter(item.id)}
               className={`border px-2.5 py-1 font-bold uppercase tracking-[0.08em] transition-colors ${
                 filter === item.id
-                  ? "border-[var(--color-spot)] bg-[var(--color-spot)] text-[var(--color-spot-ink)]"
-                  : "border-[#F3EFE7]/25 text-[#F3EFE7]/80 hover:border-[var(--color-spot)]"
+                  ? "border-[var(--color-spot)] bg-studio-spot text-studio-ink"
+                  : "border-studio-paper/25 text-studio-paper/80 hover:border-[var(--color-spot)]"
               }`}
             >
               {item.label}
@@ -216,7 +216,7 @@ export default function InfluenceFlowCanvas({
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         <div
           data-lenis-prevent
-          className="ov-react-flow lg:col-span-8 h-[460px] sm:h-[560px] border border-[#0E0D0C] bg-[#FAF8F3]"
+          className="ov-react-flow lg:col-span-8 h-[460px] sm:h-[560px] border border-studio-ink bg-[#FAF8F3]"
           aria-label="Interactive YBNL and Lagos hip-hop influence graph"
         >
           <ReactFlow
@@ -246,59 +246,59 @@ export default function InfluenceFlowCanvas({
         {/* Selected Node Archival Dossier */}
         <div className="lg:col-span-4">
           {selectedNode ? (
-            <div className="border border-[#0E0D0C] bg-white p-5">
-              <div className="border-b border-[#0E0D0C]/18 pb-4">
-                <div className="flex items-center gap-1.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#4A423A]">
+            <div className="border border-studio-ink bg-white p-5">
+              <div className="border-b border-studio-ink/18 pb-4">
+                <div className="flex items-center gap-1.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.14em] text-studio-muted">
                   <Folder weight={OV_ICON_WEIGHT} className="h-4 w-4 text-[var(--color-spot-on-light)]" />
                   <span>DOSSIER · {selectedNode.id.toUpperCase()}</span>
                 </div>
-                <h3 className="mt-1.5 font-display text-3xl uppercase leading-none text-[#0E0D0C]">
+                <h3 className="mt-1.5 font-display text-3xl uppercase leading-none text-studio-ink">
                   {selectedNode.name}
                 </h3>
-                <span className="mt-2 inline-block border border-[#0E0D0C] bg-[#F3EFE7] px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[#0E0D0C]">
+                <span className="mt-2 inline-block border border-studio-ink bg-studio-paper px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.08em] text-studio-ink">
                   {INFLUENCE_ROLE_LABEL[selectedNode.role]}
                 </span>
               </div>
 
               <div className="space-y-3 py-4 text-xs">
                 {selectedNode.signedYear ? (
-                  <div className="flex justify-between border-b border-[#0E0D0C]/12 pb-2">
-                    <span className="font-mono uppercase text-[#4A423A]">
+                  <div className="flex justify-between border-b border-studio-ink/12 pb-2">
+                    <span className="font-mono uppercase text-studio-muted">
                       Signed to YBNL
                     </span>
-                    <span className="font-mono font-bold text-[#0E0D0C]">
+                    <span className="font-mono font-bold text-studio-ink">
                       {selectedNode.signedYear}
                     </span>
                   </div>
                 ) : null}
 
                 {selectedNode.departedYear ? (
-                  <div className="flex justify-between border-b border-[#0E0D0C]/12 pb-2">
-                    <span className="font-mono uppercase text-[#4A423A]">
+                  <div className="flex justify-between border-b border-studio-ink/12 pb-2">
+                    <span className="font-mono uppercase text-studio-muted">
                       Tenure Note
                     </span>
-                    <span className="font-mono font-bold text-[#D9381E]">
+                    <span className="font-mono font-bold text-studio-red">
                       Departed {selectedNode.departedYear}
                     </span>
                   </div>
                 ) : selectedNode.alumni ? (
-                  <div className="flex justify-between border-b border-[#0E0D0C]/12 pb-2">
-                    <span className="font-mono uppercase text-[#4A423A]">
+                  <div className="flex justify-between border-b border-studio-ink/12 pb-2">
+                    <span className="font-mono uppercase text-studio-muted">
                       Status
                     </span>
-                    <span className="font-mono font-bold text-[#4A423A]">
+                    <span className="font-mono font-bold text-studio-muted">
                       YBNL Alumni
                     </span>
                   </div>
                 ) : null}
 
-                <p className="border border-[#0E0D0C]/15 bg-[#F3EFE7] p-3 leading-relaxed text-[#0E0D0C]">
+                <p className="border border-studio-ink/15 bg-studio-paper p-3 leading-relaxed text-studio-ink">
                   {selectedNode.blurb}
                 </p>
 
                 {relatedEdges.length > 0 ? (
                   <div>
-                    <p className="mb-1.5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#4A423A]">
+                    <p className="mb-1.5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.12em] text-studio-muted">
                       Direct Connections ({relatedEdges.length})
                     </p>
                     <ul className="space-y-1">
@@ -311,12 +311,12 @@ export default function InfluenceFlowCanvas({
                             <button
                               type="button"
                               onClick={() => setSelectedId(targetId)}
-                              className="flex w-full items-center justify-between border border-[#0E0D0C]/15 px-2.5 py-1.5 text-left font-mono text-[0.66rem] hover:border-[#0E0D0C] hover:bg-[#F3EFE7]"
+                              className="flex w-full items-center justify-between border border-studio-ink/15 px-2.5 py-1.5 text-left font-mono text-[0.66rem] hover:border-studio-ink hover:bg-studio-paper"
                             >
-                              <span className="font-bold text-[#0E0D0C]">
+                              <span className="font-bold text-studio-ink">
                                 {peer?.name ?? targetId}
                               </span>
-                              <span className="text-[#4A423A]">
+                              <span className="text-studio-muted">
                                 {e.label ?? "linked"}
                               </span>
                             </button>
@@ -328,7 +328,7 @@ export default function InfluenceFlowCanvas({
                 ) : null}
               </div>
 
-              <div className="flex flex-wrap gap-2 border-t border-[#0E0D0C]/15 pt-4">
+              <div className="flex flex-wrap gap-2 border-t border-studio-ink/15 pt-4">
                 {eraHref ? (
                   <Link
                     href={eraHref}
@@ -341,7 +341,7 @@ export default function InfluenceFlowCanvas({
                 {selectedNode.albumSlug ? (
                   <Link
                     href={`/albums/${selectedNode.albumSlug}`}
-                    className="inline-flex items-center gap-1 border border-[#0E0D0C] bg-[#F3EFE7] px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase text-[#0E0D0C] hover:bg-white"
+                    className="inline-flex items-center gap-1 border border-studio-ink bg-studio-paper px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase text-studio-ink hover:bg-white"
                   >
                     <Disc className="h-3.5 w-3.5" aria-hidden />
                     Record
@@ -354,8 +354,8 @@ export default function InfluenceFlowCanvas({
       </div>
 
       {/* Accessible Keyboard Node Index Bar */}
-      <div className="border border-[#0E0D0C]/20 bg-white p-4">
-        <p className="mb-2.5 font-mono text-[0.64rem] font-bold uppercase tracking-[0.14em] text-[#4A423A]">
+      <div className="border border-studio-ink/20 bg-white p-4">
+        <p className="mb-2.5 font-mono text-[0.64rem] font-bold uppercase tracking-[0.14em] text-studio-muted">
           Quick Keyboard Index ({graph.nodes.length} People)
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -371,8 +371,8 @@ export default function InfluenceFlowCanvas({
                   onClick={() => setSelectedId(node.id)}
                   className={`border px-2.5 py-1 font-mono text-[0.66rem] font-bold uppercase transition-colors ${
                     active
-                      ? "border-[#0E0D0C] bg-[#0E0D0C] text-[var(--color-spot)]"
-                      : "border-[#0E0D0C]/20 bg-[#F3EFE7] text-[#0E0D0C] hover:border-[#0E0D0C]"
+                      ? "border-studio-ink bg-studio-ink text-[var(--color-spot)]"
+                      : "border-studio-ink/20 bg-studio-paper text-studio-ink hover:border-studio-ink"
                   }`}
                 >
                   {node.name}

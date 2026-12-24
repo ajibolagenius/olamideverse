@@ -23,10 +23,10 @@ export default function FilterChips({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`border-2 border-ink px-2.5 py-1.5 text-[0.72rem] font-bold tracking-[0.04em] uppercase transition-colors ${
+            className={`min-h-11 border px-3 font-mono text-[0.7rem] font-bold uppercase tracking-wider transition-colors sm:min-h-9 ${
               active
-                ? "bg-ink text-paper shadow-paste-sm"
-                : "bg-white text-ink hover:bg-danfo-tint"
+                ? "border-studio-ink bg-studio-ink text-studio-paper"
+                : "border-studio-ink/30 bg-white text-studio-ink hover:border-studio-ink"
             }`}
           >
             {option.label}

@@ -11,9 +11,9 @@ export default function EmptyState({
   icon?: ComponentType<IconProps>;
 }) {
   return (
-    <div className="border-2 border-dashed border-ink-soft p-8 text-center text-sm text-ink-soft">
+    <div className="border-2 border-dashed border-studio-ink-soft p-8 text-center text-sm text-studio-muted">
       {renderIcon(icon, {
-        className: "ov-icon mx-auto mb-3 text-ink-soft",
+        className: "ov-icon mx-auto mb-3 text-studio-muted",
         size: 32,
       })}
       <p>{message}</p>

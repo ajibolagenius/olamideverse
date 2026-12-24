@@ -90,7 +90,7 @@ export default async function PublicFanProfilePage({
               return (
                 <div
                   key={fav.id}
-                  className="ov-paste-up border-3 border-ink bg-white px-3.5 py-3 shadow-paste-sm"
+                  className="border border-studio-ink bg-white px-3.5 py-3"
                 >
                   {href ? (
                     <Link href={href} className="ov-link-underline font-bold">
@@ -99,7 +99,7 @@ export default async function PublicFanProfilePage({
                   ) : (
                     <span className="font-bold">{fav.label}</span>
                   )}
-                  <small className="block text-xs font-normal tracking-[0.04em] uppercase text-ink-soft">
+                  <small className="block text-xs font-normal tracking-[0.04em] uppercase text-studio-muted">
                     {fav.kind}
                   </small>
                 </div>
@@ -118,16 +118,16 @@ export default async function PublicFanProfilePage({
         {playlist.length === 0 ? (
           <EmptyState icon={Playlist} message="No public playlist yet." />
         ) : (
-          <div className="ov-paste-up border-3 border-ink bg-white shadow-paste">
+          <div className="border border-studio-ink bg-white">
             {playlist.map((item) => (
               <div
                 key={item.id}
-                className="border-b-2 border-ink px-3.5 py-2.5 last:border-b-0"
+                className="border-b-2 border-studio-ink px-3.5 py-2.5 last:border-b-0"
               >
                 <span className="text-sm font-semibold">
                   {item.title}
                   {item.subtitle ? (
-                    <small className="block text-xs font-normal uppercase text-ink-soft">
+                    <small className="block text-xs font-normal uppercase text-studio-muted">
                       {item.subtitle}
                     </small>
                   ) : null}

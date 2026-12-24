@@ -135,7 +135,7 @@ export default function ImpactMapCanvas({
   }, [places, activeId]);
 
   return (
-    <div data-lenis-prevent className="border border-[#0E0D0C]">
+    <div data-lenis-prevent className="border border-studio-ink">
       <MapContainer
         key={mapKey}
         center={view.center}

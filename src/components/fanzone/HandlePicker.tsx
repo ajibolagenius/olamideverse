@@ -65,7 +65,7 @@ export default function HandlePicker({
 
   if (fan && panel === "idle") {
     return (
-      <div className="border-3 border-ink bg-white px-5 py-3.5 shadow-paste-sm">
+      <div className="border border-studio-ink bg-white px-5 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="ov-icon-inline text-[0.9rem]">
             <UserCircle
@@ -85,7 +85,7 @@ export default function HandlePicker({
                 setPanel("rename");
                 setNotice(null);
               }}
-              className="ov-icon-inline ov-link-underline text-sm font-bold tracking-[0.08em] uppercase text-adire"
+              className="ov-icon-inline ov-link-underline text-sm font-bold tracking-[0.08em] uppercase text-studio-ink underline decoration-studio-spot"
             >
               <PencilSimple
                 className="ov-icon"
@@ -102,7 +102,7 @@ export default function HandlePicker({
                 setPanel("password");
                 setNotice(null);
               }}
-              className="ov-icon-inline ov-link-underline text-sm font-bold tracking-[0.08em] uppercase text-adire"
+              className="ov-icon-inline ov-link-underline text-sm font-bold tracking-[0.08em] uppercase text-studio-ink underline decoration-studio-spot"
             >
               <Key className="ov-icon" size={14} weight={OV_ICON_WEIGHT} aria-hidden />
               Password
@@ -110,7 +110,7 @@ export default function HandlePicker({
             <button
               type="button"
               onClick={() => signOut()}
-              className="ov-icon-inline text-sm font-bold tracking-[0.08em] uppercase text-ink-soft hover:text-oxide"
+              className="ov-icon-inline text-sm font-bold tracking-[0.08em] uppercase text-studio-muted hover:text-oxide"
             >
               <SignOut className="ov-icon" size={14} weight={OV_ICON_WEIGHT} aria-hidden />
               Sign out
@@ -119,7 +119,7 @@ export default function HandlePicker({
         </div>
         {notice ? <p className="mt-2 text-xs text-palm">{notice}</p> : null}
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink pt-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t-2 border-studio-ink pt-3">
           <label className="ov-icon-inline flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -133,25 +133,25 @@ export default function HandlePicker({
                   notify.error("Couldn't update profile visibility.");
                 }
               }}
-              className="size-4 border-2 border-ink"
+              className="size-4 border border-studio-ink"
             />
             <GlobeSimple className="ov-icon" size={16} weight={OV_ICON_WEIGHT} aria-hidden />
             Public profile
-            <span className="font-normal normal-case text-ink-soft">
+            <span className="font-normal normal-case text-studio-muted">
               — lets other fans browse your favorites &amp; playlist
             </span>
           </label>
           {fan.publicProfile ? (
             <Link
               href={`/fanzone/fans/${encodeURIComponent(fan.handle)}`}
-              className="ov-link-underline text-xs font-bold tracking-[0.05em] uppercase text-adire"
+              className="ov-link-underline text-xs font-bold tracking-[0.05em] uppercase text-studio-ink underline decoration-studio-spot"
             >
               View your public profile →
             </Link>
           ) : (
             <Link
               href="/fanzone/fans"
-              className="ov-link-underline text-xs font-bold tracking-[0.05em] uppercase text-adire"
+              className="ov-link-underline text-xs font-bold tracking-[0.05em] uppercase text-studio-ink underline decoration-studio-spot"
             >
               Browse public fans →
             </Link>
@@ -163,7 +163,7 @@ export default function HandlePicker({
 
   if (fan && panel === "rename") {
     return (
-      <div className="flex flex-wrap items-end gap-3 border-3 border-ink bg-adire-tint p-[18px] shadow-paste-sm">
+      <div className="flex flex-wrap items-end gap-3 border border-studio-ink bg-white p-[18px]">
         <label className="grid min-w-[180px] flex-1 gap-1 text-xs font-bold tracking-[0.08em] uppercase">
           New handle
           <input
@@ -171,7 +171,7 @@ export default function HandlePicker({
             onChange={(e) => setHandle(e.target.value)}
             maxLength={24}
             autoComplete="username"
-            className="border-2 border-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
+            className="border border-studio-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
           />
         </label>
         <button
@@ -209,7 +209,7 @@ export default function HandlePicker({
 
   if (fan && panel === "password") {
     return (
-      <div className="flex flex-wrap items-end gap-3 border-3 border-ink bg-adire-tint p-[18px] shadow-paste-sm">
+      <div className="flex flex-wrap items-end gap-3 border border-studio-ink bg-white p-[18px]">
         <label className="grid min-w-[160px] flex-1 gap-1 text-xs font-bold tracking-[0.08em] uppercase">
           New password
           <input
@@ -217,7 +217,7 @@ export default function HandlePicker({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
-            className="border-2 border-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
+            className="border border-studio-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
           />
         </label>
         <label className="grid min-w-[160px] flex-1 gap-1 text-xs font-bold tracking-[0.08em] uppercase">
@@ -227,7 +227,7 @@ export default function HandlePicker({
             value={password2}
             onChange={(e) => setPassword2(e.target.value)}
             autoComplete="new-password"
-            className="border-2 border-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
+            className="border border-studio-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
           />
         </label>
         <button
@@ -269,10 +269,10 @@ export default function HandlePicker({
   }
 
   return (
-    <div className="border-3 border-ink bg-adire-tint p-[18px] shadow-paste-sm">
+    <div className="border border-studio-ink bg-white p-[18px]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[0.9rem]">{prompt}</p>
-        <div className="flex gap-1 border-2 border-ink bg-white p-0.5">
+        <div className="flex gap-1 border border-studio-ink bg-white p-0.5">
           <button
             type="button"
             aria-pressed={mode === "signup"}
@@ -282,7 +282,7 @@ export default function HandlePicker({
               clearError();
             }}
             className={`ov-icon-inline px-3 py-1.5 text-[0.7rem] font-bold tracking-[0.06em] uppercase ${
-              mode === "signup" ? "bg-danfo" : "hover:bg-paper-dim"
+              mode === "signup" ? "bg-studio-spot" : "hover:bg-white"
             }`}
           >
             <UserPlus className="ov-icon" size={13} weight={OV_ICON_WEIGHT} aria-hidden />
@@ -297,7 +297,7 @@ export default function HandlePicker({
               clearError();
             }}
             className={`ov-icon-inline px-3 py-1.5 text-[0.7rem] font-bold tracking-[0.06em] uppercase ${
-              mode === "signin" ? "bg-danfo" : "hover:bg-paper-dim"
+              mode === "signin" ? "bg-studio-spot" : "hover:bg-white"
             }`}
           >
             <SignIn className="ov-icon" size={13} weight={OV_ICON_WEIGHT} aria-hidden />
@@ -315,7 +315,7 @@ export default function HandlePicker({
             placeholder="e.g. BarigaFan"
             maxLength={24}
             autoComplete="username"
-            className="border-2 border-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
+            className="border border-studio-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
           />
         </label>
         <label className="grid min-w-[160px] flex-1 gap-1 text-xs font-bold tracking-[0.08em] uppercase">
@@ -328,7 +328,7 @@ export default function HandlePicker({
               mode === "signup" ? "10+ chars, letter + number" : "Your password"
             }
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            className="border-2 border-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
+            className="border border-studio-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
           />
         </label>
         {mode === "signup" ? (
@@ -340,7 +340,7 @@ export default function HandlePicker({
               onChange={(e) => setPassword2(e.target.value)}
               placeholder="Repeat password"
               autoComplete="new-password"
-              className="border-2 border-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
+              className="border border-studio-ink bg-white px-3 py-2 text-sm font-normal normal-case tracking-normal"
             />
           </label>
         ) : null}
@@ -385,7 +385,7 @@ export default function HandlePicker({
         </button>
       </div>
 
-      <p className="mt-3 text-[0.72rem] tracking-[0.04em] text-ink-soft normal-case">
+      <p className="mt-3 text-[0.72rem] tracking-[0.04em] text-studio-muted normal-case">
         No email needed. Your handle + password work on any device — sign out
         clears this browser only.
       </p>

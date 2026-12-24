@@ -36,10 +36,10 @@ const PAGE_HINTS: PageHintConfig[] = [
   {
     pathPrefix: "/songs",
     targetSelector: "#ov-dossier-switcher",
-    badgeLabel: "Field Note · Manila Dossiers",
+    badgeLabel: "Tip · Songs",
     hintTitle: "Catalogue View Mode",
     hintDescription:
-      "Toggle between Manila Dossier Folders with physical tape tabs and the high-density Ledger Table. Each song reflects confidence tiers: Verified, Documented, or Lore.",
+      "Switch between Cards and the List view. Each song carries a confidence tier: Verified, Documented or Lore.",
     launchGuide: startCatalogueGuide,
   },
   {
