@@ -66,11 +66,11 @@ function getDriverBaseConfig(tourId: string, overrides: Partial<Config> = {}): C
     stagePadding: 8,
     stageRadius: 0,
     showProgress: true,
-    progressText: "{{current}} of {{total}}",
-    nextBtnText: "Next →",
-    prevBtnText: "← Back",
-    doneBtnText: "Complete Act",
-    closeBtnLabel: "Exit Act",
+    progressText: "{{current}} / {{total}}",
+    nextBtnText: "Next",
+    prevBtnText: "Back",
+    doneBtnText: "Done",
+    closeBtnLabel: "Close tour",
     allowKeyboardControl: true,
     smoothScroll: !prefersReducedMotion,
     waitForElement: 1200,
@@ -80,7 +80,7 @@ function getDriverBaseConfig(tourId: string, overrides: Partial<Config> = {}): C
       saveTourProgress(tourId, activeIdx + 1, total);
     },
     onDestroyed: () => {
-      // Keep or clear based on whether user finished
+      window.dispatchEvent(new Event(ACTS_EVENT));
     },
     ...overrides,
   };
@@ -99,8 +99,7 @@ export function startLandingPageTour(startIndex = 0): void {
     {
       popover: {
         title: "Welcome to OlamideVerse",
-        description:
-          "A fan-made living archive charting Olamide Adedeji's rise from Bariga street rap to the global stage. Every track streams strictly via third-party embeds.",
+        description: "A fan archive of Olamide's career, era by era. Every song plays from Spotify or YouTube; nothing is hosted here.",
         side: "bottom",
         align: "center",
       },
@@ -108,9 +107,8 @@ export function startLandingPageTour(startIndex = 0): void {
     {
       element: '[data-tour="search"]',
       popover: {
-        title: "Instant Archive Search ( / )",
-        description:
-          "Press '/' anywhere on the keyboard or click here to search across 491+ catalogued cuts, albums, eras, and Yoruba street lingo.",
+        title: "Search",
+        description: "Press / anywhere to search songs, albums, eras and lingo.",
         side: "bottom",
         align: "end",
       },
@@ -121,9 +119,8 @@ export function startLandingPageTour(startIndex = 0): void {
     steps.push({
       element: '[data-tour="o2-countdown"]',
       popover: {
-        title: "Road to The O2 · 25 March 2027",
-        description:
-          "Live time-bound countdown tracking Olamide's headline concert at The O2 Arena in London, linked to his Wembley & UK impact corridor.",
+        title: "The O2 · 25 March 2027",
+        description: "Countdown to the London headline show.",
         side: "bottom",
         align: "center",
       },
@@ -134,9 +131,8 @@ export function startLandingPageTour(startIndex = 0): void {
     steps.push({
       element: '[data-tour="turntable-anatomy"]',
       popover: {
-        title: "Direct-Drive Turntable Deck",
-        description:
-          "Cue any of the six eras along the vinyl grooves, lift the platter to inspect the copper stator ring, or hit Play to audition a signature track right in the dock.",
+        title: "How it plays",
+        description: "Every song streams from a third-party source. Pull one and watch the archive fall back to the next.",
         side: "top",
         align: "center",
       },
@@ -147,9 +143,8 @@ export function startLandingPageTour(startIndex = 0): void {
     steps.push({
       element: '[data-tour="receipts-strip"]',
       popover: {
-        title: "Verified Receipts",
-        description:
-          "Archival scale backed by primary citations: 16 full releases, catalogued singles/features, one billion Spotify streams, and OVO Arena Wembley.",
+        title: "Receipts",
+        description: "The numbers, each one sourced.",
         side: "bottom",
         align: "center",
       },
@@ -160,9 +155,8 @@ export function startLandingPageTour(startIndex = 0): void {
     steps.push({
       element: '[data-tour="discography-shelf"]',
       popover: {
-        title: "Interactive Sixteen Releases Shelf",
-        description:
-          "This discography list cycles automatically between pressings — click any title to lock onto its sleeve art, production credits, and full tracklist.",
+        title: "The shelf",
+        description: "Releases rotate on their own. Tap one to hold it and see the tracklist.",
         side: "top",
         align: "center",
       },
@@ -173,9 +167,8 @@ export function startLandingPageTour(startIndex = 0): void {
     steps.push({
       element: '[data-tour="six-eras"]',
       popover: {
-        title: "Six Eras Chronology",
-        description:
-          "Read Olamide's sixteen-year evolution chapter by chapter, from The Upstart (2010–2011) at Coded Tunes through Legacy (2024–Present).",
+        title: "Six eras",
+        description: "The career in six chapters. Scroll and they stack; hit Play for each era's signature track.",
         side: "top",
         align: "center",
       },
@@ -186,9 +179,8 @@ export function startLandingPageTour(startIndex = 0): void {
     steps.push({
       element: '[data-tour="sound-and-lingo"]',
       popover: {
-        title: "Essential Cuts & Playable Lingo",
-        description:
-          "Audition landmark songs or click any Yoruba street coinage button to hear the exact record that carried it into everyday Nigerian speech.",
+        title: "Songs and lingo",
+        description: "Key songs, and the street words they put into everyday speech.",
         side: "top",
         align: "center",
       },
@@ -199,9 +191,8 @@ export function startLandingPageTour(startIndex = 0): void {
     steps.push({
       element: "#ov-player-dock",
       popover: {
-        title: "Persistent Player Dock",
-        description:
-          "Audio stays mounted in this bottom dock while you browse across eras, albums, and street lingo.",
+        title: "Player",
+        description: "Whatever you play keeps going here while you browse.",
         side: "top",
         align: "end",
       },
@@ -232,8 +223,7 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     {
       popover: {
         title: "Welcome to OlamideVerse",
-        description:
-          "An editorial living archive charting Olamide Adedeji's rise from Bariga street-hop to an international empire. Let's explore the archive's collections and wayfinding tools.",
+        description: "A quick look at where everything lives.",
         side: "bottom",
         align: "center",
       },
@@ -241,9 +231,8 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     {
       element: '[data-tour="brand"]',
       popover: {
-        title: "Editorial Living Archive",
-        description:
-          "OlamideVerse is crafted like an Afro-street music magazine, not a SaaS dashboard. Every recording and video is a verified third-party embed with zero self-hosted media.",
+        title: "OlamideVerse",
+        description: "Back home from anywhere. This is a fan archive: not affiliated with Olamide or YBNL.",
         side: "bottom",
         align: "start",
       },
@@ -251,9 +240,8 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     {
       element: '[data-tour="eras"]',
       popover: {
-        title: "Six Eras · One Legacy",
-        description:
-          "The core career chronicle across six chapters (2010 to 2026+), from the Bariga Upstart to the International Legacy, equipped with scroll-driven Career Spine wayfinding.",
+        title: "Eras",
+        description: "Six chapters, 2010 to now.",
         side: "bottom",
         align: "center",
       },
@@ -261,29 +249,17 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     {
       element: '[data-tour="albums"]',
       popover: {
-        title: "Discography & Vinyl Crate",
-        description:
-          "Browse 16 full-length projects, mixtapes, and EPs from Rapsodi (2011) to Time and Space (2026). Switch to Vinyl Crate view to inspect physical record spines.",
+        title: "Discography",
+        description: "Every album, mixtape and EP, with tracklists and the story behind each.",
         side: "bottom",
-        align: "center",
-      },
-    },
-    {
-      element: '[data-tour="turntable-anatomy"]',
-      popover: {
-        title: "OV-1200MK7 Direct-Drive Turntable",
-        description:
-          "Interactive cutaway hardware on the front monograph: cue the brass S-tonearm across all six eras, lift the strobe platter to inspect copper stator coils, or adjust pitch.",
-        side: "top",
         align: "center",
       },
     },
     {
       element: '[data-tour="media"]',
       popover: {
-        title: "Bariga Outdoor Cinema",
-        description:
-          "Watch live performances, historic interviews, and music videos on the vintage Lagos Cinema Screening Wall with VHS lobby cards and showtime marquees.",
+        title: "Media",
+        description: "Videos, live sets and interviews.",
         side: "bottom",
         align: "center",
       },
@@ -291,9 +267,8 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     {
       element: '[data-tour="more"]',
       popover: {
-        title: "Cultural Collections",
-        description:
-          "Dive into the Songs Catalogue (Manila Dossiers), Street Lingo (hand-painted Danfo route signboards), Snippets (Cassette J-cards), Impact (Danfo transit map), and Influence (lineage matrix).",
+        title: "More",
+        description: "Snippets, street lingo, the influence graph, the impact map and the biography.",
         side: "bottom",
         align: "end",
       },
@@ -301,9 +276,8 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     {
       element: '[data-tour="search"]',
       popover: {
-        title: "Archive Search Console",
-        description:
-          "Instant unified search across songs, lyrics, slang definitions, eras, albums, and cultural places. Shortcut: press '/' anywhere on the site.",
+        title: "Search",
+        description: "Press / anywhere on the site.",
         side: "bottom",
         align: "end",
       },
@@ -314,9 +288,8 @@ export function startArchiveOrientationTour(startIndex = 0): void {
     steps.push({
       element: "#ov-player-dock",
       popover: {
-        title: "Persistent Cassette Deck",
-        description:
-          "When you play a track, it mounts in this persistent player dock so audio playback survives page navigation across the entire archive.",
+        title: "Player",
+        description: "Playback keeps going while you move between pages.",
         side: "top",
         align: "end",
       },
@@ -334,6 +307,19 @@ export function startArchiveOrientationTour(startIndex = 0): void {
   );
 
   driverInstance.drive(startIndex);
+}
+
+export const COMPLETED_ACTS_KEY = "ov-completed-acts";
+export const ACTS_EVENT = "ov:acts-change";
+
+function markActComplete(actId: string): void {
+  try {
+    const done: string[] = JSON.parse(localStorage.getItem(COMPLETED_ACTS_KEY) ?? "[]");
+    if (!done.includes(actId)) localStorage.setItem(COMPLETED_ACTS_KEY, JSON.stringify([...done, actId]));
+  } catch {
+    // Ignore storage errors
+  }
+  window.dispatchEvent(new Event(ACTS_EVENT));
 }
 
 /**
@@ -506,6 +492,7 @@ export function startStoryAct(actId: string, startIndex = 0): void {
     getDriverBaseConfig(tourId, {
       steps,
       onDoneClick: () => {
+        markActComplete(actId);
         clearTourProgress(tourId);
         driverInstance.destroy();
       },

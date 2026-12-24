@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
@@ -11,15 +11,23 @@ import {
   ArrowsOutSimple,
   ArrowUpRight,
   Cpu,
-  Lock,
-  LockOpen,
   ShieldWarning,
 } from "@phosphor-icons/react";
 import { OV_ICON_WEIGHT } from "@/lib/icons";
+import { Pause, Play } from "@phosphor-icons/react";
+import { usePlayer, type PlayerTrack } from "@/components/player/PlayerDock";
+import {
+  EraRackFigure,
+  SOURCES,
+  SourceRackFigure,
+  TallyFigure,
+  type SourceId,
+} from "@/components/home/ArchiveFigures";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export interface StudioEra {
+  cue: PlayerTrack | null;
   slug: string;
   title: string;
   years: string;
@@ -38,6 +46,7 @@ export interface StudioEra {
 }
 
 export interface StudioAlbum {
+  cue: PlayerTrack | null;
   catalogCode: string;
   slug: string;
   title: string;
@@ -52,6 +61,7 @@ export interface StudioEmbedMetrics {
   spotifyCount: number;
   youtubeCount: number;
   audiomackCount: number;
+  appleMusicCount: number;
   multiProviderCount: number;
   playableCount: number;
   totalSongs: number;
@@ -105,6 +115,7 @@ export interface StudioSong {
 }
 
 export interface StudioSlang {
+  cue: PlayerTrack | null;
   id: string;
   term: string;
   phonetic: string;
@@ -140,7 +151,6 @@ export interface StudioMonographProps {
 
 type AccentMode = "danfo" | "oxide";
 type UnitId = "relay" | "rack" | "filter";
-type TakedownMode = "none" | "block-spotify" | "block-all";
 type TierKey = "all" | "verified" | "documented" | "lore";
 type EdgeFilter = "all" | "origins" | "signings" | "peers";
 
@@ -159,6 +169,12 @@ function getCountdownSnapshot(): string {
   const mins = Math.floor((diff % 3_600_000) / 60_000);
   return `${days}d:${String(hours).padStart(2, "0")}h:${String(mins).padStart(2, "0")}m`;
 }
+
+// Sticky offsets for the era card stack (rem). Phones sit under the shorter header.
+const STACK_TOP_LG = 6;
+const STACK_STEP_LG = 1.25;
+const STACK_TOP_SM = 5.75;
+const STACK_STEP_SM = 0.6;
 
 const UNIT_TABS: Array<{ id: UnitId; code: string; title: string; subtitle: string }> = [
   {
@@ -221,8 +237,6 @@ const DIAGRAM_COORDS: Record<string, { x: number; y: number; col: 1 | 2 | 3 | 4 
   zlatan: { x: 842, y: 400, col: 4 },
 };
 
-const NODE_W = 148;
-const NODE_H = 38;
 
 function classifyEdge(edge: StudioDiagramEdge): Exclude<EdgeFilter, "all"> {
   if (
@@ -238,61 +252,52 @@ function classifyEdge(edge: StudioDiagramEdge): Exclude<EdgeFilter, "all"> {
   return "peers";
 }
 
-function buildOrthogonalPath(edge: StudioDiagramEdge): {
-  d: string;
-  labelX: number;
-  labelY: number;
-  isReachRail: boolean;
-} {
-  const from = DIAGRAM_COORDS[edge.from];
-  const to = DIAGRAM_COORDS[edge.to];
-  if (!from || !to) return { d: "", labelX: 0, labelY: 0, isReachRail: false };
-
-  if (edge.from === "empire" && edge.to === "fireboy") {
-    const startX = from.x + NODE_W / 2;
-    const endX = to.x - NODE_W / 2;
-    const railY = 442;
-    return {
-      d: `M ${startX} ${from.y + 8} L ${startX + 26} ${from.y + 8} L ${startX + 26} ${railY} L ${endX - 28} ${railY} L ${endX - 28} ${to.y + 8} L ${endX} ${to.y + 8}`,
-      labelX: 356,
-      labelY: railY,
-      isReachRail: true,
-    };
-  }
-
-  if (from.col === 2 && to.col === 4) {
-    const startX = from.x + NODE_W / 2;
-    const endX = to.x - NODE_W / 2;
-    const laneOffset = to.y <= 184 ? 64 : to.y === 256 ? 220 : 428;
-    const startY = to.y <= 184 ? from.y - 10 : to.y === 256 ? from.y : from.y + 10;
-    const channelX1 = 468;
-    const channelX2 = 720;
-    if (to.y === 256) {
-      const midY = 220;
-      return {
-        d: `M ${startX} ${startY} L ${channelX1} ${startY} L ${channelX1} ${midY} L ${channelX2} ${midY} L ${channelX2} ${to.y} L ${endX} ${to.y}`,
-        labelX: 598,
-        labelY: midY,
-        isReachRail: false,
-      };
-    }
-    return {
-      d: `M ${startX} ${startY} L ${channelX1} ${startY} L ${channelX1} ${laneOffset} L ${channelX2} ${laneOffset} L ${channelX2} ${to.y} L ${endX} ${to.y}`,
-      labelX: 598,
-      labelY: laneOffset,
-      isReachRail: false,
-    };
-  }
-
-  const startX = from.x + NODE_W / 2;
-  const endX = to.x - NODE_W / 2;
-  const midX = Math.round((startX + endX) / 2);
-  return {
-    d: `M ${startX} ${from.y} L ${midX} ${from.y} L ${midX} ${to.y} L ${endX} ${to.y}`,
-    labelX: midX,
-    labelY: from.y === to.y ? from.y : to.y,
-    isReachRail: false,
-  };
+/** One-tap listen: opens the shared PlayerDock with an embed. No cue, no button. */
+function PlayButton({
+  cue,
+  tone,
+  label,
+  onPlay,
+  className = "",
+}: {
+  cue: PlayerTrack | null;
+  tone: "dark" | "light";
+  label?: string;
+  onPlay?: () => void;
+  className?: string;
+}) {
+  const { track, play } = usePlayer();
+  if (!cue) return null;
+  const playing = track?.id === cue.id;
+  const base =
+    tone === "dark"
+      ? "border-[#F3EFE7]/40 text-[#F3EFE7] hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+      : "border-[#0E0D0C] bg-white text-[#0E0D0C] hover:bg-[#0E0D0C] hover:text-[#F3EFE7]";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        play(cue);
+        onPlay?.();
+      }}
+      aria-pressed={playing}
+      aria-label={playing ? `Playing ${cue.title}` : `Play ${cue.title}`}
+      className={`inline-flex min-h-11 max-w-full items-center gap-2 border-2 px-3 font-mono text-xs font-bold uppercase tracking-wider transition-[background-color,color,transform] active:scale-[0.97] motion-reduce:transform-none ${
+        playing ? "border-[#0E0D0C] bg-[#E8A800] text-[#0E0D0C]" : base
+      } ${className}`}
+    >
+      {playing ? (
+        <span className="ov-eq" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <Play weight="fill" className="h-3.5 w-3.5 shrink-0" />
+      )}
+      <span className="truncate">{playing ? "Playing" : (label ?? `Play ${cue.title}`)}</span>
+    </button>
+  );
 }
 
 export default function StudioMonograph({
@@ -309,7 +314,6 @@ export default function StudioMonograph({
   const isHome = variant === "home";
   const rootRef = useRef<HTMLDivElement>(null);
   const vinylRef = useRef<HTMLDivElement>(null);
-  const anatomyStageRef = useRef<HTMLDivElement>(null);
 
   // Unified Spot Accent (Danfo Gold vs Signal Oxide)
   const [accentMode, setAccentMode] = useState<AccentMode>("danfo");
@@ -325,8 +329,7 @@ export default function StudioMonograph({
   // Act III: Anatomy Workbench
   const [activeUnit, setActiveUnit] = useState<UnitId>("relay");
   const [exploded, setExploded] = useState(false);
-  const [consentGranted, setConsentGranted] = useState(true);
-  const [takedownMode, setTakedownMode] = useState<TakedownMode>("none");
+  const [removedSources, setRemovedSources] = useState<ReadonlySet<SourceId>>(() => new Set());
   const [selectedRackEraSlug, setSelectedRackEraSlug] = useState<string>(
     eras[eras.length - 1]?.slug ?? "legacy",
   );
@@ -338,7 +341,21 @@ export default function StudioMonograph({
   // Act V: Orthogonal Dynasty + Yoruba Type Specimen
   const [edgeFilter, setEdgeFilter] = useState<EdgeFilter>("all");
   const [selectedNodeId, setSelectedNodeId] = useState<string>("olamide");
+  const [showAllEdges, setShowAllEdges] = useState(false);
   const [slangIndex, setSlangIndex] = useState<number>(0);
+
+  // Shelf auto-advance: wraps 16 → 01 forever. Holds while hovered, focused
+  // or touched, while hidden or off-screen, and never runs under reduced motion.
+  const shelfRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const shelfSectionRef = useRef<HTMLElement>(null);
+  const [shelfPaused, setShelfPaused] = useState(false);
+  const [shelfHold, setShelfHold] = useState(false);
+  const touchHoldUntil = useRef(0);
+  const autoScrolling = useRef(false);
+  const holdShelfForTouch = () => {
+    touchHoldUntil.current = Date.now() + 8000;
+  };
 
   const countdownRaw = useSyncExternalStore(
     subscribeMinute,
@@ -349,7 +366,6 @@ export default function StudioMonograph({
 
   // Contrast-safe color tokens for Danfo / Oxide modes
   const spotFill = accentMode === "danfo" ? "#E8A800" : "#D9381E";
-  const spotTint = accentMode === "danfo" ? "#FBE29A" : "#F2D3C5";
   const spotBgClass =
     accentMode === "danfo"
       ? "bg-[#E8A800] text-[#0E0D0C]"
@@ -371,42 +387,41 @@ export default function StudioMonograph({
   const activeTierData =
     selectedTier === "all" ? null : verificationTiers[selectedTier];
 
-  const maxEraTrackCount = Math.max(1, ...eras.map((e) => e.trackCount));
   const verifiedPct = Math.round(
     (stats.verifiedSongs / Math.max(stats.totalSongs, 1)) * 100,
   );
 
-  // Unit 01 derived relay state
-  const activeChannel: "locked" | "spotify" | "youtube" | "removed" = !consentGranted
-    ? "locked"
-    : takedownMode === "none"
-      ? "spotify"
-      : takedownMode === "block-spotify"
-        ? "youtube"
-        : "removed";
-
-  const relayStatusMeta = {
-    locked: {
-      badge: "WAITING FOR YOU",
-      output: "Zero iframes mounted. Provider scripts stay blocked until user consents.",
-      activeProvider: "None (gated)",
-    },
-    spotify: {
-      badge: "PLAYING ON SPOTIFY",
-      output: `Songs play from Spotify first. ${embedMetrics.spotifyCount} songs have a Spotify link.`,
-      activeProvider: "Spotify",
-    },
-    youtube: {
-      badge: "SWITCHED TO YOUTUBE",
-      output: `If Spotify is removed, the song plays from YouTube instead. ${embedMetrics.youtubeCount} songs have a YouTube link.`,
-      activeProvider: "YouTube (Fallback)",
-    },
-    removed: {
-      badge: "TAKEN DOWN",
-      output: "All providers blocked → removed=true. Renders legal takedown text, never an empty frame.",
-      activeProvider: "Removed (Text Notice)",
-    },
-  }[activeChannel];
+  // Unit 01: a demonstration of the real source order in EmbedFrame
+  // (Spotify → Apple Music → YouTube → Audiomack). Nothing actually plays.
+  const liveSource = SOURCES.find((src) => !removedSources.has(src.id));
+  const sourceCounts: Record<SourceId, number> = {
+    spotify: embedMetrics.spotifyCount,
+    applemusic: embedMetrics.appleMusicCount,
+    youtube: embedMetrics.youtubeCount,
+    audiomack: embedMetrics.audiomackCount,
+  };
+  const relayStatusMeta = liveSource
+    ? {
+        badge: `Demo · plays from ${liveSource.name}`,
+        activeProvider: liveSource.name,
+        output:
+          removedSources.size === 0
+            ? `Every song tries Spotify first. ${sourceCounts.spotify} songs have a Spotify link.`
+            : `With ${[...removedSources].map((id) => SOURCES.find((x) => x.id === id)?.name).join(" and ")} taken down, the player moves to the next source. ${sourceCounts[liveSource.id]} songs have a ${liveSource.name} link.`,
+      }
+    : {
+        badge: "Demo · taken down",
+        activeProvider: "No source",
+        output:
+          "With every source taken down, the song shows a short takedown notice instead of an empty player.",
+      };
+  const toggleSource = (id: SourceId) =>
+    setRemovedSources((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const currentUnitMeta =
     UNIT_TABS.find((u) => u.id === activeUnit) ?? UNIT_TABS[0];
@@ -453,14 +468,52 @@ export default function StudioMonograph({
         });
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-era-plate]").forEach((plate) => {
-        const order = Number(plate.dataset.eraOrder || "1");
+      const plates = gsap.utils.toArray<HTMLElement>("[data-era-plate]");
+      const marks = gsap.utils.toArray<HTMLElement>("[data-era-sentinel]");
+      const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const stickyTop = (i: number) =>
+        (window.matchMedia("(min-width: 1024px)").matches
+          ? STACK_TOP_LG + i * STACK_STEP_LG
+          : STACK_TOP_SM + i * STACK_STEP_SM) * rem();
+
+      // Desktop stack: card i only dims and shrinks while card i+1 is actually
+      // sliding over it — from when the next card's top reaches card i's bottom
+      // to when the next card lands on its own sticky top. Scrubbed, so
+      // scrolling back up unstacks it.
+      // Same on phones (touch scroll drives the scrub just like a wheel).
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        plates.forEach((plate, i) => {
+          const nextMark = marks[i + 1];
+          if (!nextMark) return;
+          gsap.fromTo(
+            plate,
+            { scale: 1, filter: "brightness(1)" },
+            {
+              scale: 0.95,
+              filter: "brightness(0.72)",
+              ease: "none",
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: nextMark,
+                start: () => `top ${stickyTop(i) + plate.offsetHeight}px`,
+                end: () => `top ${stickyTop(i + 1)}px`,
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        });
+      });
+
+      // Left column follows whichever card is on top of the stack.
+      marks.forEach((mark, i) => {
+        const order = Number(mark.dataset.eraOrder || "1");
         ScrollTrigger.create({
-          trigger: plate,
-          start: "top 55%",
-          end: "bottom 55%",
+          trigger: mark,
+          start: () => `top ${Math.max(stickyTop(i) + 80, window.innerHeight * 0.45)}px`,
+          invalidateOnRefresh: true,
           onEnter: () => setScrollEraOrder(order),
-          onEnterBack: () => setScrollEraOrder(order),
+          onLeaveBack: () => setScrollEraOrder(Math.max(1, order - 1)),
         });
       });
     }, root);
@@ -470,100 +523,69 @@ export default function StudioMonograph({
 
   // GSAP isometric anatomy transitions
   useEffect(() => {
-    const stage = anatomyStageRef.current;
-    if (!stage) return;
-
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-
-      const applyState = (duration: number) => {
-        const ease = "power3.out";
-
-        gsap.to("[data-iso='relay-top']", {
-          y: exploded ? -28 : 0,
-          duration,
-          ease,
-        });
-        gsap.to("[data-iso='relay-base']", {
-          y: exploded ? 20 : 0,
-          duration,
-          ease,
-        });
-        gsap.to("[data-iso='relay-switch']", {
-          y: consentGranted ? -4 : 3,
-          duration: duration * 0.7,
-          ease,
-        });
-        const armAngle =
-          activeChannel === "spotify"
-            ? -22
-            : activeChannel === "youtube"
-              ? 4
-              : activeChannel === "removed"
-                ? 28
-                : -38;
-        gsap.to("[data-iso='relay-arm']", {
-          rotation: armAngle,
-          transformOrigin: "238px 186px",
-          duration,
-          ease,
-        });
-
-        eras.forEach((era, idx) => {
-          const isSelected = era.slug === selectedRackEraSlug;
-          gsap.to(`[data-iso='era-cart-${idx}']`, {
-            x: exploded ? idx * 8 : isSelected ? 22 : 0,
-            y: exploded ? idx * 4 - 8 : isSelected ? 11 : 0,
-            duration,
-            ease,
-          });
-        });
-
-        const tierLift =
-          selectedTier === "verified"
-            ? { t1: 0, t2: 14, t3: 24 }
-            : selectedTier === "documented"
-              ? { t1: -24, t2: 0, t3: 18 }
-              : selectedTier === "lore"
-                ? { t1: -32, t2: -18, t3: 0 }
-                : { t1: 0, t2: 0, t3: 0 };
-
-        gsap.to("[data-iso='tier-verified']", {
-          y: exploded ? -32 : tierLift.t1,
-          duration,
-          ease,
-        });
-        gsap.to("[data-iso='tier-documented']", {
-          y: exploded ? 0 : tierLift.t2,
-          duration,
-          ease,
-        });
-        gsap.to("[data-iso='tier-lore']", {
-          y: exploded ? 32 : tierLift.t3,
-          duration,
-          ease,
-        });
-      };
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        applyState(0.4);
+    if (shelfPaused || shelfHold) return;
+    const section = shelfSectionRef.current;
+    if (!section) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (still.matches) return;
+    let inView = false;
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+    }, { threshold: 0.35 });
+    io.observe(section);
+    const id = window.setInterval(() => {
+      if (!inView || document.hidden || Date.now() < touchHoldUntil.current) return;
+      setActiveSpineSlug((current) => {
+        const idx = albums.findIndex((a) => a.slug === current);
+        return albums[(idx + 1) % albums.length]?.slug ?? current;
       });
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        applyState(0);
+    }, 4200);
+    return () => {
+      window.clearInterval(id);
+      io.disconnect();
+    };
+  }, [shelfPaused, shelfHold, albums]);
+
+  // Keep the touch strip centred on the active record (scrolls the strip only,
+  // never the page).
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip || strip.offsetParent === null) return;
+    const card = strip.querySelector<HTMLElement>(`[data-slug="${activeSpineSlug}"]`);
+    if (!card) return;
+    const left = card.offsetLeft - (strip.clientWidth - card.clientWidth) / 2;
+    if (Math.abs(strip.scrollLeft - left) < 4) return;
+    autoScrolling.current = true;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    strip.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+    const t = window.setTimeout(() => {
+      autoScrolling.current = false;
+    }, 700);
+    return () => window.clearTimeout(t);
+  }, [activeSpineSlug]);
+
+  const stripScrollTimer = useRef<number | undefined>(undefined);
+  const onStripScroll = () => {
+    if (autoScrolling.current) return;
+    window.clearTimeout(stripScrollTimer.current);
+    stripScrollTimer.current = window.setTimeout(() => {
+      const strip = stripRef.current;
+      if (!strip) return;
+      const mid = strip.scrollLeft + strip.clientWidth / 2;
+      let best: string | null = null;
+      let bestDist = Infinity;
+      strip.querySelectorAll<HTMLElement>("[data-slug]").forEach((el) => {
+        const d = Math.abs(el.offsetLeft + el.clientWidth / 2 - mid);
+        if (d < bestDist) {
+          bestDist = d;
+          best = el.dataset.slug ?? null;
+        }
       });
-    }, stage);
+      if (best) setActiveSpineSlug(best);
+    }, 120);
+  };
 
-    return () => ctx.revert();
-  }, [
-    activeUnit,
-    activeChannel,
-    consentGranted,
-    exploded,
-    selectedRackEraSlug,
-    selectedTier,
-    eras,
-  ]);
-
+  const slangTouchX = useRef<number | null>(null);
   const stepSlang = (delta: number) => {
     if (slang.length === 0) return;
     setSlangIndex((i) => (i + delta + slang.length) % slang.length);
@@ -650,9 +672,9 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       {/* ACT I: PULL-OUT VINYL SLEEVE HERO + TELEMETRY STRIP (08 + 07)     */}
       {/* ------------------------------------------------------------------ */}
-      <section className="border-b border-[#F3EFE7]/20 px-4 pt-10 pb-0 sm:px-8 lg:pt-14">
-        <div className="mx-auto max-w-7xl pb-12 lg:pb-16">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+      <section className="flex min-h-[75svh] flex-col border-b border-[#F3EFE7]/20 px-4 pt-8 pb-0 sm:px-8 lg:pt-10">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 items-center pb-10 lg:pb-14">
+          <div className="grid w-full gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <div
                 data-s27-hero
@@ -662,7 +684,7 @@ export default function StudioMonograph({
                   {isHome ? "THE ARCHIVE" : "2027 FLAGSHIP STUDY"}
                 </span>
                 <span className="text-[#F3EFE7]/65">
-                  {isHome ? "ERA BY ERA, RECORD BY RECORD" : "ERA BY ERA, RECORD BY RECORD"}
+                  ERA BY ERA, RECORD BY RECORD
                 </span>
               </div>
 
@@ -671,16 +693,36 @@ export default function StudioMonograph({
                 className="mt-5 font-display text-[clamp(4rem,13vw,10rem)] uppercase leading-[0.86] tracking-tight text-[#F3EFE7]"
               >
                 OLAMIDÉ
+                <span className={`mt-2 block text-[clamp(2rem,6vw,4.5rem)] leading-[0.9] ${spotTextOnDarkClass}`}>
+                  Bariga to the Empire
+                </span>
               </h1>
 
               <p
                 data-s27-hero
                 className={`mt-5 max-w-xl border-l-2 pl-4 text-base leading-relaxed text-[#F3EFE7]/80 sm:text-lg ${spotBorderClass}`}
               >
-                {isHome
-                  ? `${stats.totalAlbums} releases, ${stats.totalEras} eras, one kid from Bariga. Pick an era to pull its sleeve, open the shelf, and see how every claim here is checked.`
-                  : `${stats.totalAlbums} releases, ${stats.totalEras} eras, one kid from Bariga. Pick an era to pull its sleeve, open the shelf, and see how every claim here is checked.`}
+                How Olamide Adedeji took Yoruba street rap from Coded Tunes sessions in
+                Bariga to {stats.totalAlbums} releases, the YBNL dynasty, and headline
+                arenas worldwide.
               </p>
+
+              <div data-s27-hero className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/eras"
+                  className={`inline-flex min-h-11 items-center gap-2 border-2 border-[#0E0D0C] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0_#F3EFE7] transition-transform hover:-translate-y-0.5 active:translate-y-0 ${spotBgClass}`}
+                >
+                  <span>Read the {stats.totalEras} eras</span>
+                  <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/albums"
+                  className="inline-flex min-h-11 items-center gap-2 border border-[#F3EFE7]/40 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] transition-colors hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                >
+                  <span>Browse {stats.totalAlbums} releases</span>
+                  <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                </Link>
+              </div>
 
               {/* 6-Era Pressing Selector Rail */}
               <div data-s27-hero className="mt-8">
@@ -700,7 +742,7 @@ export default function StudioMonograph({
                         type="button"
                         onClick={() => setHeroEraSlug(era.slug)}
                         aria-pressed={active}
-                        className={`border-r border-b border-[#F3EFE7]/25 px-3 py-3 text-left font-mono transition-colors ${
+                        className={`min-h-11 border-r border-b border-[#F3EFE7]/25 px-3 py-3 text-left font-mono transition-colors ${
                           active
                             ? spotBgClass
                             : "bg-[#0E0D0C] text-[#F3EFE7] hover:bg-[#F3EFE7]/10"
@@ -724,7 +766,7 @@ export default function StudioMonograph({
               {heroEra && (
                 <div className="border border-[#F3EFE7]/25 bg-[#161412] p-5 sm:p-6">
                   <div className="relative mx-auto flex max-w-[350px] items-center">
-                    <div className="relative z-10 aspect-square w-[78%] shrink-0 overflow-hidden border border-[#F3EFE7]/30 bg-[#0E0D0C]">
+                    <div className="relative z-10 aspect-square w-[70%] shrink-0 overflow-hidden border border-[#F3EFE7]/30 bg-[#0E0D0C]">
                       {heroEra.flagshipCover && (
                         <Image
                           src={heroEra.flagshipCover}
@@ -740,7 +782,7 @@ export default function StudioMonograph({
                     <div
                       ref={vinylRef}
                       aria-hidden="true"
-                      className="relative -ml-[28%] aspect-square w-[64%] shrink-0"
+                      className="relative -ml-[28%] aspect-square w-[58%] shrink-0"
                     >
                       <svg viewBox="0 0 200 200" className="h-full w-full">
                         <circle
@@ -792,6 +834,7 @@ export default function StudioMonograph({
                       {heroEra.albumsCount} releases · {heroEra.trackCount} album tracks ·{" "}
                       {heroEra.momentsCount} documented beats
                     </p>
+                    <PlayButton cue={heroEra.cue} tone="dark" className="mt-4" />
                   </div>
                 </div>
               )}
@@ -800,7 +843,7 @@ export default function StudioMonograph({
         </div>
 
         {/* Hairline 4-Column Archive Telemetry Strip (from Prototype 07) */}
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 border-t border-[#F3EFE7]/20 sm:grid-cols-4">
+        <dl className="mx-auto grid w-full max-w-7xl grid-cols-2 border-t border-[#F3EFE7]/20 sm:grid-cols-4">
           {[
             { label: "Eras", value: String(stats.totalEras).padStart(2, "0") },
             {
@@ -818,7 +861,7 @@ export default function StudioMonograph({
           ].map((metric, idx) => (
             <div
               key={metric.label}
-              className={`px-4 py-4 sm:px-5 ${idx > 0 ? "border-t border-[#F3EFE7]/20 sm:border-t-0 sm:border-l" : ""}`}
+              className={`border-[#F3EFE7]/20 px-4 py-4 sm:px-5 ${idx % 2 ? "border-l" : ""} ${idx >= 2 ? "border-t sm:border-t-0" : ""} ${idx === 2 ? "sm:border-l" : ""}`}
             >
               <dt className="font-mono text-[0.62rem] uppercase tracking-widest text-[#F3EFE7]/55">
                 {metric.label}
@@ -835,6 +878,7 @@ export default function StudioMonograph({
       {/* ACT II: INTERACTIVE 16-RECORD GATEFOLD SPINE SHELF (from 08)       */}
       {/* ------------------------------------------------------------------ */}
       <section
+        ref={shelfSectionRef}
         id="s27-shelf"
         className="bg-[#F3EFE7] px-4 py-16 text-[#0E0D0C] sm:px-8 lg:py-24"
       >
@@ -848,20 +892,43 @@ export default function StudioMonograph({
                 The Shelf
               </h2>
             </div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#0E0D0C]/70">
-              Select any spine OV-01 — OV-{String(albums.length).padStart(2, "0")}
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="hidden font-mono text-xs uppercase tracking-wider text-[#0E0D0C]/70 sm:block">
+                {shelfPaused ? "Paused" : "Turning every few seconds"}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShelfPaused((v) => !v)}
+                aria-pressed={shelfPaused}
+                className="inline-flex min-h-11 items-center gap-2 border-2 border-[#0E0D0C] bg-white px-3 py-1.5 font-mono text-xs font-bold uppercase shadow-[3px_3px_0_#0E0D0C] transition-transform active:translate-x-[1px] active:translate-y-[1px]"
+              >
+                {shelfPaused ? (
+                  <Play weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                ) : (
+                  <Pause weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                )}
+                <span>{shelfPaused ? "Play shelf" : "Pause shelf"}</span>
+              </button>
+            </div>
           </div>
 
           {/* Desktop Horizontal Spines */}
-          <div className="mt-8 hidden h-[420px] border-t border-b border-l border-[#0E0D0C] lg:flex">
+          <div
+            ref={shelfRef}
+            data-tour="discography-shelf"
+            onMouseEnter={() => setShelfHold(true)}
+            onMouseLeave={() => setShelfHold(false)}
+            onFocus={() => setShelfHold(true)}
+            onBlur={() => setShelfHold(false)}
+            className="mt-8 hidden h-[420px] border-t border-b border-l border-[#0E0D0C] lg:flex"
+          >
             {albums.map((album) => {
               const isOpen = album.slug === activeSpineSlug;
               if (isOpen) {
                 return (
                   <div
                     key={album.slug}
-                    className="flex flex-[6] flex-col justify-between border-r border-[#0E0D0C] bg-[#0E0D0C] p-6 text-[#F3EFE7]"
+                    className="ov-shelf-open flex flex-[6] flex-col justify-between border-r border-[#0E0D0C] bg-[#0E0D0C] p-6 text-[#F3EFE7]"
                   >
                     <div className={`flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest ${spotTextOnDarkClass}`}>
                       <span>{album.catalogCode}</span>
@@ -899,6 +966,9 @@ export default function StudioMonograph({
                           <span>See album</span>
                           <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
                         </Link>
+                        <div>
+                          <PlayButton cue={album.cue} tone="dark" onPlay={() => setShelfPaused(true)} />
+                        </div>
                       </div>
                     </div>
 
@@ -931,65 +1001,77 @@ export default function StudioMonograph({
             })}
           </div>
 
-          {/* Mobile & Tablet Vertical Spines */}
-          <div className="mt-6 divide-y divide-[#0E0D0C]/25 border border-[#0E0D0C] lg:hidden">
-            {albums.map((album) => {
-              const isOpen = album.slug === activeSpineSlug;
-              return (
-                <div
-                  key={album.slug}
-                  className={isOpen ? "bg-[#0E0D0C] text-[#F3EFE7]" : "bg-[#F3EFE7]"}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setActiveSpineSlug(album.slug)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+          {/* Mobile & tablet: swipeable cover strip (touch). Swiping pauses the
+              auto-advance for a few seconds; the strip only scrolls itself. */}
+          <div className="mt-6 lg:hidden">
+            <div
+              ref={stripRef}
+              onTouchStart={holdShelfForTouch}
+              onPointerDown={holdShelfForTouch}
+              onScroll={onStripScroll}
+              className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden"
+              aria-label="Discography, swipe to browse"
+            >
+              {albums.map((album) => {
+                const isOpen = album.slug === activeSpineSlug;
+                return (
+                  <article
+                    key={album.slug}
+                    data-slug={album.slug}
+                    className={`w-[72%] shrink-0 snap-center border-2 border-[#0E0D0C] bg-white transition-shadow sm:w-[44%] ${
+                      isOpen ? "shadow-[5px_5px_0_#0E0D0C]" : ""
+                    }`}
                   >
-                    <div className="flex min-w-0 items-baseline gap-3">
-                      <span className="font-mono text-[0.65rem] opacity-70">
+                    <div className="relative aspect-square border-b-2 border-[#0E0D0C] bg-[#0E0D0C]">
+                      {album.cover && (
+                        <Image
+                          src={album.cover}
+                          alt={`${album.title} cover art`}
+                          fill
+                          sizes="(min-width: 640px) 44vw, 72vw"
+                          className="object-cover"
+                        />
+                      )}
+                      <span className={`absolute top-2 left-2 px-1.5 py-0.5 font-mono text-[0.62rem] font-bold ${spotBgClass}`}>
                         {album.catalogCode}
                       </span>
-                      <span className="truncate font-display text-xl uppercase">
-                        {album.title}
-                      </span>
                     </div>
-                    <span className="shrink-0 font-mono text-xs">{album.year}</span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="grid grid-cols-12 items-center gap-4 border-t border-[#F3EFE7]/15 p-4">
-                      <div className="relative col-span-5 aspect-square overflow-hidden border border-[#F3EFE7]/25">
-                        {album.cover && (
-                          <Image
-                            src={album.cover}
-                            alt={`${album.title} cover art`}
-                            fill
-                            sizes="38vw"
-                            className="object-cover"
-                          />
-                        )}
+                    <div className="space-y-1 p-3">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="truncate font-display text-xl uppercase leading-tight">
+                          {album.title}
+                        </h3>
+                        <span className="shrink-0 font-mono text-xs">{album.year}</span>
                       </div>
-                      <div className="col-span-7 space-y-2">
-                        <p className={`font-mono text-[0.68rem] uppercase ${spotTextOnDarkClass}`}>
-                          {album.type} · {album.trackCount} tracks
-                        </p>
-                        <p className="font-mono text-[0.68rem] uppercase text-[#F3EFE7]/70">
-                          {album.era.replace(/-/g, " ")}
-                        </p>
-                        <Link
-                          href={`/albums/${album.slug}`}
-                          className={`inline-flex items-center gap-1 px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase ${spotBgClass}`}
-                        >
-                          <span>Open Album</span>
-                          <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
-                        </Link>
-                      </div>
+                      <p className="font-mono text-[0.65rem] uppercase text-[#0E0D0C]/65">
+                        {album.type} · {album.trackCount} tracks
+                      </p>
+                      <Link
+                        href={`/albums/${album.slug}`}
+                        className={`mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 border-2 border-[#0E0D0C] px-3 font-mono text-xs font-bold uppercase ${spotBgClass}`}
+                      >
+                        <span>See album</span>
+                        <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
+                      </Link>
+                      <PlayButton
+                        cue={album.cue}
+                        tone="light"
+                        onPlay={() => setShelfPaused(true)}
+                        className="mt-2 w-full justify-center"
+                      />
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
+            <div className="mt-1 flex justify-center gap-1" aria-hidden="true">
+              {albums.map((album) => (
+                <span
+                  key={album.slug}
+                  className={`h-1.5 transition-all ${album.slug === activeSpineSlug ? `w-5 ${spotBarClass}` : "w-1.5 bg-[#0E0D0C]/25"}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -999,6 +1081,7 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       <section
         id="s27-anatomy"
+        data-tour="turntable-anatomy"
         className="border-y border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 sm:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-7xl">
@@ -1039,7 +1122,6 @@ export default function StudioMonograph({
           <div className="grid border border-[#0E0D0C] bg-white text-[#0E0D0C] lg:grid-cols-12">
             {/* Left SVG Instrument Stage */}
             <div
-              ref={anatomyStageRef}
               className="flex flex-col justify-between border-b border-[#0E0D0C] bg-white p-5 lg:col-span-7 lg:border-r lg:border-b-0"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0E0D0C]/15 pb-3">
@@ -1068,572 +1150,67 @@ export default function StudioMonograph({
                 }}
               >
                 {activeUnit === "relay" && (
-                  <svg
-                    viewBox="0 0 480 350"
-                    className="mx-auto w-full max-w-[520px]"
-                    role="img"
-                    aria-label={`Diagram of where songs play from, currently ${relayStatusMeta.badge.toLowerCase()}`}
-                  >
-                    <g data-iso="relay-base">
-                      <polygon
-                        points="240,318 392,242 240,166 88,242"
-                        fill="#0E0D0C"
-                        opacity="0.14"
-                      />
-                      <polygon
-                        points="240,304 388,230 388,202 240,276"
-                        fill="#E9E2D3"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <polygon
-                        points="240,304 92,230 92,202 240,276"
-                        fill="#F3EFE7"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <polygon
-                        points="240,276 388,202 240,128 92,202"
-                        fill="#2B2621"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <text
-                        x="114"
-                        y="256"
-                        fontFamily="monospace"
-                        fontSize="9"
-                        fontWeight="700"
-                        fill="#0E0D0C"
-                      >
-                        NO HOSTED AUDIO
-                      </text>
-
-                      {[
-                        {
-                          label: `SP · ${embedMetrics.spotifyCount}`,
-                          yOffset: 0,
-                          active: activeChannel === "spotify",
-                          blocked: takedownMode !== "none",
-                        },
-                        {
-                          label: `YT · ${embedMetrics.youtubeCount}`,
-                          yOffset: 24,
-                          active: activeChannel === "youtube",
-                          blocked: takedownMode === "block-all",
-                        },
-                        {
-                          label: `AM · ${embedMetrics.audiomackCount}`,
-                          yOffset: 48,
-                          active: false,
-                          blocked: takedownMode === "block-all",
-                        },
-                      ].map((bus) => {
-                        const yBase = 166 + bus.yOffset;
-                        return (
-                          <g key={bus.label}>
-                            <polygon
-                              points={`152,${yBase} 214,${yBase - 31} 232,${yBase - 22} 170,${yBase + 9}`}
-                              fill={
-                                bus.active
-                                  ? spotFill
-                                  : bus.blocked
-                                    ? "#4A423A"
-                                    : "#F3EFE7"
-                              }
-                              stroke="#0E0D0C"
-                              strokeWidth="1.6"
-                              strokeLinejoin="round"
-                            />
-                            <text
-                              x="156"
-                              y={yBase + 2}
-                              fontFamily="monospace"
-                              fontSize="8.5"
-                              fontWeight="700"
-                              fill={bus.blocked && !bus.active ? "#B8AFA2" : "#0E0D0C"}
-                            >
-                              {bus.label}
-                            </text>
-                          </g>
-                        );
-                      })}
-
-                      <g data-iso="relay-arm">
-                        <line
-                          x1="238"
-                          y1="186"
-                          x2="314"
-                          y2="186"
-                          stroke={
-                            activeChannel === "removed"
-                              ? "#D9381E"
-                              : activeChannel === "locked"
-                                ? "#B8AFA2"
-                                : spotFill
-                          }
-                          strokeWidth="6"
-                          strokeLinecap="round"
-                        />
-                        <circle
-                          cx="238"
-                          cy="186"
-                          r="11"
-                          fill="#FFFFFF"
-                          stroke="#0E0D0C"
-                          strokeWidth="2"
-                        />
-                        <circle cx="238" cy="186" r="4" fill="#0E0D0C" />
-                      </g>
-
-                      <polygon
-                        points="286,214 344,185 362,194 304,223"
-                        fill={
-                          activeChannel === "removed"
-                            ? "#D9381E"
-                            : activeChannel === "locked"
-                              ? "#4A423A"
-                              : spotFill
-                        }
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <text
-                        x="260"
-                        y="272"
-                        fontFamily="monospace"
-                        fontSize="9.5"
-                        fontWeight="700"
-                        fill="#0E0D0C"
-                      >
-                        OUT: {relayStatusMeta.badge}
-                      </text>
-                    </g>
-
-                    <g data-iso="relay-top">
-                      <polygon
-                        points="240,148 388,74 388,124 240,198"
-                        fill="#E9E2D3"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <polygon
-                        points="240,148 92,74 92,124 240,198"
-                        fill="#F3EFE7"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <polygon
-                        points="240,28 388,102 240,176 92,102"
-                        fill="#FFFFFF"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <polygon
-                        points="126,118 174,142 174,151 126,127"
-                        fill={consentGranted ? spotFill : "#B8AFA2"}
-                        stroke="#0E0D0C"
-                        strokeWidth="1.6"
-                      />
-                      <polygon
-                        points="240,60 288,84 240,108 192,84"
-                        fill="#E9E2D3"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                        strokeLinejoin="round"
-                      />
-                      <g data-iso="relay-switch">
-                        <polygon
-                          points="240,54 274,71 240,88 206,71"
-                          fill={consentGranted ? spotFill : "#B8AFA2"}
-                          stroke="#0E0D0C"
-                          strokeWidth="1.8"
-                          strokeLinejoin="round"
-                        />
-                        <text
-                          x="218"
-                          y="74"
-                          fontFamily="monospace"
-                          fontSize="8.5"
-                          fontWeight="700"
-                          fill="#0E0D0C"
-                        >
-                          {consentGranted ? "ALLOWED" : "BLOCKED"}
-                        </text>
-                      </g>
-                      <text
-                        x="266"
-                        y="112"
-                        fontFamily="monospace"
-                        fontSize="8.5"
-                        fontWeight="700"
-                        fill="#0E0D0C"
-                      >
-                        {embedMetrics.multiProviderCount} ON 2+ PLATFORMS
-                      </text>
-                    </g>
-                  </svg>
+                  <SourceRackFigure
+                    removed={removedSources}
+                    apart={exploded}
+                    label={`Demonstration: a rack of four music sources in priority order. ${relayStatusMeta.badge.toLowerCase()}.`}
+                  />
                 )}
-
                 {activeUnit === "rack" && (
-                  <svg
-                    viewBox="0 0 480 350"
-                    className="mx-auto w-full max-w-[520px]"
-                    role="img"
-                    aria-label="Releases and tracks across the six eras"
-                  >
-                    <polygon
-                      points="232,318 408,230 232,142 56,230"
-                      fill="#0E0D0C"
-                      opacity="0.14"
-                    />
-                    <polygon
-                      points="178,196 68,141 68,238 178,293"
-                      fill="#F3EFE7"
-                      stroke="#0E0D0C"
-                      strokeWidth="1.8"
-                      strokeLinejoin="round"
-                    />
-                    <polygon
-                      points="178,196 364,103 364,200 178,293"
-                      fill="#E9E2D3"
-                      stroke="#0E0D0C"
-                      strokeWidth="1.8"
-                      strokeLinejoin="round"
-                    />
-                    <polygon
-                      points="254,50 364,103 178,196 68,141"
-                      fill="#FFFFFF"
-                      stroke="#0E0D0C"
-                      strokeWidth="1.8"
-                      strokeLinejoin="round"
-                    />
-                    <text
-                      x="80"
-                      y="236"
-                      fontFamily="monospace"
-                      fontSize="8.5"
-                      fontWeight="700"
-                      fill="#0E0D0C"
-                    >
-                      {stats.totalAlbums} RELEASES · {embedMetrics.albumTrackCount} TRACKS
-                    </text>
-
-                    {eras.map((era, idx) => {
-                      const isSelected = era.slug === selectedRackEraSlug;
-                      const barHeight = Math.max(
-                        12,
-                        Math.round((era.trackCount / maxEraTrackCount) * 48),
-                      );
-                      const bx = 136 + idx * 29;
-                      const by = 148 - idx * 14.5;
-                      return (
-                        <g key={`bar-${era.slug}`}>
-                          <rect
-                            x={bx}
-                            y={by - barHeight}
-                            width="15"
-                            height={barHeight}
-                            fill={isSelected ? spotFill : "#4A423A"}
-                            stroke="#0E0D0C"
-                            strokeWidth="1.5"
-                          />
-                          <text
-                            x={bx + 1}
-                            y={by - barHeight - 4}
-                            fontFamily="monospace"
-                            fontSize="8"
-                            fontWeight="700"
-                            fill="#0E0D0C"
-                          >
-                            {era.trackCount}
-                          </text>
-                        </g>
-                      );
-                    })}
-
-                    {eras.map((era, idx) => {
-                      const isSelected = era.slug === selectedRackEraSlug;
-                      const cx = 198 + idx * 27;
-                      const cy = 200 - idx * 13.5;
-                      return (
-                        <g key={era.slug} data-iso={`era-cart-${idx}`}>
-                          <polygon
-                            points={`${cx},${cy} ${cx + 22},${cy - 11} ${cx + 22},${cy + 58} ${cx},${cy + 69}`}
-                            fill={isSelected ? spotFill : "#FFFFFF"}
-                            stroke="#0E0D0C"
-                            strokeWidth="1.7"
-                            strokeLinejoin="round"
-                          />
-                          <polygon
-                            points={`${cx},${cy} ${cx + 22},${cy - 11} ${cx + 4},${cy - 20} ${cx - 18},${cy - 9}`}
-                            fill={isSelected ? spotTint : "#E9E2D3"}
-                            stroke="#0E0D0C"
-                            strokeWidth="1.7"
-                            strokeLinejoin="round"
-                          />
-                          <polygon
-                            points={`${cx},${cy} ${cx - 18},${cy - 9} ${cx - 18},${cy + 60} ${cx},${cy + 69}`}
-                            fill={isSelected ? spotFill : "#F3EFE7"}
-                            stroke="#0E0D0C"
-                            strokeWidth="1.7"
-                            strokeLinejoin="round"
-                          />
-                          <text
-                            x={cx + 3}
-                            y={cy + 24}
-                            fontFamily="monospace"
-                            fontSize="8.5"
-                            fontWeight="700"
-                            fill="#0E0D0C"
-                          >
-                            0{era.order}
-                          </text>
-                          <text
-                            x={cx + 3}
-                            y={cy + 36}
-                            fontFamily="monospace"
-                            fontSize="7"
-                            fill="#0E0D0C"
-                          >
-                            {era.albumsCount}R
-                          </text>
-                        </g>
-                      );
-                    })}
-                  </svg>
+                  <EraRackFigure
+                    eras={eras}
+                    selected={selectedRackEraSlug}
+                    apart={exploded}
+                    label={`Six era cartridges, each as tall as its track count. ${activeRackEra?.title ?? ""} is lifted.`}
+                  />
                 )}
-
                 {activeUnit === "filter" && (
-                  <svg
-                    viewBox="0 0 480 350"
-                    className="mx-auto w-full max-w-[520px]"
-                    role="img"
-                    aria-label={`Songs by confidence: ${verificationTiers.verified.pct}% verified, ${verificationTiers.documented.pct}% documented, and ${verificationTiers.lore.pct}% lore`}
-                  >
-                    <ellipse cx="240" cy="306" rx="132" ry="38" fill="#0E0D0C" opacity="0.14" />
-
-                    <g data-iso="tier-lore">
-                      <path
-                        d="M 122 238 L 122 274 A 118 36 0 0 0 358 274 L 358 238"
-                        fill={
-                          selectedTier === "lore" || selectedTier === "all"
-                            ? "#F3EFE7"
-                            : "#E9E2D3"
-                        }
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                      />
-                      <ellipse
-                        cx="240"
-                        cy="238"
-                        rx="118"
-                        ry="36"
-                        fill={selectedTier === "lore" ? spotTint : "#FFFFFF"}
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                      />
-                      <rect
-                        x="166"
-                        y="272"
-                        width="148"
-                        height="10"
-                        fill="#FFFFFF"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.4"
-                      />
-                      <rect
-                        x="166"
-                        y="272"
-                        width={Math.max(8, Math.round((verificationTiers.lore.pct / 100) * 148))}
-                        height="10"
-                        fill={selectedTier === "lore" ? spotFill : "#4A423A"}
-                      />
-                      <text
-                        x="166"
-                        y="296"
-                        fontFamily="monospace"
-                        fontSize="9"
-                        fontWeight="700"
-                        fill="#0E0D0C"
-                      >
-                        T3 LORE · {verificationTiers.lore.count} ({verificationTiers.lore.pct}%)
-                      </text>
-                    </g>
-
-                    <g data-iso="tier-documented">
-                      <path
-                        d="M 134 170 L 134 206 A 106 32 0 0 0 346 206 L 346 170"
-                        fill={selectedTier === "documented" ? spotTint : "#E9E2D3"}
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                      />
-                      <ellipse
-                        cx="240"
-                        cy="170"
-                        rx="106"
-                        ry="32"
-                        fill={selectedTier === "documented" ? spotFill : "#F3EFE7"}
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                      />
-                      <rect
-                        x="170"
-                        y="202"
-                        width="140"
-                        height="10"
-                        fill="#FFFFFF"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.4"
-                      />
-                      <rect
-                        x="170"
-                        y="202"
-                        width={Math.max(8, Math.round((verificationTiers.documented.pct / 100) * 140))}
-                        height="10"
-                        fill={selectedTier === "documented" ? spotFill : "#1F2A63"}
-                      />
-                      <text
-                        x="166"
-                        y="225"
-                        fontFamily="monospace"
-                        fontSize="9"
-                        fontWeight="700"
-                        fill="#0E0D0C"
-                      >
-                        T2 DOCUMENTED · {verificationTiers.documented.count} ({verificationTiers.documented.pct}%)
-                      </text>
-                    </g>
-
-                    <g data-iso="tier-verified">
-                      <path
-                        d="M 146 98 L 146 136 A 94 28 0 0 0 334 136 L 334 98"
-                        fill={
-                          selectedTier === "verified" || selectedTier === "all"
-                            ? spotFill
-                            : "#FFFFFF"
-                        }
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                      />
-                      <ellipse
-                        cx="240"
-                        cy="98"
-                        rx="94"
-                        ry="28"
-                        fill={
-                          selectedTier === "verified" || selectedTier === "all"
-                            ? spotTint
-                            : "#FFFFFF"
-                        }
-                        stroke="#0E0D0C"
-                        strokeWidth="1.8"
-                      />
-                      <ellipse cx="240" cy="98" rx="46" ry="14" fill="#0E0D0C" />
-                      <text
-                        x="212"
-                        y="101"
-                        fontFamily="monospace"
-                        fontSize="9"
-                        fontWeight="700"
-                        fill="#F3EFE7"
-                      >
-                        {verificationTiers.verified.pct}% PASS
-                      </text>
-                      <rect
-                        x="176"
-                        y="132"
-                        width="128"
-                        height="10"
-                        fill="#FFFFFF"
-                        stroke="#0E0D0C"
-                        strokeWidth="1.4"
-                      />
-                      <rect
-                        x="176"
-                        y="132"
-                        width={Math.max(8, Math.round((verificationTiers.verified.pct / 100) * 128))}
-                        height="10"
-                        fill="#0E0D0C"
-                      />
-                      <text
-                        x="168"
-                        y="156"
-                        fontFamily="monospace"
-                        fontSize="9"
-                        fontWeight="700"
-                        fill="#0E0D0C"
-                      >
-                        T1 VERIFIED · {verificationTiers.verified.count} ({verificationTiers.verified.pct}%)
-                      </text>
-                    </g>
-
-                    <line
-                      x1="66"
-                      y1="98"
-                      x2="66"
-                      y2="274"
-                      stroke="#0E0D0C"
-                      strokeWidth="1.2"
-                      strokeDasharray="3 3"
-                    />
-                    <text x="20" y="186" fontFamily="monospace" fontSize="8.5" fontWeight="700" fill="#0E0D0C">
-                      {embedMetrics.totalSongs} CUTS
-                    </text>
-                  </svg>
+                  <TallyFigure
+                    pct={{
+                      verified: verificationTiers.verified.pct,
+                      documented: verificationTiers.documented.pct,
+                      lore: verificationTiers.lore.pct,
+                    }}
+                    selected={selectedTier}
+                    apart={exploded}
+                    label={`Three stacks of chips: ${verificationTiers.verified.pct}% verified, ${verificationTiers.documented.pct}% documented, ${verificationTiers.lore.pct}% lore.`}
+                  />
                 )}
               </div>
 
               {/* Unit Controls */}
               {activeUnit === "relay" && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-[#0E0D0C]/15 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setConsentGranted((v) => !v)}
-                    aria-pressed={consentGranted}
-                    className={`inline-flex min-h-10 items-center gap-1.5 border border-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase ${
-                      consentGranted ? spotBgClass : "bg-[#0E0D0C] text-[#F3EFE7]"
-                    }`}
-                  >
-                    {consentGranted ? (
-                      <LockOpen weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-                    ) : (
-                      <Lock weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-                    )}
-                    <span>{consentGranted ? "Consent: Granted" : "Consent: Locked"}</span>
-                  </button>
-
-                  {(
-                    [
-                      { id: "none", label: "All sources on" },
-                      { id: "block-spotify", label: "Remove Spotify" },
-                      { id: "block-all", label: "Remove all" },
-                    ] as const
-                  ).map((opt) => (
+                <div className="border-t border-[#0E0D0C]/15 pt-4">
+                  <p className="mb-2 font-mono text-[0.65rem] uppercase tracking-wider text-[#4A423A]">
+                    Demo only · tap a source to take it down
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                    {SOURCES.map((src) => {
+                      const down = removedSources.has(src.id);
+                      return (
+                        <button
+                          key={src.id}
+                          type="button"
+                          onClick={() => toggleSource(src.id)}
+                          aria-pressed={down}
+                          className={`inline-flex min-h-11 items-center justify-center gap-1.5 border border-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase ${
+                            down ? "bg-[#0E0D0C] text-[#F3EFE7] line-through" : "bg-[#F3EFE7] text-[#0E0D0C]"
+                          }`}
+                        >
+                          {down && <ShieldWarning weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />}
+                          <span>{src.name}</span>
+                        </button>
+                      );
+                    })}
                     <button
-                      key={opt.id}
                       type="button"
-                      onClick={() => setTakedownMode(opt.id)}
-                      aria-pressed={takedownMode === opt.id}
-                      className={`inline-flex min-h-10 items-center gap-1 border border-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase ${
-                        takedownMode === opt.id
-                          ? "bg-[#0E0D0C] text-[#F3EFE7]"
-                          : "bg-[#F3EFE7] text-[#0E0D0C]"
-                      }`}
+                      onClick={() => setRemovedSources(new Set())}
+                      disabled={removedSources.size === 0}
+                      className="col-span-2 min-h-11 border border-dashed border-[#0E0D0C]/50 px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#0E0D0C] disabled:opacity-40"
                     >
-                      {opt.id !== "none" && (
-                        <ShieldWarning weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-                      )}
-                      <span>{opt.label}</span>
+                      Reset
                     </button>
-                  ))}
+                  </div>
                 </div>
               )}
 
@@ -1693,33 +1270,33 @@ export default function StudioMonograph({
                     </span>
                   </div>
                   <h3 className="font-display text-2xl uppercase text-[#0E0D0C]">
-                    Now playing from: {relayStatusMeta.activeProvider}
+                    In this demo: {relayStatusMeta.activeProvider}
                   </h3>
                   <p className="text-sm leading-relaxed text-[#0E0D0C]">
                     {relayStatusMeta.output}
                   </p>
                   <dl className="grid grid-cols-2 gap-2 border-t border-[#0E0D0C]/20 pt-4 font-mono text-xs">
                     <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Playable Cuts</dt>
+                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Playable songs</dt>
                       <dd className="mt-1 font-bold text-[#0E0D0C]">
                         {embedMetrics.playableCount} / {embedMetrics.totalSongs}
                       </dd>
                     </div>
                     <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Multi-Provider</dt>
+                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Has a backup</dt>
                       <dd className="mt-1 font-bold text-[#0E0D0C]">
-                        {embedMetrics.multiProviderCount} with fallback
+                        {embedMetrics.multiProviderCount} songs
                       </dd>
                     </div>
                     <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Spotify / YouTube</dt>
+                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">SP / AM / YT / AK</dt>
                       <dd className="mt-1 font-bold text-[#0E0D0C]">
-                        {embedMetrics.spotifyCount} / {embedMetrics.youtubeCount}
+                        {embedMetrics.spotifyCount} / {embedMetrics.appleMusicCount} / {embedMetrics.youtubeCount} / {embedMetrics.audiomackCount}
                       </dd>
                     </div>
                     <div className="border border-[#0E0D0C]/25 bg-white p-3">
-                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Hosted Audio</dt>
-                      <dd className="mt-1 font-bold text-[#0E0D0C]">0 files (embeds only)</dd>
+                      <dt className="text-[0.65rem] uppercase text-[#4A423A]">Audio stored here</dt>
+                      <dd className="mt-1 font-bold text-[#0E0D0C]">None, embeds only</dd>
                     </div>
                   </dl>
                   <div className="pt-2">
@@ -1873,7 +1450,7 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       {/* ACT IV: STEPPED ARC + SCROLL-SYNCED 6-ERA MONOGRAPH (07 + 08)      */}
       {/* ------------------------------------------------------------------ */}
-      <section id="s27-eras" className="bg-[#F3EFE7] px-4 py-14 text-[#0E0D0C] sm:px-8">
+      <section id="s27-eras" data-tour="six-eras" className="bg-[#F3EFE7] px-4 py-14 text-[#0E0D0C] sm:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="border-b border-[#0E0D0C] pb-4">
             <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
@@ -1884,38 +1461,38 @@ export default function StudioMonograph({
             </h2>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+          {/* Rising ladder on desktop; a swipeable row on touch screens. */}
+          <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-6 lg:items-end lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
             {eras.map((era, idx) => {
               const active = era.order === scrollEraOrder;
-              const heights = [
-                "lg:min-h-[146px]",
-                "lg:min-h-[168px]",
-                "lg:min-h-[190px]",
-                "lg:min-h-[212px]",
-                "lg:min-h-[234px]",
-                "lg:min-h-[256px]",
-              ];
+              const rise = ["lg:min-h-[170px]", "lg:min-h-[192px]", "lg:min-h-[214px]", "lg:min-h-[236px]", "lg:min-h-[258px]", "lg:min-h-[280px]"];
+              const maxTracks = Math.max(1, ...eras.map((e) => e.trackCount));
               return (
                 <a
                   key={era.slug}
                   href={`#s27-era-${era.slug}`}
-                  className={`flex flex-col justify-between border border-[#0E0D0C] transition-colors ${heights[idx] ?? ""} ${
-                    active ? "bg-[#0E0D0C] text-[#F3EFE7]" : "bg-white text-[#0E0D0C] hover:bg-[#E9E2D3]"
+                  aria-current={active ? "step" : undefined}
+                  className={`group flex min-h-[176px] w-[62%] shrink-0 snap-start flex-col justify-between border-2 border-[#0E0D0C] transition-[transform,box-shadow,background-color] duration-300 sm:w-[38%] lg:w-auto ${rise[idx] ?? ""} ${
+                    active
+                      ? "-translate-y-1 bg-[#0E0D0C] text-[#F3EFE7] shadow-[6px_6px_0_#E8A800]"
+                      : "bg-white text-[#0E0D0C] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#0E0D0C] focus-visible:shadow-[4px_4px_0_#0E0D0C]"
                   }`}
                 >
                   <div>
-                    <div className={`h-2 w-full ${active ? spotBarClass : "bg-[#0E0D0C]/20"}`} />
+                    <div className={`h-2 w-full ${active ? spotBarClass : "bg-[#0E0D0C]/15"}`} />
                     <div className="flex items-center justify-between px-3 pt-2.5 font-mono text-[0.65rem] opacity-75">
                       <span>0{era.order}</span>
-                      <span>{era.trackCount} trk</span>
+                      <span>{era.albumsCount} rel · {era.trackCount} trk</span>
                     </div>
                   </div>
                   <div className="p-3">
-                    <div className="font-mono text-[0.62rem] uppercase opacity-75">
-                      {era.years}
-                    </div>
-                    <div className="mt-1 font-display text-xl uppercase leading-tight">
-                      {era.title}
+                    <div className="font-mono text-[0.62rem] uppercase opacity-75">{era.years}</div>
+                    <div className="mt-1 font-display text-xl uppercase leading-tight">{era.title}</div>
+                    <div className={`mt-3 h-1.5 w-full ${active ? "bg-[#F3EFE7]/20" : "bg-[#0E0D0C]/10"}`} aria-hidden="true">
+                      <div
+                        className={`h-full ${active ? spotBarClass : "bg-[#0E0D0C]/60"}`}
+                        style={{ width: `${Math.max(6, Math.round((era.trackCount / maxTracks) * 100))}%` }}
+                      />
                     </div>
                   </div>
                 </a>
@@ -1969,14 +1546,30 @@ export default function StudioMonograph({
               </div>
             </div>
 
-            <div className="space-y-8 lg:col-span-7">
-              {eras.map((era) => (
+            {/* All sizes: cards are sticky with a small offset each, so they pile
+                up as you scroll and come apart as you scroll back (pin-scroll). */}
+            <div className="pb-[16vh] lg:col-span-7 lg:pb-[12vh]">
+              {eras.map((era, idx) => (
+                <Fragment key={era.slug}>
+                {/* Static marker where the card sits in flow. Scroll triggers
+                    measure this, never the sticky card, so positions stay true. */}
+                <div
+                  aria-hidden="true"
+                  data-era-sentinel
+                  data-era-order={era.order}
+                  className={idx ? "mt-6 lg:mt-10" : ""}
+                />
                 <article
-                  key={era.slug}
                   id={`s27-era-${era.slug}`}
                   data-era-plate
                   data-era-order={era.order}
-                  className="border border-[#F3EFE7]/20 bg-[#151311] p-6 sm:p-8"
+                  style={
+                    {
+                      "--stack-top": `${STACK_TOP_LG + idx * STACK_STEP_LG}rem`,
+                      "--stack-top-m": `${STACK_TOP_SM + idx * STACK_STEP_SM}rem`,
+                    } as React.CSSProperties
+                  }
+                  className="sticky top-[var(--stack-top-m)] origin-top border-2 border-[#F3EFE7]/25 bg-[#151311] p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.45)] sm:p-8 lg:top-[var(--stack-top)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F3EFE7]/15 pb-3 font-mono text-[0.68rem] uppercase tracking-widest">
                     <span className={spotTextOnDarkClass}>
@@ -1987,32 +1580,44 @@ export default function StudioMonograph({
                     </span>
                   </div>
 
-                  <div className="mt-5 grid gap-5 sm:grid-cols-12 sm:items-start">
+                  {/* Phones: cover beside the text and a clamped blurb, so each card
+                      stays shorter than the screen and can stack like desktop. */}
+                  <div className="mt-4 grid grid-cols-12 items-start gap-4 sm:mt-5 sm:gap-5">
                     {era.flagshipCover && (
-                      <div className="relative aspect-square overflow-hidden border border-[#F3EFE7]/20 sm:col-span-4">
+                      <div className="relative col-span-4 aspect-square overflow-hidden border border-[#F3EFE7]/20">
                         <Image
                           src={era.flagshipCover}
                           alt={`${era.flagshipAlbumTitle} cover art`}
                           fill
-                          sizes="(min-width: 640px) 18vw, 80vw"
+                          sizes="(min-width: 640px) 18vw, 30vw"
                           className="object-cover"
                         />
                       </div>
                     )}
-                    <div className={era.flagshipCover ? "sm:col-span-8" : "sm:col-span-12"}>
-                      <h4 className="font-display text-3xl uppercase leading-none text-[#F3EFE7]">
+                    <div className={era.flagshipCover ? "col-span-8" : "col-span-12"}>
+                      <h4 className="font-display text-2xl uppercase leading-none text-[#F3EFE7] sm:text-3xl">
                         {era.title}
                       </h4>
-                      <p className="mt-3 text-sm leading-relaxed text-[#F3EFE7]/80">
+                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#F3EFE7]/80 sm:mt-3 sm:line-clamp-none">
                         {era.firstMomentBody}
                       </p>
-                      <blockquote className={`mt-4 border-l-2 pl-3 text-xs italic text-[#F3EFE7]/65 ${spotBorderClass}`}>
+                      <blockquote className={`mt-4 hidden border-l-2 sm:block pl-3 text-xs italic text-[#F3EFE7]/65 ${spotBorderClass}`}>
                         &ldquo;{era.pullQuote}&rdquo;
                       </blockquote>
-                      <div className="mt-5">
+                      {era.albumTitles.length > 0 && (
+                        <ul className="mt-4 hidden flex-wrap gap-1.5 sm:flex" aria-label={`Releases in ${era.title}`}>
+                          {era.albumTitles.map((t) => (
+                            <li key={t} className="border border-[#F3EFE7]/25 px-2 py-0.5 font-mono text-[0.62rem] uppercase text-[#F3EFE7]/80">
+                              {t}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className="mt-3 flex flex-wrap gap-2 sm:mt-5">
+                        <PlayButton cue={era.cue} tone="dark" />
                         <Link
                           href={`/eras/${era.slug}`}
-                          className="inline-flex items-center gap-1.5 border border-[#F3EFE7]/35 px-3.5 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#F3EFE7] transition-colors hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                          className="inline-flex min-h-11 items-center gap-1.5 border border-[#F3EFE7]/35 px-3.5 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-[#F3EFE7] transition-colors hover:border-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
                         >
                           <span>Read {era.title}</span>
                           <ArrowRight weight={OV_ICON_WEIGHT} className="h-3 w-3" />
@@ -2021,6 +1626,7 @@ export default function StudioMonograph({
                     </div>
                   </div>
                 </article>
+                </Fragment>
               ))}
             </div>
           </div>
@@ -2061,7 +1667,7 @@ export default function StudioMonograph({
                     type="button"
                     onClick={() => setEdgeFilter(f.id)}
                     aria-pressed={edgeFilter === f.id}
-                    className={`min-h-9 border border-[#0E0D0C] px-2.5 py-1 font-mono text-[0.7rem] font-bold uppercase ${
+                    className={`min-h-11 border border-[#0E0D0C] px-2.5 py-1 font-mono text-[0.7rem] font-bold uppercase ${
                       edgeFilter === f.id
                         ? "bg-[#0E0D0C] text-[#F3EFE7]"
                         : "bg-white text-[#0E0D0C] hover:bg-[#E9E2D3]"
@@ -2073,189 +1679,58 @@ export default function StudioMonograph({
               </div>
             </div>
 
-            <div className="relative mt-6 hidden border border-[#0E0D0C] bg-white md:block">
-              <div className="relative aspect-[960/470] w-full">
-                <svg
-                  viewBox="0 0 960 470"
-                  className="h-full w-full"
-                  role="img"
-                  aria-label="Family tree showing connections from ID Cabasa, Dagrin, Yoruba street rap, Empire, and Eskeez through Olamide to YBNL signings and peers"
-                >
-                  <defs>
-                    <marker
-                      id="s27-arrow-ink"
-                      viewBox="0 0 10 10"
-                      refX="8"
-                      refY="5"
-                      markerWidth="6"
-                      markerHeight="6"
-                      orient="auto-start-reverse"
-                    >
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E0D0C" />
-                    </marker>
-                    <marker
-                      id="s27-arrow-spot"
-                      viewBox="0 0 10 10"
-                      refX="8"
-                      refY="5"
-                      markerWidth="6"
-                      markerHeight="6"
-                      orient="auto-start-reverse"
-                    >
-                      <path d="M 0 1 L 10 5 L 0 9 z" fill={spotFill} />
-                    </marker>
-                  </defs>
-
-                  {[
-                    { x: 44, w: 148, title: "01 · ROOTS" },
-                    { x: 282, w: 148, title: "02 · OLAMIDE" },
-                    { x: 524, w: 148, title: "03 · YBNL ROSTER" },
-                    { x: 768, w: 148, title: "04 · PEERS & PRODUCERS" },
-                  ].map((col) => (
-                    <g key={col.title}>
-                      <rect
-                        x={col.x}
-                        y={24}
-                        width={col.w}
-                        height={26}
-                        fill="#F3EFE7"
-                        stroke="#0E0D0C"
-                        strokeWidth="1"
-                      />
-                      <text
-                        x={col.x + col.w / 2}
-                        y={41}
-                        textAnchor="middle"
-                        fontFamily="monospace"
-                        fontSize="9.5"
-                        fontWeight="700"
-                        fill="#0E0D0C"
-                      >
-                        {col.title}
-                      </text>
-                    </g>
-                  ))}
-
-                  {diagram.edges.map((edge) => {
-                    const { d, labelX, labelY, isReachRail } = buildOrthogonalPath(edge);
-                    if (!d) return null;
-                    const matchesFilter =
-                      edgeFilter === "all" || classifyEdge(edge) === edgeFilter;
-                    const touchesSelected =
-                      edge.from === selectedNodeId || edge.to === selectedNodeId;
-                    const highlighted = matchesFilter && touchesSelected;
-
-                    return (
-                      <g
-                        key={`${edge.from}->${edge.to}`}
-                        opacity={highlighted ? 1 : matchesFilter ? 0.42 : 0.14}
-                      >
-                        <path
-                          d={d}
-                          fill="none"
-                          stroke={highlighted ? spotFill : "#0E0D0C"}
-                          strokeWidth={highlighted ? 2.2 : 1.15}
-                          strokeDasharray={isReachRail ? "5 4" : undefined}
-                          markerEnd={
-                            highlighted ? "url(#s27-arrow-spot)" : "url(#s27-arrow-ink)"
-                          }
-                        />
-                        {highlighted && (
-                          <g>
-                            <rect
-                              x={labelX - 36}
-                              y={labelY - 9}
-                              width="72"
-                              height="18"
-                              fill="#0E0D0C"
-                            />
-                            <text
-                              x={labelX}
-                              y={labelY + 3.5}
-                              textAnchor="middle"
-                              fontFamily="monospace"
-                              fontSize="8.5"
-                              fontWeight="700"
-                              fill="#F3EFE7"
-                            >
-                              {edge.label}
-                            </text>
-                          </g>
-                        )}
-                      </g>
-                    );
-                  })}
-                </svg>
-
-                {diagram.nodes.map((node) => {
-                  const coord = DIAGRAM_COORDS[node.id];
-                  if (!coord) return null;
-                  const isSelected = node.id === selectedNodeId;
-                  const isConnected = diagram.edges.some(
-                    (e) =>
-                      (e.from === selectedNodeId && e.to === node.id) ||
-                      (e.to === selectedNodeId && e.from === node.id),
-                  );
-                  const subLabel = node.signedYear
-                    ? `${node.signedYear}${node.departedYear ? `–${node.departedYear}` : node.alumni ? " · alum" : "+"}`
-                    : node.role;
-
-                  return (
-                    <button
-                      key={node.id}
-                      type="button"
-                      onClick={() => setSelectedNodeId(node.id)}
-                      aria-pressed={isSelected}
-                      style={{
-                        left: `${(coord.x / 960) * 100}%`,
-                        top: `${(coord.y / 470) * 100}%`,
-                        width: `${(NODE_W / 960) * 100}%`,
-                        height: `${(NODE_H / 470) * 100}%`,
-                      }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col justify-center border px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0D0C] ${
-                        isSelected
-                          ? `${spotBgClass} border-[#0E0D0C] font-bold`
-                          : isConnected
-                            ? "border-[#0E0D0C] bg-[#F3EFE7] text-[#0E0D0C]"
-                            : "border-[#0E0D0C]/40 bg-[#F3EFE7]/85 text-[#4A423A] hover:border-[#0E0D0C] hover:text-[#0E0D0C]"
-                      }`}
-                    >
-                      <span className="truncate text-[11px] font-bold leading-tight">
-                        {node.name}
-                      </span>
-                      <span className="truncate font-mono text-[9px] uppercase opacity-80">
-                        {subLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-2 md:hidden">
-              {diagram.nodes.map((node) => {
-                const isSelected = node.id === selectedNodeId;
+            {/* Compact tree: four short columns of name chips. The full graph
+                lives on /influence and /impact. */}
+            <div className="mt-6 grid grid-cols-2 border-t-2 border-l-2 border-[#0E0D0C] bg-white md:grid-cols-4">
+              {([
+                [1, "Roots"],
+                [2, "Olamide"],
+                [3, "YBNL roster"],
+                [4, "Peers & producers"],
+              ] as const).map(([col, heading]) => {
+                const inFilter = new Set(
+                  diagram.edges
+                    .filter((e) => edgeFilter === "all" || classifyEdge(e) === edgeFilter)
+                    .flatMap((e) => [e.from, e.to]),
+                );
+                const nodes = diagram.nodes
+                  .filter((n) => DIAGRAM_COORDS[n.id]?.col === col)
+                  .sort((x, y) => (DIAGRAM_COORDS[x.id]?.y ?? 0) - (DIAGRAM_COORDS[y.id]?.y ?? 0));
                 return (
-                  <button
-                    key={node.id}
-                    type="button"
-                    onClick={() => setSelectedNodeId(node.id)}
-                    aria-pressed={isSelected}
-                    className={`min-h-11 border px-3 py-2 text-left ${
-                      isSelected
-                        ? `${spotBgClass} border-[#0E0D0C]`
-                        : "border-[#0E0D0C]/35 bg-white text-[#0E0D0C]"
-                    }`}
-                  >
-                    <span className="block text-xs font-bold">{node.name}</span>
-                    <span className="block font-mono text-[0.65rem] uppercase opacity-75">
-                      {node.role}
-                    </span>
-                  </button>
+                  <div key={col} className="border-r-2 border-b-2 border-[#0E0D0C] p-3">
+                    <div className="mb-2 flex items-center justify-between font-mono text-[0.62rem] font-bold uppercase tracking-widest text-[#4A423A]">
+                      <span>0{col} · {heading}</span>
+                      <span>{nodes.length}</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {nodes.map((node) => {
+                        const isSelected = node.id === selectedNodeId;
+                        const dim = !inFilter.has(node.id);
+                        return (
+                          <li key={node.id}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedNodeId(node.id)}
+                              aria-pressed={isSelected}
+                              className={`flex min-h-11 w-full items-center justify-between gap-2 border px-2.5 py-1.5 text-left transition-[opacity,background-color,box-shadow] ${
+                                isSelected
+                                  ? `${spotBgClass} border-[#0E0D0C] shadow-[3px_3px_0_#0E0D0C]`
+                                  : "border-[#0E0D0C]/30 bg-[#F3EFE7] text-[#0E0D0C] hover:border-[#0E0D0C]"
+                              } ${dim && !isSelected ? "opacity-35" : ""}`}
+                            >
+                              <span className="truncate text-xs font-bold">{node.name}</span>
+                              <span className="shrink-0 font-mono text-[0.6rem] uppercase opacity-70">
+                                {node.signedYear ?? node.role}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
                 );
               })}
             </div>
-
             {selectedDiagramNode && (
               <div
                 aria-live="polite"
@@ -2290,22 +1765,39 @@ export default function StudioMonograph({
                     Connections ({connectedEdgesForSelected.length})
                   </div>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {connectedEdgesForSelected.map((edge) => (
+                    {connectedEdgesForSelected.map((edge, i) => (
                       <li
                         key={`${edge.from}-${edge.to}-${edge.label}`}
-                        className="border border-[#0E0D0C]/30 bg-[#F3EFE7] px-2.5 py-1 font-mono text-[0.7rem] text-[#0E0D0C]"
+                        className={`${i >= 6 && !showAllEdges ? "hidden lg:block" : ""} border border-[#0E0D0C]/30 bg-[#F3EFE7] px-2.5 py-1 font-mono text-[0.7rem] text-[#0E0D0C]`}
                       >
                         {nodeNameMap.get(edge.from) ?? edge.from} <span className="opacity-60">{edge.label}</span>{" "}
                         {nodeNameMap.get(edge.to) ?? edge.to}
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-4">
+                  {connectedEdgesForSelected.length > 6 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllEdges((v) => !v)}
+                      aria-expanded={showAllEdges}
+                      className="mt-2 min-h-11 font-mono text-xs font-bold uppercase underline underline-offset-4 lg:hidden"
+                    >
+                      {showAllEdges ? "Show fewer" : `Show all ${connectedEdgesForSelected.length}`}
+                    </button>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-2">
                     <Link
                       href="/influence"
-                      className="inline-flex items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
+                      className="inline-flex min-h-11 items-center gap-1.5 border border-[#0E0D0C] bg-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#F3EFE7] hover:bg-[#F3EFE7] hover:text-[#0E0D0C]"
                     >
-                      <span>Full {stats.influenceNodes}-Node Influence Map</span>
+                      <span>Full influence map</span>
+                      <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      href="/impact"
+                      className="inline-flex min-h-11 items-center gap-1.5 border border-[#0E0D0C] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0E0D0C] hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                    >
+                      <span>Impact map</span>
                       <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
                     </Link>
                   </div>
@@ -2315,8 +1807,8 @@ export default function StudioMonograph({
           </div>
 
           {/* Part B: Sound & Living Yoruba Broadsheet (from 08) */}
-          <div className="grid gap-10 border-t border-[#0E0D0C] pt-12 lg:grid-cols-12">
-            <div className="lg:col-span-6 lg:border-r lg:border-[#0E0D0C]/25 lg:pr-10">
+          <div data-tour="sound-and-lingo" className="grid gap-8 border-t border-[#0E0D0C] pt-12 lg:grid-cols-2 lg:items-stretch">
+            <div className="flex flex-col border-2 border-[#0E0D0C] bg-white p-5 shadow-[6px_6px_0_#0E0D0C] sm:p-6">
               <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
                 <div>
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
@@ -2328,17 +1820,17 @@ export default function StudioMonograph({
                 </div>
                 <Link
                   href="/songs"
-                  className="font-mono text-xs font-bold uppercase underline underline-offset-4 hover:text-[#D9381E]"
+                  className="inline-flex min-h-11 items-center font-mono text-xs font-bold uppercase underline underline-offset-4 hover:text-[#D9381E]"
                 >
-                  All {stats.totalSongs} Cuts →
+                  All songs →
                 </Link>
               </div>
 
-              <div className="mt-4 divide-y divide-[#0E0D0C]/20 border-b border-[#0E0D0C]/20">
+              <ol className="mt-2 flex-1 divide-y divide-[#0E0D0C]/15">
                 {latestSongs.map((song, idx) => (
-                  <div
+                  <li
                     key={song.id}
-                    className="flex items-center justify-between gap-4 px-2 py-3 transition-colors hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                    className="flex items-center justify-between gap-4 py-3"
                   >
                     <div className="flex min-w-0 items-baseline gap-4">
                       <span className="font-mono text-[0.68rem] opacity-65">
@@ -2347,28 +1839,29 @@ export default function StudioMonograph({
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold">{song.title}</p>
                         <p className="truncate font-mono text-[0.68rem] opacity-75">
-                          {song.artists ? `with ${song.artists}` : "Solo"} · {song.type}
+                          {song.artists ? `with ${song.artists}` : "Solo"}
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 font-mono text-xs font-bold">
-                      {song.year}
-                    </span>
-                  </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="hidden border border-[#0E0D0C]/30 px-1.5 py-0.5 font-mono text-[0.6rem] uppercase sm:inline">
+                        {song.type}
+                      </span>
+                      <span className="font-mono text-xs font-bold">{song.year}</span>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
 
               <div className="mt-5 flex items-center justify-between font-mono text-xs text-[#0E0D0C]/75">
                 <span>
                   {stats.verifiedSongs}/{stats.totalSongs} verified ({verifiedPct}%)
                 </span>
-                <span>
-                  Spotify {embedMetrics.spotifyCount} · YouTube {embedMetrics.youtubeCount}
-                </span>
+                <span>Embeds only</span>
               </div>
             </div>
 
-            <div className="lg:col-span-6 lg:pl-2">
+            <div className="flex flex-col border-2 border-[#0E0D0C] bg-white p-5 shadow-[6px_6px_0_#0E0D0C] sm:p-6">
               <div className="flex items-baseline justify-between border-b border-[#0E0D0C] pb-4">
                 <div>
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[#0E0D0C]/70">
@@ -2383,7 +1876,7 @@ export default function StudioMonograph({
                     type="button"
                     onClick={() => stepSlang(-1)}
                     aria-label="Previous Yoruba term"
-                    className="border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                    className="min-h-11 min-w-11 border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
                   >
                     Prev
                   </button>
@@ -2391,7 +1884,7 @@ export default function StudioMonograph({
                     type="button"
                     onClick={() => stepSlang(1)}
                     aria-label="Next Yoruba term"
-                    className="border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
+                    className="min-h-11 min-w-11 border border-[#0E0D0C] px-2.5 py-1 font-mono text-xs font-bold uppercase hover:bg-[#0E0D0C] hover:text-[#F3EFE7]"
                   >
                     Next
                   </button>
@@ -2399,11 +1892,25 @@ export default function StudioMonograph({
               </div>
 
               {currentSlang && (
-                <div aria-live="polite" className="mt-5 border border-[#0E0D0C] bg-white p-6">
+                <div
+                  aria-live="polite"
+                  onTouchStart={(e) => {
+                    slangTouchX.current = e.touches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    const start = slangTouchX.current;
+                    const end = e.changedTouches[0]?.clientX;
+                    slangTouchX.current = null;
+                    if (start == null || end == null || Math.abs(end - start) < 40) return;
+                    stepSlang(end < start ? 1 : -1);
+                  }}
+                  className="mt-5 flex-1 touch-pan-y border border-[#0E0D0C] bg-[#F3EFE7] p-5 sm:p-6"
+                >
                   <div className="flex items-center justify-between font-mono text-[0.68rem] uppercase text-[#0E0D0C]/65">
                     <span>
                       TERM {String(slangIndex + 1).padStart(2, "0")} /{" "}
                       {String(slang.length).padStart(2, "0")}
+                      <span className="ml-2 lg:hidden">· swipe</span>
                     </span>
                     <span>
                       {currentSlang.songTitle} ({currentSlang.year})
@@ -2423,6 +1930,12 @@ export default function StudioMonograph({
                   <p className="mt-4 text-sm leading-relaxed text-[#0E0D0C]/85">
                     {currentSlang.meaning}
                   </p>
+                  <PlayButton
+                    cue={currentSlang.cue}
+                    tone="light"
+                    label={`Hear it in ${currentSlang.songTitle}`}
+                    className="mt-4"
+                  />
 
                   <div className="mt-5 flex justify-end">
                     <Link
@@ -2443,48 +1956,76 @@ export default function StudioMonograph({
       {/* ------------------------------------------------------------------ */}
       {/* ACT VI: ARCHITECTURAL 5,003 KM BARIGA -> THE O2 2027 FINALE        */}
       {/* ------------------------------------------------------------------ */}
-      <section className="border-t border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 text-[#F3EFE7] sm:px-8 lg:py-24">
+      <section
+        data-tour="o2-countdown"
+        className="border-t border-[#F3EFE7]/20 bg-[#0E0D0C] px-4 py-16 text-[#F3EFE7] sm:px-8 lg:py-24"
+      >
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.2em] text-[#F3EFE7]/70">
-            <span>BARIGA, LAGOS · 6.5355°N</span>
-            <span className="hidden flex-1 border-b border-dashed border-[#F3EFE7]/30 sm:block" />
-            <span className={spotTextOnDarkClass}>5,003 KM · HEADLINE ROUTE</span>
-            <span className="hidden flex-1 border-b border-dashed border-[#F3EFE7]/30 sm:block" />
-            <span>THE O2, LONDON · 51.5030°N</span>
+          {/* Route: Bariga → The O2 as one dashed rule between two endpoints */}
+          <div className="flex items-center gap-3 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-[#F3EFE7]/70 sm:text-xs">
+            <span className="flex items-center gap-2">
+              <span className={`h-2.5 w-2.5 ${spotBarClass}`} aria-hidden="true" />
+              Bariga, Lagos
+            </span>
+            <span className="relative flex-1 border-b-2 border-dashed border-[#F3EFE7]/30" aria-hidden="true">
+              <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#0E0D0C] px-2 ${spotTextOnDarkClass}`}>
+                5,003 km
+              </span>
+            </span>
+            <span className="flex items-center gap-2">
+              The O2, London
+              <span className="h-2.5 w-2.5 border-2 border-[#F3EFE7]" aria-hidden="true" />
+            </span>
           </div>
 
-          <div className="mt-10 grid gap-8 border-y border-[#F3EFE7]/20 py-10 lg:grid-cols-12 lg:items-center">
+          <div className="mt-10 grid gap-10 border-y border-[#F3EFE7]/20 py-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <span className={`font-mono text-xs uppercase tracking-[0.2em] ${spotTextOnDarkClass}`}>
-                NEXT BIG NIGHT
+                Next big night · Olamide live at The O2
               </span>
-              <div className="mt-2 font-display text-[clamp(3.25rem,9vw,7.5rem)] leading-[0.88] text-[#F3EFE7]">
+              <div className="mt-2 font-display text-[clamp(3.5rem,13vw,8rem)] leading-[0.86] text-[#F3EFE7]">
                 25 · 03 · 2027
               </div>
             </div>
-            <div className="space-y-3 lg:col-span-5 lg:border-l lg:border-[#F3EFE7]/20 lg:pl-8">
-              <div className={`font-mono text-xs uppercase tracking-widest ${spotTextOnDarkClass}`}>
-                COUNTDOWN: {daysLeft} · {hoursLeft} · {minsLeft}
-              </div>
-              <p className="text-sm leading-relaxed text-[#F3EFE7]/75">
-                Backed by {stats.influenceNodes} artists and {stats.influenceEdges}{" "}
-                documented connections across Coded Tunes, YBNL Nation, and EMPIRE.
+            <div className="lg:col-span-5">
+              <dl className="grid grid-cols-3 border-2 border-[#F3EFE7]/80" aria-label="Countdown to The O2 show">
+                {[
+                  { label: "Days", value: daysLeft },
+                  { label: "Hours", value: hoursLeft },
+                  { label: "Min", value: minsLeft },
+                ].map((unit, i) => (
+                  <div key={unit.label} className={`px-3 py-3 ${i ? "border-l-2 border-[#F3EFE7]/80" : ""}`}>
+                    <dd className={`font-display text-4xl leading-none tabular-nums sm:text-5xl ${spotTextOnDarkClass}`}>
+                      {unit.value?.replace(/[^0-9-]/g, "")}
+                    </dd>
+                    <dt className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-[#F3EFE7]/60">
+                      {unit.label}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm leading-relaxed text-[#F3EFE7]/75">
+                From Coded Tunes sessions in Bariga to a London arena headline, backed by{" "}
+                {stats.influenceNodes} artists and {stats.influenceEdges} documented connections.
               </p>
-              <div className="flex flex-wrap gap-2 pt-2 font-mono text-[0.7rem] uppercase">
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <Link
+                  href="/impact"
+                  className={`inline-flex min-h-11 items-center gap-2 border-2 border-[#0E0D0C] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-[4px_4px_0_#F3EFE7] transition-transform hover:-translate-y-0.5 ${spotBgClass}`}
+                >
+                  <span>Route map</span>
+                  <ArrowRight weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
+                </Link>
                 {[
                   { href: "/eras", label: "Eras" },
                   { href: "/albums", label: "Albums" },
                   { href: "/songs", label: "Songs" },
-                  { href: "/influence", label: "Influence" },
-                  { href: "/impact", label: "Impact" },
-                  isHome
-                    ? { href: "/media", label: "Media" }
-                    : { href: "/lab", label: "Lab Index" },
+                  isHome ? { href: "/media", label: "Media" } : { href: "/lab", label: "Lab Index" },
                 ].map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="border border-[#F3EFE7]/30 px-3 py-1.5 text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
+                    className="inline-flex min-h-11 items-center border border-[#F3EFE7]/30 px-3 font-mono text-[0.7rem] uppercase text-[#F3EFE7] transition-colors hover:border-[#E8A800] hover:bg-[#E8A800] hover:text-[#0E0D0C]"
                   >
                     {link.label}
                   </Link>

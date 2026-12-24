@@ -1,389 +1,236 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  CheckCircle,
-  Circle,
-  Compass,
-  Minus,
-  Play,
-  X,
-} from "@phosphor-icons/react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, CaretDown, Check, Compass, X } from "@phosphor-icons/react";
 import { usePlayer } from "@/components/player/PlayerDock";
 import { OV_ICON_WEIGHT } from "@/lib/icons";
 import {
+  ACTS_EVENT,
+  COMPLETED_ACTS_KEY,
   getSavedTourProgress,
   startArchiveOrientationTour,
   startLandingPageTour,
   startStoryAct,
 } from "@/lib/tours";
 
-interface StoryAct {
-  id: string;
-  actNumber: number;
-  title: string;
-  subtitle: string;
-  targetHref: string;
-}
-
-const STORY_ACTS: StoryAct[] = [
-  {
-    id: "act-1",
-    actNumber: 1,
-    title: "Act I · The Bariga Gamble (2010)",
-    subtitle: "How a Bariga upstart bet everything on Yoruba street rap.",
-    targetHref: "/biography",
-  },
-  {
-    id: "act-2",
-    actNumber: 2,
-    title: "Act II · The Rebel Empire (2012–2013)",
-    subtitle: "Founding YBNL Nation to prove the discovery was his own.",
-    targetHref: "/albums",
-  },
-  {
-    id: "act-3",
-    actNumber: 3,
-    title: "Act III · Street King Coronation (2014–2017)",
-    subtitle: "An album a year, OLIC stadium headlines, and Shaku Shaku.",
-    targetHref: "/media",
-  },
-  {
-    id: "act-4",
-    actNumber: 4,
-    title: "Act IV · The Empire Matrix (2018–2020)",
-    subtitle: "Joint venture with Empire and raising Fireboy DML & Asake.",
-    targetHref: "/influence",
-  },
-  {
-    id: "act-5",
-    actNumber: 5,
-    title: "Act V · The Transit Corridor (2021–2023)",
-    subtitle: "From Bariga Origin 01 to OVO Wembley and world stages.",
-    targetHref: "/impact",
-  },
-  {
-    id: "act-6",
-    actNumber: 6,
-    title: "Act VI · The Living Legacy (2024–Present)",
-    subtitle: "1B+ Spotify streams, Olamidé LP sweep, and Time and Space.",
-    targetHref: "/snippets",
-  },
+const STORY_ACTS = [
+  { id: "act-1", title: "The Bariga Gamble", years: "2010" },
+  { id: "act-2", title: "The Rebel Label", years: "2012–13" },
+  { id: "act-3", title: "Street King", years: "2014–17" },
+  { id: "act-4", title: "The Empire Deal", years: "2018–20" },
+  { id: "act-5", title: "Going Global", years: "2021–23" },
+  { id: "act-6", title: "The Living Legacy", years: "2024–" },
 ];
+
+const TIP_KEY = "ov-tour-tip-seen";
+
+type ActsState = { done: string[]; paused: { id: string; step: number; total: number } | null };
+const EMPTY: ActsState = { done: [], paused: null };
+
+let cache: { raw: string; state: ActsState } | null = null;
+function readActs(): ActsState {
+  try {
+    const done = localStorage.getItem(COMPLETED_ACTS_KEY) ?? "[]";
+    let paused: ActsState["paused"] = null;
+    for (const act of STORY_ACTS) {
+      const p = getSavedTourProgress(`act-${act.id}`);
+      if (p && p.step < p.total) {
+        paused = { id: act.id, ...p };
+        break;
+      }
+    }
+    const raw = done + JSON.stringify(paused);
+    if (cache?.raw !== raw) cache = { raw, state: { done: JSON.parse(done), paused } };
+    return cache.state;
+  } catch {
+    return EMPTY;
+  }
+}
+function subscribeActs(cb: () => void) {
+  window.addEventListener(ACTS_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(ACTS_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
 
 export default function ArchiveExpeditionWidget() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const player = usePlayer();
-  const hasActiveTrack = Boolean(player.track);
+  const { done, paused } = useSyncExternalStore(subscribeActs, readActs, () => EMPTY);
+  const [open, setOpen] = useState(false);
+  const [actsOpen, setActsOpen] = useState(false);
+  const [tip, setTip] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const actsId = useId();
 
-  const [minimized, setMinimized] = useState(true);
-  const [compact, setCompact] = useState(false);
-  const [closed, setClosed] = useState(false);
-  const [completedActs, setCompletedActs] = useState<string[]>([]);
-  const [resumeActId, setResumeActId] = useState<string | null>(null);
-  const [resumeStep, setResumeStep] = useState<number>(1);
-  const [resumeTotal, setResumeTotal] = useState<number>(3);
+  // One small hint on a first visit, after the page has settled.
+  useEffect(() => {
+    if (localStorage.getItem(TIP_KEY)) return;
+    const t = window.setTimeout(() => setTip(true), 4000);
+    return () => window.clearTimeout(t);
+  }, []);
+  const dismissTip = () => {
+    setTip(false);
+    localStorage.setItem(TIP_KEY, "1");
+  };
 
   useEffect(() => {
-    const frameId = requestAnimationFrame(() => {
-      try {
-        const stored = localStorage.getItem("ov-completed-acts");
-        if (stored) {
-          setCompletedActs(JSON.parse(stored));
-        }
-
-        for (const act of STORY_ACTS) {
-          const progress = getSavedTourProgress(`act-${act.id}`);
-          if (progress && progress.step < progress.total) {
-            setResumeActId(act.id);
-            setResumeStep(progress.step);
-            setResumeTotal(progress.total);
-            break;
-          }
-        }
-      } catch {
-        // Ignore storage errors
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        btnRef.current?.focus();
       }
-    });
-    return () => cancelAnimationFrame(frameId);
-  }, []);
+    };
+    const onPointer = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!panelRef.current?.contains(t) && !btnRef.current?.contains(t)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [open]);
 
-  const toggleActCompleted = (actId: string) => {
-    setCompletedActs((prev) => {
-      const next = prev.includes(actId)
-        ? prev.filter((id) => id !== actId)
-        : [...prev, actId];
-      try {
-        localStorage.setItem("ov-completed-acts", JSON.stringify(next));
-      } catch {
-        // Ignore
-      }
-      return next;
-    });
+  const run = (fn: () => void) => {
+    setOpen(false);
+    dismissTip();
+    fn();
   };
 
-  const handleLaunchAct = (actId: string, startIndex = 0) => {
-    startStoryAct(actId, startIndex);
-    if (!completedActs.includes(actId)) {
-      toggleActCompleted(actId);
-    }
-  };
-
-  const completedCount = completedActs.length;
-  const progressPercent = Math.round((completedCount / STORY_ACTS.length) * 100);
-
-  // Position cleanly at bottom-right so it clears Next.js bottom-left badge,
-  // and lift above PlayerDock whenever a track is mounted.
-  const positionClass = hasActiveTrack
-    ? "bottom-[min(52vh,23rem)] right-4"
-    : "bottom-4 right-4";
-
-  if (closed) {
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          setClosed(false);
-          setMinimized(false);
-        }}
-        className={`fixed ${positionClass} z-40 flex items-center gap-2 border-3 border-ink bg-danfo px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-ink shadow-paste-sm transition-transform hover:-translate-y-0.5`}
-        aria-label="Re-open Archive Tour Guide"
-      >
-        <Compass weight={OV_ICON_WEIGHT} className="h-4 w-4" />
-        <span>Tour Guide</span>
-      </button>
-    );
-  }
+  // Bottom-left, clear of the player dock; on phones the dock is full-width,
+  // so lift above it while a track is mounted.
+  const position = player.track
+    ? "bottom-[min(52vh,23rem)] left-4 sm:bottom-[max(1rem,env(safe-area-inset-bottom))]"
+    : "bottom-[max(1rem,env(safe-area-inset-bottom))] left-4";
+  const doneCount = done.length;
 
   return (
-    <>
-      {minimized ? (
-        <div className={`fixed ${positionClass} z-40`}>
+    <div className={`fixed ${position} z-40 flex flex-col items-start gap-2`}>
+      {open ? (
+        <aside
+          ref={panelRef}
+          aria-label="Tours"
+          className="ov-menu-in w-[min(18rem,calc(100vw-2rem))] border-2 border-ink bg-paper text-ink shadow-paste"
+        >
+          <div className="flex items-center justify-between border-b border-ink/15 py-1 pr-1 pl-4">
+            <p className="font-mono text-[0.65rem] tracking-[0.14em] uppercase text-ink-soft">Tours</p>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close tours"
+              className="grid size-11 place-items-center hover:bg-ink/5"
+            >
+              <X size={16} weight={OV_ICON_WEIGHT} aria-hidden />
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={() => setMinimized(false)}
-            className="group flex items-center gap-2 border-3 border-ink bg-danfo px-4 py-2 text-xs font-bold uppercase tracking-wider text-ink shadow-paste transition-transform hover:-translate-y-0.5"
-            aria-label="Open Archive Tour & Expedition Guide"
+            onClick={() => run(() => (isHome ? startLandingPageTour() : startArchiveOrientationTour()))}
+            className="group flex w-full items-center gap-3 bg-danfo px-4 py-3 text-left transition-colors hover:bg-danfo/85"
           >
-            <Compass
-              weight={OV_ICON_WEIGHT}
-              className="h-4 w-4 transition-transform group-hover:rotate-45"
-            />
-            <span>{isHome ? "Page Tour" : "Archive Tour"}</span>
-            <span className="border-2 border-ink bg-ink px-1.5 py-0.5 font-mono text-[0.65rem] font-bold text-danfo tabular-nums">
-              {completedCount}/{STORY_ACTS.length}
+            <span className="flex-1">
+              <span className="block text-sm font-bold">{isHome ? "Quick tour of this page" : "Quick tour"}</span>
+              <span className="block text-xs text-ink/70">About a minute</span>
             </span>
+            <ArrowRight size={18} weight="bold" aria-hidden className="transition-transform group-hover:translate-x-0.5" />
           </button>
-        </div>
-      ) : (
-        <aside
-          role="region"
-          aria-label="Archive Tour & Story Acts"
-          className={`fixed ${positionClass} z-40 flex w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden border-3 border-ink bg-paper text-ink shadow-paste`}
-        >
-          {/* Saturated Danfo Yellow Header */}
-          <div className="border-b-3 border-ink bg-danfo p-4 text-ink">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-1.5 font-mono text-[0.65rem] font-bold uppercase tracking-wider text-ink/80">
-                  <Compass weight={OV_ICON_WEIGHT} className="h-3.5 w-3.5" />
-                  <span>{isHome ? "LANDING PAGE GUIDE" : "ARCHIVE GUIDE"}</span>
-                </div>
-                <h2 className="font-display mt-0.5 text-2xl uppercase leading-none text-ink">
-                  Bariga to the World
-                </h2>
-                <p className="mt-1 text-xs leading-snug text-ink/90">
-                  Take the page tour or step through all six eras.
-                </p>
-              </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setCompact(!compact)}
-                  className="border-2 border-ink bg-white px-1.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase text-ink hover:bg-danfo-tint"
-                  aria-label={compact ? "Show detailed checklist" : "Switch to compact checklist"}
-                >
-                  {compact ? "Full" : "Mini"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMinimized(true)}
-                  className="flex h-6 w-6 items-center justify-center border-2 border-ink bg-white text-ink hover:bg-danfo-tint"
-                  aria-label="Minimize Tour Guide"
-                >
-                  <Minus weight="bold" className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setClosed(true)}
-                  className="flex h-6 w-6 items-center justify-center border-2 border-ink bg-white text-ink hover:bg-danfo-tint"
-                  aria-label="Close Tour Guide"
-                >
-                  <X weight="bold" className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Primary Guided Tour CTA */}
-            <div className="mt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMinimized(true);
-                  if (isHome) {
-                    startLandingPageTour();
-                  } else {
-                    startArchiveOrientationTour();
-                  }
-                }}
-                className="flex w-full items-center justify-between border-3 border-ink bg-ink px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-danfo shadow-paste-sm transition-transform hover:-translate-y-0.5"
-              >
-                <span>
-                  {isHome ? "Start Landing Page Tour" : "Start Archive Orientation"}
-                </span>
-                <ArrowRight weight="bold" className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-3">
-              <div className="relative h-2 w-full overflow-hidden border-2 border-ink bg-white">
-                <div
-                  className="h-full bg-ink transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-              <div className="mt-1 flex items-center justify-between font-mono text-[0.64rem] font-bold uppercase tracking-wider text-ink">
-                <span>{progressPercent}% EXPLORED</span>
-                <span>
-                  {completedCount} OF {STORY_ACTS.length} ACTS
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {resumeActId ? (
-            <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-danfo-tint px-4 py-2">
-              <span className="font-mono text-[0.65rem] font-bold uppercase tracking-wider text-ink">
-                Paused · Step {resumeStep}/{resumeTotal}
+          {paused ? (
+            <button
+              type="button"
+              onClick={() => run(() => startStoryAct(paused.id, paused.step - 1))}
+              className="flex min-h-11 w-full items-center justify-between border-t border-ink/15 px-4 text-left text-sm font-semibold hover:bg-ink/5"
+            >
+              Resume {STORY_ACTS.find((a) => a.id === paused.id)?.title}
+              <span className="font-mono text-xs text-ink-soft">
+                {paused.step} / {paused.total}
               </span>
-              <button
-                type="button"
-                onClick={() => handleLaunchAct(resumeActId, resumeStep - 1)}
-                className="border-2 border-ink bg-ink px-2 py-0.5 font-mono text-[0.62rem] font-bold uppercase text-danfo"
-              >
-                Resume →
-              </button>
-            </div>
+            </button>
           ) : null}
 
-          <div
-            data-lenis-prevent
-            className="max-h-[260px] divide-y divide-ink/15 overflow-y-auto bg-white p-2"
+          <button
+            type="button"
+            aria-expanded={actsOpen}
+            aria-controls={actsId}
+            onClick={() => setActsOpen((v) => !v)}
+            className="flex min-h-11 w-full items-center gap-2 border-t border-ink/15 px-4 text-left text-sm font-semibold hover:bg-ink/5"
           >
-            {STORY_ACTS.map((act) => {
-              const isCompleted = completedActs.includes(act.id);
-
-              if (compact) {
+            <span className="flex-1">The story in six acts</span>
+            <span className="font-mono text-xs text-ink-soft tabular-nums">
+              {doneCount} / {STORY_ACTS.length}
+            </span>
+            <CaretDown size={12} weight="bold" aria-hidden className={actsOpen ? "rotate-180" : ""} />
+          </button>
+          {actsOpen ? (
+            <ol id={actsId} data-lenis-prevent className="max-h-64 overflow-y-auto border-t border-ink/15 py-1">
+              {STORY_ACTS.map((act, i) => {
+                const isDone = done.includes(act.id);
                 return (
-                  <div
-                    key={act.id}
-                    className={`flex items-center justify-between gap-2 p-2 ${
-                      isCompleted ? "bg-paper-dim/50" : "hover:bg-paper-dim/30"
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleActCompleted(act.id)}
-                        className="shrink-0 text-ink hover:text-[#8A6400]"
-                        aria-label={`Mark ${act.title} as ${isCompleted ? "incomplete" : "completed"}`}
-                      >
-                        {isCompleted ? (
-                          <CheckCircle weight="fill" className="h-4 w-4 text-ink" />
-                        ) : (
-                          <Circle weight="bold" className="h-4 w-4 text-ink-soft" />
-                        )}
-                      </button>
-                      <h3
-                        className={`truncate text-xs font-bold leading-tight ${
-                          isCompleted ? "text-ink/55 line-through" : "text-ink"
-                        }`}
-                      >
-                        {act.title}
-                      </h3>
-                    </div>
+                  <li key={act.id}>
                     <button
                       type="button"
-                      onClick={() => handleLaunchAct(act.id)}
-                      className="shrink-0 font-mono text-[0.62rem] font-bold uppercase text-[#8A6400] hover:underline"
+                      onClick={() => run(() => startStoryAct(act.id))}
+                      className="flex min-h-11 w-full items-center gap-3 px-4 text-left text-sm hover:bg-ink/5"
                     >
-                      Guide →
+                      <span
+                        className={`grid size-5 shrink-0 place-items-center font-mono text-[0.65rem] ${
+                          isDone ? "bg-ink text-danfo" : "border border-ink/40 text-ink-soft"
+                        }`}
+                      >
+                        {isDone ? <Check size={11} weight="bold" aria-label="Done" /> : i + 1}
+                      </span>
+                      <span className="flex-1">{act.title}</span>
+                      <span className="font-mono text-[0.65rem] text-ink-soft">{act.years}</span>
                     </button>
-                  </div>
+                  </li>
                 );
-              }
-
-              return (
-                <div
-                  key={act.id}
-                  className={`p-3 ${isCompleted ? "bg-paper-dim/40" : "hover:bg-paper-dim/30"}`}
-                >
-                  <div className="flex items-start gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleActCompleted(act.id)}
-                      className="mt-0.5 shrink-0 text-ink hover:text-[#8A6400]"
-                      aria-label={`Mark ${act.title} as ${isCompleted ? "incomplete" : "completed"}`}
-                    >
-                      {isCompleted ? (
-                        <CheckCircle weight="fill" className="h-4 w-4 text-ink" />
-                      ) : (
-                        <Circle weight="bold" className="h-4 w-4 text-ink-soft" />
-                      )}
-                    </button>
-
-                    <div className="min-w-0 flex-1">
-                      <h3
-                        className={`truncate text-xs font-bold leading-tight ${
-                          isCompleted ? "text-ink/55 line-through" : "text-ink"
-                        }`}
-                      >
-                        {act.title}
-                      </h3>
-                      <p className="mt-0.5 text-[0.7rem] leading-normal text-ink-soft">
-                        {act.subtitle}
-                      </p>
-
-                      <div className="mt-2 flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => handleLaunchAct(act.id)}
-                          className="inline-flex items-center gap-1 font-mono text-[0.65rem] font-bold uppercase tracking-wider text-[#8A6400] hover:underline"
-                        >
-                          <Play weight="fill" className="h-2.5 w-2.5" />
-                          <span>Launch Act</span>
-                        </button>
-                        <span className="text-ink/25">·</span>
-                        <Link
-                          href={act.targetHref}
-                          className="font-mono text-[0.65rem] font-bold uppercase tracking-wider text-ink-soft hover:text-ink hover:underline"
-                        >
-                          Visit →
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+              })}
+            </ol>
+          ) : null}
         </aside>
-      )}
-    </>
+      ) : tip ? (
+        <div role="status" className="ov-menu-in flex items-center gap-1 border-2 border-ink bg-paper py-1 pr-1 pl-3 text-sm shadow-paste">
+          <button type="button" onClick={() => run(() => (isHome ? startLandingPageTour() : startArchiveOrientationTour()))} className="min-h-9 font-semibold underline decoration-danfo decoration-2 underline-offset-4">
+            New here? Take the 1-minute tour
+          </button>
+          <button type="button" onClick={dismissTip} aria-label="Dismiss" className="grid size-9 place-items-center hover:bg-ink/5">
+            <X size={14} weight={OV_ICON_WEIGHT} aria-hidden />
+          </button>
+        </div>
+      ) : null}
+
+      <button
+        ref={btnRef}
+        type="button"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((o) => !o);
+          dismissTip();
+        }}
+        aria-label={`Tours, ${doneCount} of ${STORY_ACTS.length} acts done`}
+        className="group flex min-h-11 min-w-11 items-center justify-center border-2 border-ink bg-danfo p-2.5 text-xs font-bold tracking-wider uppercase text-ink shadow-paste-sm transition-transform hover:-translate-y-0.5 active:translate-y-0 motion-reduce:transition-none"
+      >
+        <Compass
+          weight={OV_ICON_WEIGHT}
+          className="h-5 w-5 shrink-0 transition-transform group-hover:rotate-45 motion-reduce:transition-none"
+        />
+        {/* Icon-only until hovered or keyboard-focused; a tap opens the panel. */}
+        <span
+          aria-hidden="true"
+          className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity,margin] duration-300 group-hover:ml-2 group-hover:max-w-32 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-32 group-focus-visible:opacity-100 motion-reduce:transition-none"
+        >
+          Tour
+        </span>
+      </button>
+    </div>
   );
 }

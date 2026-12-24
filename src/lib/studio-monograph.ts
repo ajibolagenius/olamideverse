@@ -16,6 +16,22 @@ import {
   type Song,
 } from "@/lib/content";
 import { ALBUM_COVERS } from "@/lib/photos";
+import { hasAnyEmbed } from "@/lib/embeds";
+import type { PlayerTrack } from "@/components/player/PlayerDock";
+
+/** Only embed IDs and labels go to the client; nothing is hosted. */
+function songCue(song: Song | undefined | null): PlayerTrack | null {
+  if (!song || !hasAnyEmbed(song)) return null;
+  return {
+    id: song.id,
+    title: song.title,
+    subtitle: song.artists ?? undefined,
+    spotifyTrackId: song.spotifyTrackId,
+    youtubeId: song.youtubeId,
+    appleMusicId: song.appleMusicId,
+    audiomackUrl: song.audiomackUrl,
+  };
+}
 
 function pickTierSamples(songs: Song[], status: Song["status"]) {
   return [...songs]
@@ -59,6 +75,15 @@ export async function getStudioMonographProps(): Promise<StudioMonographProps> {
       flagshipAlbumTitle: flagship?.title ?? era.title,
       flagshipYear: flagship?.year ?? 2026,
       flagshipCover: flagship ? (ALBUM_COVERS[flagship.slug] ?? null) : null,
+      cue: songCue(
+        songs.find(
+          (s) =>
+            s.era === era.slug &&
+            s.status === "verified" &&
+            hasAnyEmbed(s) &&
+            Boolean(s.spotifyTrackId || s.youtubeId),
+        ) ?? songs.find((s) => s.era === era.slug && hasAnyEmbed(s)),
+      ),
       firstMomentBody: firstMoment
         ? `${firstMoment.year} — ${firstMoment.body}`
         : era.thesis,
@@ -76,20 +101,36 @@ export async function getStudioMonographProps(): Promise<StudioMonographProps> {
       type: album.type,
       trackCount: album.tracklist.length,
       cover: ALBUM_COVERS[album.slug] ?? null,
+      cue: (() => {
+        const t = album.tracklist.find((tr) => hasAnyEmbed(tr));
+        return t
+          ? {
+              id: `${album.slug}-${t.num}`,
+              title: t.title,
+              subtitle: album.title,
+              spotifyTrackId: t.spotifyTrackId,
+              youtubeId: t.youtubeId,
+              appleMusicId: t.appleMusicId,
+              audiomackUrl: t.audiomackUrl,
+            }
+          : null;
+      })(),
     }));
 
   const spotifyCount = songs.filter((s) => Boolean(s.spotifyTrackId)).length;
   const youtubeCount = songs.filter((s) => Boolean(s.youtubeId)).length;
   const audiomackCount = songs.filter((s) => Boolean(s.audiomackUrl)).length;
+  const appleMusicCount = songs.filter((s) => Boolean(s.appleMusicId)).length;
   const multiProviderCount = songs.filter((s) => {
     const count =
       Number(Boolean(s.spotifyTrackId)) +
       Number(Boolean(s.youtubeId)) +
-      Number(Boolean(s.audiomackUrl));
+      Number(Boolean(s.audiomackUrl)) +
+      Number(Boolean(s.appleMusicId));
     return count >= 2;
   }).length;
   const playableCount = songs.filter((s) =>
-    Boolean(s.spotifyTrackId || s.youtubeId || s.audiomackUrl),
+    Boolean(s.spotifyTrackId || s.youtubeId || s.audiomackUrl || s.appleMusicId),
   ).length;
   const albumTrackCount = songs.filter((s) => s.type === "album-track").length;
 
@@ -97,6 +138,7 @@ export async function getStudioMonographProps(): Promise<StudioMonographProps> {
     spotifyCount,
     youtubeCount,
     audiomackCount,
+    appleMusicCount,
     multiProviderCount,
     playableCount,
     totalSongs: songs.length,
@@ -179,6 +221,7 @@ export async function getStudioMonographProps(): Promise<StudioMonographProps> {
       type: s.type,
     }));
 
+  const songsById = new Map(songs.map((s) => [s.id, s]));
   const studioSlang = slang.slice(0, 8).map((item) => ({
     id: item.id,
     term: item.term,
@@ -187,6 +230,7 @@ export async function getStudioMonographProps(): Promise<StudioMonographProps> {
     meaning: item.meaning,
     songTitle: item.songTitle,
     year: item.year,
+    cue: songCue(item.songId ? songsById.get(item.songId) : null),
   }));
 
   const stats = {

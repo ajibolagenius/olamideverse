@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import PageViewTracker from "@/components/analytics/PageViewTracker";
-import DisclaimerStrip from "@/components/chrome/DisclaimerStrip";
+import TopLine from "@/components/chrome/TopLine";
 import SiteFooter from "@/components/chrome/SiteFooter";
 import SiteHeader from "@/components/chrome/SiteHeader";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -48,7 +48,7 @@ export default async function SiteLayout({
       <a href="#main-content" className="ov-skip-link">
         Skip to content
       </a>
-      <DisclaimerStrip text={disclaimer.text} highlight={disclaimer.highlight} />
+      <TopLine text={disclaimer.text} highlight={disclaimer.highlight} />
       <SiteHeader showFanZone={flags.fanzone} />
       <main id="main-content" className="flex-1" tabIndex={-1}>
         {children}

@@ -148,7 +148,7 @@ export default function ContextualHints() {
   };
 
   return (
-    <div className="fixed bottom-16 left-4 z-30 hidden items-center gap-1 border border-[#F3EFE7]/30 bg-[#0E0D0C] p-1 sm:flex">
+    <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[7rem] z-30 hidden items-center gap-1 border border-[#F3EFE7]/30 bg-[#0E0D0C] p-1 sm:flex">
       <button
         type="button"
         onClick={activeHint.launchGuide}
